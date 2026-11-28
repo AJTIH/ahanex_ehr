@@ -1,0 +1,301 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./color-themes.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive: var(--destructive);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning: var(--warning);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand: var(--brand);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Color tokens below are sourced from doc/development/ui-theme.md — the reference design
+ * (Phoenix admin theme, https://prium.github.io/phoenix/v1.24.0/). Keep this file and that doc
+ * in sync if the palette ever changes; don't hand-edit values here without updating the doc too.
+ *
+ * --brand / --brand-foreground are the one exception: not part of the Phoenix extraction. They are
+ * a PLACEHOLDER forge-orange accent for identity moments (landing CTAs, wordmark accents, loading
+ * bar) — never a stand-in for --primary. Replace once the client confirms the brand colour.
+ */
+:root {
+  --background: #f5f7fa;
+  --foreground: #141824;
+  --card: #ffffff;
+  --card-foreground: #141824;
+  --popover: #ffffff;
+  --popover-foreground: #141824;
+  --primary: #3874ff;
+  --primary-foreground: #ffffff;
+  --brand: #c2410c;
+  --brand-foreground: #ffffff;
+  --secondary: #31374a;
+  --secondary-foreground: #ffffff;
+  --muted: #eff2f6;
+  --muted-foreground: #525b75;
+  --accent: #e3e6ed;
+  --accent-foreground: #141824;
+  --destructive: #fa3b1d;
+  --destructive-foreground: #ffffff;
+  --success: #25b003;
+  --success-foreground: #ffffff;
+  --warning: #e5780b;
+  --warning-foreground: #ffffff;
+  --info: #0097eb;
+  --info-foreground: #ffffff;
+  --border: #cbd0dd;
+  --input: #cbd0dd;
+  --ring: #3874ff;
+  --chart-1: #3874ff;
+  --chart-2: #25b003;
+  --chart-3: #e5780b;
+  --chart-4: #0097eb;
+  --chart-5: #fa3b1d;
+  --radius: 0.375rem;
+  --sidebar: #f5f7fa;
+  --sidebar-foreground: #141824;
+  --sidebar-primary: #3874ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eff2f6;
+  --sidebar-accent-foreground: #141824;
+  --sidebar-border: #cbd0dd;
+  --sidebar-ring: #3874ff;
+  --font-mono: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.dark {
+  --background: #0f111a;
+  --foreground: #eff2f6;
+  --card: #141824;
+  --card-foreground: #eff2f6;
+  --popover: #141824;
+  --popover-foreground: #eff2f6;
+  --primary: #85a9ff;
+  --primary-foreground: #141824;
+  --brand: #fb8c4a;
+  --brand-foreground: #141824;
+  --secondary: #31374a;
+  --secondary-foreground: #ffffff;
+  --muted: #222834;
+  --muted-foreground: #8a94ad;
+  --accent: #373e53;
+  --accent-foreground: #eff2f6;
+  --destructive: #f48270;
+  --destructive-foreground: #141824;
+  --success: #90d67f;
+  --success-foreground: #141824;
+  --warning: #ffcc85;
+  --warning-foreground: #141824;
+  --info: #60c6ff;
+  --info-foreground: #141824;
+  --border: #373e53;
+  --input: #373e53;
+  --ring: #85a9ff;
+  --chart-1: #85a9ff;
+  --chart-2: #90d67f;
+  --chart-3: #ffcc85;
+  --chart-4: #60c6ff;
+  --chart-5: #f48270;
+  --sidebar: #0f111a;
+  --sidebar-foreground: #eff2f6;
+  --sidebar-primary: #85a9ff;
+  --sidebar-primary-foreground: #141824;
+  --sidebar-accent: #222834;
+  --sidebar-accent-foreground: #eff2f6;
+  --sidebar-border: #373e53;
+  --sidebar-ring: #85a9ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 250ms;
+    transition-timing-function: ease;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Slim scrollbars app-wide: no visible track, small theme-coloured thumb (follows light/dark and
+ * the selected colour scheme through --muted-foreground). */
+* {
+  scrollbar-width: thin; /* Firefox */
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+}
+
+/* Theme-switch color transitions only — never fights layout/scroll or other motion. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0ms !important;
+  }
+}
+
+/* Indeterminate progress hairline for loading.js states — a sliding brand-colour bar rather than a
+ * generic spinner. Reduced motion gets a static half-filled bar instead of the sweep. */
+@keyframes loading-bar-sweep {
+  0% {
+    transform: translateX(-100%) scaleX(0.4);
+  }
+  60% {
+    transform: translateX(60%) scaleX(0.6);
+  }
+  100% {
+    transform: translateX(150%) scaleX(0.4);
+  }
+}
+
+.loading-bar-track {
+  overflow: hidden;
+  background-color: color-mix(in oklch, var(--brand), transparent 85%);
+}
+
+.loading-bar-sweep {
+  animation: loading-bar-sweep 1.4s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar-sweep {
+    animation: none;
+    width: 50% !important;
+    transform: none;
+  }
+}
+
+/* Fade-ins that keep navigation from flashing. `loading-reveal` waits 150 ms before showing, so a fast
+ * navigation never shows a loading screen at all; `page-reveal` fades a freshly mounted page in. */
+@keyframes loading-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.loading-reveal {
+  opacity: 0;
+  animation: loading-reveal 250ms ease-out 150ms forwards;
+}
+
+.page-reveal {
+  animation: loading-reveal 250ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-reveal {
+    opacity: 1;
+    animation: none;
+  }
+
+  .page-reveal {
+    animation: none;
+  }
+}
+
+/* Mobile / PWA behaviour */
+@layer base {
+  body {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  /* Comfortable field height on touch devices only (keeps desktop density). */
+  @media (pointer: coarse) {
+    [data-slot="input"],
+    [data-slot="select-trigger"] {
+      min-height: 2.5rem;
+    }
+  }
+}
+
+/* Printing a page (the Print button of a list): only the page itself. The app shell (sidebar, top bar) is left
+ * out and the fixed-height scrolling shell is let out to its full length; mark anything else that should not print `print:hidden`. */
+@media print {
+  [data-slot="sidebar"],
+  [data-slot="sidebar-gap"],
+  [data-slot="sidebar-container"],
+  [data-slot="sidebar-inset"] > header,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+  [data-slot="sidebar-wrapper"],
+  [data-slot="sidebar-inset"],
+  [data-slot="sidebar-inset"] > main {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+}

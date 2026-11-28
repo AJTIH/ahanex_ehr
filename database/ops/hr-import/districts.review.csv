@@ -1,0 +1,22 @@
+legacy_id	parent_legacy_id	original	proposed	extra	issues	used_by	action	note
+1	13	ALAPPUZHA	Alappuzha		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+2	13	ERNAKULAM	Ernakulam		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+3	13	IDUKKI	Idukki		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+4	5	KANNURMKMJ	Kannurmkmj		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+5	13	KASARAGOD	Kasaragod		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+6	13	KOLLAM	Kollam		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+7	13	KOTTAYAM	Kottayam		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+8	13	KOZHIKODE	Kozhikode		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+9	13	MALAPPURAM	Malappuram		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+10	13	PALAKKAD	Palakkad		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+11	13	PATHANAMTHITTA	Pathanamthitta		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+12	13	THIRUVANANDHAPURAM	Thiruvanandhapuram		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+13	13	THRISSUR	Thrissur		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+14	13	WAYANAD	Wayanad		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+15	12	KARWAR	Karwar		all_caps	0	drop	no employee reference exists in the old system; keep or drop?
+16	24	THANJAVUR	Thanjavur		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+17	31	SEELAM PUR	Seelam PUR		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+18	32	MURUKONDA PADU	Murukonda Padu		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+19	24	MADURAI	Madurai		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+20	12	BANGALORE	Bangalore		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row
+21	24	KANNIYAKUMARI	Kanniyakumari		all_caps	0	keep	no employee reference exists in the old system; keep or drop?; parent of a kept row

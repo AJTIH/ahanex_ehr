@@ -1,0 +1,11 @@
+﻿legacy_id,parent_legacy_id,original,proposed,extra,issues,used_by,action,note
+1,,FACULTY,Faculty,,all_caps,251,keep,
+2,,TEACHING STAFF,Teaching Staff,,all_caps,43,keep,
+3,,NON-TEACHING STAFF,Non-Teaching Staff,,all_caps,12,keep,
+4,,TECHNICAL STAFF,Technical Staff,,all_caps,165,keep,
+5,,NON TECHNICAL STAFF,Non Technical Staff,,all_caps,1,keep,
+6,,CLINICAL STAFF,Clinical Staff,,all_caps,3335,keep,
+7,,NON CLINICAL STAFF,Non Clinical Staff,,all_caps,792,keep,
+8,,GENERAL,General,,all_caps,264,keep,
+9,,DIRECTORS,Directors,,all_caps,9,keep,
+10,,CONSULTANT,Consultant,,all_caps,27,keep,

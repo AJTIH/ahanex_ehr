@@ -1,0 +1,10 @@
+﻿legacy_id,result,reason,name
+1,inserted,,A+
+2,inserted,,B+
+3,inserted,,Ab+
+7,inserted,,O+
+9,inserted,,Not Updated
+4,skipped,merged into 1,A
+5,skipped,merged into 2,B
+6,skipped,merged into 3,AB
+8,skipped,merged into 7,O

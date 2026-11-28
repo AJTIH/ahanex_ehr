@@ -1,0 +1,757 @@
+﻿legacy_id,parent_legacy_id,original,proposed,extra,issues,used_by,action,note
+1,,COMPUTER SCIENCE,Computer Science,,all_caps,44,keep,
+2,,BIOLOGY SCIENCE,Biology Science,,all_caps,1203,keep,
+3,,ADVERTISING/MASS COMMUNICATION,Advertising/Mass Communication,,all_caps,0,review,not used by any employee; keep or drop?
+4,,AGRICULTURE,Agriculture,,all_caps,0,merge:677,duplicate of the same name under the same parent
+5,,ANTHROPOLOGY,Anthropology,,all_caps,0,review,not used by any employee; keep or drop?
+6,,ARCHITECTURE,Architecture,,all_caps,0,review,not used by any employee; keep or drop?
+7,,ARTS & HUMANITIES,Arts & Humanities,,all_caps,0,merge:185,duplicate of the same name under the same parent
+8,,AUTOMOBILE,Automobile,,all_caps,0,review,not used by any employee; keep or drop?
+9,,AVIATION,Aviation,,all_caps,0,review,not used by any employee; keep or drop?
+10,,BIO-CHEMISTRY/BIO-TECHNOLOGY,Bio-Chemistry/Bio-Technology,,all_caps,0,merge:492,duplicate of the same name under the same parent
+11,,BIOMEDICAL,Biomedical,,all_caps,0,merge:493,duplicate of the same name under the same parent
+12,,BIOTECHNOLOGY,Biotechnology,,all_caps,0,merge:241,duplicate of the same name under the same parent
+13,,CERAMICS,Ceramics,,all_caps,0,review,not used by any employee; keep or drop?
+14,,CHEMICAL,Chemical,,all_caps,0,review,not used by any employee; keep or drop?
+15,,CHEMISTRY,Chemistry,,all_caps,0,merge:471,duplicate of the same name under the same parent
+16,,CIVIL,Civil,,all_caps,0,merge:496,duplicate of the same name under the same parent
+17,,COMMERCE,Commerce,,all_caps,0,merge:456,duplicate of the same name under the same parent
+18,,COMMUNICATION,Communication,,all_caps,0,review,not used by any employee; keep or drop?
+19,,COMPUTERS,Computers,,all_caps,0,merge:521,duplicate of the same name under the same parent
+20,,DAIRY TECHNOLOGY,Dairy Technology,,all_caps,0,review,not used by any employee; keep or drop?
+21,,DERMATOLOGY,Dermatology,,all_caps,0,merge:287,duplicate of the same name under the same parent
+22,,ECONOMICS,Economics,,all_caps,0,merge:432,duplicate of the same name under the same parent
+23,,ELECTRICAL,Electrical,,all_caps,0,merge:522,duplicate of the same name under the same parent
+24,,ELECTRONICS/TELECOMMUNICATION,Electronics/Telecommunication,,all_caps,0,merge:499,duplicate of the same name under the same parent
+25,,ENERGY,Energy,,all_caps,0,review,not used by any employee; keep or drop?
+26,,ENT,ENT,,all_caps,0,merge:288,duplicate of the same name under the same parent
+27,,ENVIRONMENTAL,Environmental,,all_caps,0,review,not used by any employee; keep or drop?
+28,,FASHION DESIGNING/OTHER DESIGNING,Fashion Designing/Other Designing,,all_caps,0,review,not used by any employee; keep or drop?
+29,,FILM,Film,,all_caps,0,review,not used by any employee; keep or drop?
+30,,FINANCE,Finance,,all_caps,0,merge:210,duplicate of the same name under the same parent
+31,,FINE ARTS,Fine Arts,,all_caps,0,merge:435,duplicate of the same name under the same parent
+32,,FOOD TECHNOLOGY,Food Technology,,all_caps,0,merge:476,duplicate of the same name under the same parent
+33,,HOTEL MANAGEMENT,Hotel Management,,all_caps,0,merge:528,duplicate of the same name under the same parent
+34,,HISTORY,History,,all_caps,0,merge:437,duplicate of the same name under the same parent
+35,,HR/ INDUSTRIAL RELATIONS,HR/ Industrial Relations,,all_caps,0,merge:211,duplicate of the same name under the same parent
+36,,IMMUNOLOGY,Immunology,,all_caps,0,review,not used by any employee; keep or drop?
+37,,INTERNATIONAL BUSINESS,International Business,,all_caps,0,review,not used by any employee; keep or drop?
+38,,INSTRUMENTATION,Instrumentation,,all_caps,0,merge:648,duplicate of the same name under the same parent
+39,,JOURNALISM,Journalism,,all_caps,0,review,not used by any employee; keep or drop?
+40,,LAW,Law,,all_caps,0,merge:514,duplicate of the same name under the same parent
+41,,LITERATURE,Literature,,all_caps,0,review,not used by any employee; keep or drop?
+42,,MARINE,Marine,,all_caps,0,review,not used by any employee; keep or drop?
+43,,MARKETING,Marketing,,all_caps,0,merge:214,duplicate of the same name under the same parent
+44,,MATHS,Maths,,all_caps,0,merge:479,duplicate of the same name under the same parent
+45,,MECHANICAL,Mechanical,,all_caps,0,merge:503,duplicate of the same name under the same parent
+46,,MEDICINE,Medicine,,all_caps,0,merge:516,duplicate of the same name under the same parent
+47,,METALLURGY,Metallurgy,,all_caps,0,review,not used by any employee; keep or drop?
+48,,MICROBIOLOGY,Microbiology,,all_caps,0,merge:293,duplicate of the same name under the same parent
+49,,MINERAL,Mineral,,all_caps,0,review,not used by any employee; keep or drop?
+50,,MINING,Mining,,all_caps,0,review,not used by any employee; keep or drop?
+51,,NEONATAL,Neonatal,,all_caps,0,review,not used by any employee; keep or drop?
+52,,NUCLEAR,Nuclear,,all_caps,0,review,not used by any employee; keep or drop?
+53,,OBSTETRICS,Obstetrics,,all_caps,0,review,not used by any employee; keep or drop?
+54,,PAIN/OIL,Pain/Oil,,all_caps,0,review,not used by any employee; keep or drop?
+55,,PATHOLOGY,Pathology,,all_caps,0,merge:301,duplicate of the same name under the same parent
+56,,PETROLEUM,Petroleum,,all_caps,0,review,not used by any employee; keep or drop?
+57,,PEDIATRICS,Pediatrics,,all_caps,1,keep,survivor of a duplicate group
+58,,PHARMACY,Pharmacy,,all_caps,0,merge:673,duplicate of the same name under the same parent
+59,,PHYSICS,Physics,,all_caps,0,merge:482,duplicate of the same name under the same parent
+60,,PLASTICS,Plastics,,all_caps,0,review,not used by any employee; keep or drop?
+61,,PRODUCTION/INDUSTRIAL,Production/Industrial,,all_caps,0,review,not used by any employee; keep or drop?
+62,,PHYCHIATRY,Phychiatry,,all_caps,0,review,not used by any employee; keep or drop?
+63,,PSYCHOLOGY,Psychology,,all_caps,0,merge:197,duplicate of the same name under the same parent
+64,,RADIOLOGY,Radiology,,all_caps,0,review,not used by any employee; keep or drop?
+65,,RHEUMATOLOGY,Rheumatology,,all_caps,0,merge:390,duplicate of the same name under the same parent
+66,,SANSKRIT,Sanskrit,,all_caps,0,review,not used by any employee; keep or drop?
+67,,SOCIOLOGY,Sociology,,all_caps,0,merge:199,duplicate of the same name under the same parent
+68,,STATISTICS,Statistics,,all_caps,0,merge:483,duplicate of the same name under the same parent
+69,,SYSTEMS,Systems,,all_caps,0,review,not used by any employee; keep or drop?
+70,,TEXTILE,Textile,,all_caps,0,review,not used by any employee; keep or drop?
+71,,VOCATIONAL COURSES,Vocational Courses,,all_caps,0,review,not used by any employee; keep or drop?
+72,,NURSING,Nursing,,all_caps,0,merge:481,duplicate of the same name under the same parent
+73,,LINGUISTICS,Linguistics,,all_caps,0,review,not used by any employee; keep or drop?
+74,,POLITICAL SCIENCE,Political Science,,all_caps,0,merge:441,duplicate of the same name under the same parent
+75,,HOME SCIENCE,Home Science,,all_caps,0,merge:478,duplicate of the same name under the same parent
+76,,SPECIAL EDUCATION,Special Education,,all_caps,0,review,not used by any employee; keep or drop?
+77,,EDUCATION,Education,,all_caps,0,merge:458,duplicate of the same name under the same parent
+78,,MUSIC,Music,,all_caps,0,review,not used by any employee; keep or drop?
+79,,BOTANY,Botany,,all_caps,0,merge:470,duplicate of the same name under the same parent
+80,,PHILOSOPHY,Philosophy,,all_caps,2,keep,survivor of a duplicate group
+81,,ZOOLOGY,Zoology,,all_caps,0,merge:484,duplicate of the same name under the same parent
+82,,PHYSICAL EDUCATION,Physical Education,,all_caps,0,review,not used by any employee; keep or drop?
+83,,GENETICS,Genetics,,all_caps,0,review,not used by any employee; keep or drop?
+84,,ASTROPHYSICS,Astrophysics,,all_caps,0,review,not used by any employee; keep or drop?
+85,,BIOPHYSICS,Biophysics,,all_caps,0,review,not used by any employee; keep or drop?
+86,,ADVERTISING / MASS COMMUNICATION,Advertising / Mass Communication,,all_caps,0,merge:3,duplicate of the same name under the same parent
+87,,AGRICULTURE,Agriculture,,all_caps,0,merge:677,duplicate of the same name under the same parent
+88,,ANTHROPOLOGY,Anthropology,,all_caps,0,merge:5,duplicate of the same name under the same parent
+89,,ARCHITECTURE,Architecture,,all_caps,0,merge:6,duplicate of the same name under the same parent
+90,,ARTS AND HUMANITIES,Arts and Humanities,,all_caps,0,review,not used by any employee; keep or drop?
+91,,AUTOMOBILE,Automobile,,all_caps,0,merge:8,duplicate of the same name under the same parent
+92,,AVIATION,Aviation,,all_caps,0,merge:9,duplicate of the same name under the same parent
+93,,BIO-CHEMISTRY/BIO-TECHNOLOGY,Bio-Chemistry/Bio-Technology,,all_caps,0,merge:492,duplicate of the same name under the same parent
+94,,CERAMICS,Ceramics,,all_caps,0,merge:13,duplicate of the same name under the same parent
+95,,CHEMISTRY,Chemistry,,all_caps,0,merge:471,duplicate of the same name under the same parent
+96,,CIVIL,Civil,,all_caps,0,merge:496,duplicate of the same name under the same parent
+97,,COMMERCE,Commerce,,all_caps,0,merge:456,duplicate of the same name under the same parent
+98,,COMMUNICATION,Communication,,all_caps,0,merge:18,duplicate of the same name under the same parent
+99,,COMPUTERS,Computers,,all_caps,0,merge:521,duplicate of the same name under the same parent
+100,,DAIRY TECHNOLOGY,Dairy Technology,,all_caps,0,merge:20,duplicate of the same name under the same parent
+101,,DERMATOLOGY,Dermatology,,all_caps,0,merge:287,duplicate of the same name under the same parent
+102,,ECONOMICS,Economics,,all_caps,0,merge:432,duplicate of the same name under the same parent
+103,,ELECTRICAL,Electrical,,all_caps,0,merge:522,duplicate of the same name under the same parent
+104,,ELECTRONICS/TELECOMMUNICATION,Electronics/Telecommunication,,all_caps,0,merge:499,duplicate of the same name under the same parent
+105,,ENERGY,Energy,,all_caps,0,merge:25,duplicate of the same name under the same parent
+106,,ENT,ENT,,all_caps,0,merge:288,duplicate of the same name under the same parent
+107,,ENVIRONMENTAL,Environmental,,all_caps,0,merge:27,duplicate of the same name under the same parent
+108,,FASHION DESIGNING/OTHER DESIGNING,Fashion Designing/Other Designing,,all_caps,0,merge:28,duplicate of the same name under the same parent
+109,,FILM,Film,,all_caps,0,merge:29,duplicate of the same name under the same parent
+110,,FINANCE,Finance,,all_caps,0,merge:210,duplicate of the same name under the same parent
+111,,FINE ARTS,Fine Arts,,all_caps,0,merge:435,duplicate of the same name under the same parent
+112,,FOOD TECHNOLOGY,Food Technology,,all_caps,0,merge:476,duplicate of the same name under the same parent
+113,,HOTEL MANAGEMENT,Hotel Management,,all_caps,0,merge:528,duplicate of the same name under the same parent
+114,,HISTORY,History,,all_caps,0,merge:437,duplicate of the same name under the same parent
+115,,HR/INDUSTRIAL RELATIONS,HR/Industrial Relations,,all_caps,0,merge:211,duplicate of the same name under the same parent
+116,,IMMUNOLOGY,Immunology,,all_caps,0,merge:36,duplicate of the same name under the same parent
+117,,INTERNATIONAL BUSINESS,International Business,,all_caps,0,merge:37,duplicate of the same name under the same parent
+118,,INSTRUMENTATION,Instrumentation,,all_caps,0,merge:648,duplicate of the same name under the same parent
+119,,JOURNALISM,Journalism,,all_caps,0,merge:39,duplicate of the same name under the same parent
+120,,LAW,Law,,all_caps,0,merge:514,duplicate of the same name under the same parent
+121,,LITERATURE,Literature,,all_caps,0,merge:41,duplicate of the same name under the same parent
+122,,MARINE,Marine,,all_caps,0,merge:42,duplicate of the same name under the same parent
+123,,MARKETING,Marketing,,all_caps,0,merge:214,duplicate of the same name under the same parent
+124,,MATHS,Maths,,all_caps,0,merge:479,duplicate of the same name under the same parent
+125,,MECHANICAL,Mechanical,,all_caps,0,merge:503,duplicate of the same name under the same parent
+126,,MEDICINE,Medicine,,all_caps,0,merge:516,duplicate of the same name under the same parent
+127,,METALLURGY,Metallurgy,,all_caps,0,merge:47,duplicate of the same name under the same parent
+128,,MICROBIOLOGY,Microbiology,,all_caps,0,merge:293,duplicate of the same name under the same parent
+129,,MINERAL,Mineral,,all_caps,0,merge:49,duplicate of the same name under the same parent
+130,,MINING,Mining,,all_caps,0,merge:50,duplicate of the same name under the same parent
+131,,NEONATAL,Neonatal,,all_caps,0,merge:51,duplicate of the same name under the same parent
+132,,NUCLEAR,Nuclear,,all_caps,0,merge:52,duplicate of the same name under the same parent
+133,,OBSTETRICS,Obstetrics,,all_caps,0,merge:53,duplicate of the same name under the same parent
+134,,PAINT/OIL,Paint/Oil,,all_caps,0,review,not used by any employee; keep or drop?
+135,,PATHOLOGY,Pathology,,all_caps,0,merge:301,duplicate of the same name under the same parent
+136,,PETROLEUM,Petroleum,,all_caps,0,merge:56,duplicate of the same name under the same parent
+137,,PEDIATRICS,Pediatrics,,all_caps,0,merge:57,duplicate of the same name under the same parent
+138,,PHARMACY,Pharmacy,,all_caps,0,merge:673,duplicate of the same name under the same parent
+139,,PHYSICS,Physics,,all_caps,0,merge:482,duplicate of the same name under the same parent
+140,,PLASTICS,Plastics,,all_caps,0,merge:60,duplicate of the same name under the same parent
+141,,PRODUCTION/INDUSTRIAL,Production/Industrial,,all_caps,0,merge:61,duplicate of the same name under the same parent
+142,,PSYCHIATRY,Psychiatry,,all_caps,0,merge:303,duplicate of the same name under the same parent
+143,,PSYCHOLOGY,Psychology,,all_caps,2,merge:197,duplicate of the same name under the same parent
+144,,RADIOLOGY,Radiology,,all_caps,0,merge:64,duplicate of the same name under the same parent
+145,,RHEUMATOLOGY,Rheumatology,,all_caps,0,merge:390,duplicate of the same name under the same parent
+146,,SANSKRIT,Sanskrit,,all_caps,0,merge:66,duplicate of the same name under the same parent
+147,,SOCIOLOGY,Sociology,,all_caps,0,merge:199,duplicate of the same name under the same parent
+148,,STATISTICS,Statistics,,all_caps,0,merge:483,duplicate of the same name under the same parent
+149,,SYSTEMS,Systems,,all_caps,0,merge:69,duplicate of the same name under the same parent
+150,,TEXTILE,Textile,,all_caps,0,merge:70,duplicate of the same name under the same parent
+151,,VOCATIONAL COURSES,Vocational Courses,,all_caps,0,merge:71,duplicate of the same name under the same parent
+152,,NURSING,Nursing,,all_caps,0,merge:481,duplicate of the same name under the same parent
+153,,LINGUISTICS,Linguistics,,all_caps,0,merge:73,duplicate of the same name under the same parent
+154,,POLITICAL SCIENCE,Political Science,,all_caps,0,merge:441,duplicate of the same name under the same parent
+155,,HOME SCIENCE,Home Science,,all_caps,0,merge:478,duplicate of the same name under the same parent
+156,,SPECIAL EDUCATION,Special Education,,all_caps,0,merge:76,duplicate of the same name under the same parent
+157,,EDUCATION,Education,,all_caps,0,merge:458,duplicate of the same name under the same parent
+158,,MUSIC,Music,,all_caps,0,merge:78,duplicate of the same name under the same parent
+159,,BOTANY,Botany,,all_caps,0,merge:470,duplicate of the same name under the same parent
+160,,PHILOSOPHY,Philosophy,,all_caps,1,merge:80,duplicate of the same name under the same parent
+161,,ZOOLOGY,Zoology,,all_caps,0,merge:484,duplicate of the same name under the same parent
+162,,PHYSICAL EDUCATION,Physical Education,,all_caps,0,merge:82,duplicate of the same name under the same parent
+163,,GENETICS,Genetics,,all_caps,0,merge:83,duplicate of the same name under the same parent
+164,,ASTROPHYSICS,Astrophysics,,all_caps,0,merge:84,duplicate of the same name under the same parent
+165,,BIOPHYSICS,Biophysics,,all_caps,0,merge:85,duplicate of the same name under the same parent
+166,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+167,,OTHER SPECIALIZATION,Other Specialization,,all_caps,1,merge:597,duplicate of the same name under the same parent
+168,,OTHER DOCTORATE,Other Doctorate,,all_caps,2,keep,
+169,,CA,CA,,all_caps,0,review,not used by any employee; keep or drop?
+170,,PURSUING,Pursuing,,all_caps,0,review,not used by any employee; keep or drop?
+171,,FIRST ATTEMPT,First Attempt,,all_caps,0,review,not used by any employee; keep or drop?
+172,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+173,,CS,CS,,all_caps,0,review,not used by any employee; keep or drop?
+174,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+175,,ICWA (CMA),Icwa (CMA),,all_caps,0,review,not used by any employee; keep or drop?
+176,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+177,,JOURNALISM / MASS COMMUNICATION,Journalism / Mass Communication,,all_caps,0,review,not used by any employee; keep or drop?
+178,,MANAGEMENT,Management,,all_caps,0,merge:454,duplicate of the same name under the same parent
+179,,PR/ ADVERTISING,PR/ Advertising,,all_caps,0,review,not used by any employee; keep or drop?
+180,,TOURISM,Tourism,,all_caps,0,review,not used by any employee; keep or drop?
+181,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+182,,LAW,Law,,all_caps,0,merge:514,duplicate of the same name under the same parent
+183,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+184,,ANTHROPOLOGY,Anthropology,,all_caps,0,merge:5,duplicate of the same name under the same parent
+185,,ARTS & HUMANITIES,Arts & Humanities,,all_caps,1,keep,survivor of a duplicate group
+186,,COMMUNICATION,Communication,,all_caps,0,merge:18,duplicate of the same name under the same parent
+187,,ECONOMICS,Economics,,all_caps,4,merge:432,duplicate of the same name under the same parent
+188,,ENGLISH,English,,all_caps,10,merge:433,duplicate of the same name under the same parent
+189,,FILM,Film,,all_caps,0,merge:29,duplicate of the same name under the same parent
+190,,FINE ARTS,Fine Arts,,all_caps,1,merge:435,duplicate of the same name under the same parent
+191,,HINDI,Hindi,,all_caps,1,merge:436,duplicate of the same name under the same parent
+192,,HISTORY,History,,all_caps,2,merge:437,duplicate of the same name under the same parent
+193,,JOURNALISM,Journalism,,all_caps,0,merge:39,duplicate of the same name under the same parent
+194,,MATHS,Maths,,all_caps,0,merge:479,duplicate of the same name under the same parent
+195,,POLITICAL SCIENCE,Political Science,,all_caps,0,merge:441,duplicate of the same name under the same parent
+196,,PR/ADVERTISING,PR/Advertising,,all_caps,0,merge:179,duplicate of the same name under the same parent
+197,,PSYCHOLOGY,Psychology,,all_caps,4,keep,survivor of a duplicate group
+198,,SANSKRIT,Sanskrit,,all_caps,0,merge:66,duplicate of the same name under the same parent
+199,,SOCIOLOGY,Sociology,,all_caps,7,keep,survivor of a duplicate group
+200,,STATISTICS,Statistics,,all_caps,0,merge:483,duplicate of the same name under the same parent
+201,,ARCHITECTRUE,Architectrue,,all_caps,0,review,not used by any employee; keep or drop?
+202,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+203,,COMMERCE,Commerce,,all_caps,18,merge:456,duplicate of the same name under the same parent
+204,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+205,,EDCUATION,Edcuation,,all_caps,1,keep,
+206,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+207,,PHARMACY,Pharmacy,,all_caps,0,merge:673,duplicate of the same name under the same parent
+208,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+209,,ADVERTISING/MASS COMMUNICATION,Advertising/Mass Communication,,all_caps,0,merge:3,duplicate of the same name under the same parent
+210,,FINANCE,Finance,,all_caps,7,keep,survivor of a duplicate group
+211,,HR/INDUSTRIAL RELATIONS,HR/Industrial Relations,,all_caps,9,keep,survivor of a duplicate group
+212,,INFORMATION TECHNOLOGY,Information Technology,,all_caps,0,merge:611,duplicate of the same name under the same parent
+213,,INTERNATIONAL BUSINESS,International Business,,all_caps,0,merge:37,duplicate of the same name under the same parent
+214,,MARKETING,Marketing,,all_caps,4,keep,survivor of a duplicate group
+215,,SYSTEMS,Systems,,all_caps,0,merge:69,duplicate of the same name under the same parent
+216,,OPERATIONS,Operations,,all_caps,1,keep,
+217,,HOSPITALITY MANAGEMENT,Hospitality Management,,all_caps,2,keep,
+218,,OTHER SPECIALIZATION,Other Specialization,,all_caps,30,merge:597,duplicate of the same name under the same parent
+219,,COMPUTERS,Computers,,all_caps,7,merge:521,duplicate of the same name under the same parent
+220,,OTHER SPECIALIZATIONS,Other Specializations,,all_caps,0,review,not used by any employee; keep or drop?
+221,,AGRICULTURE,Agriculture,,all_caps,0,merge:677,duplicate of the same name under the same parent
+222,,ANTHROPOLOGY,Anthropology,,all_caps,0,merge:5,duplicate of the same name under the same parent
+223,,BIO-CHEMISTRY,Bio-Chemistry,,all_caps,3,merge:468,duplicate of the same name under the same parent
+224,,BIOLOGY,Biology,,all_caps,0,review,not used by any employee; keep or drop?
+225,,BOTANY,Botany,,all_caps,0,merge:470,duplicate of the same name under the same parent
+226,,CHEMISTRY,Chemistry,,all_caps,2,merge:471,duplicate of the same name under the same parent
+227,,COMPUTERS,Computers,,all_caps,0,merge:521,duplicate of the same name under the same parent
+228,,DAIRY TECHNOLOGY,Dairy Technology,,all_caps,0,merge:20,duplicate of the same name under the same parent
+229,,ELECTRONICS,Electronics,,all_caps,0,review,not used by any employee; keep or drop?
+230,,ENVIRONMENTAL SCIENCE,Environmental Science,,all_caps,1,keep,survivor of a duplicate group
+231,,FOOD TECHNOLOGY,Food Technology,,all_caps,0,merge:476,duplicate of the same name under the same parent
+232,,GEOLOGY,Geology,,all_caps,0,review,not used by any employee; keep or drop?
+233,,HOME SCIENCE,Home Science,,all_caps,8,merge:478,duplicate of the same name under the same parent
+234,,MATHS,Maths,,all_caps,0,merge:479,duplicate of the same name under the same parent
+235,,MICROBIOLOGY,Microbiology,,all_caps,4,merge:293,duplicate of the same name under the same parent
+236,,NURSING,Nursing,,all_caps,49,merge:481,duplicate of the same name under the same parent
+237,,PHYSICS,Physics,,all_caps,3,merge:482,duplicate of the same name under the same parent
+238,,STATISTICS,Statistics,,all_caps,0,merge:483,duplicate of the same name under the same parent
+239,,ZOOLOGY,Zoology,,all_caps,0,merge:484,duplicate of the same name under the same parent
+240,,VETERINARY SCIENCE,Veterinary Science,,all_caps,0,review,not used by any employee; keep or drop?
+241,,BIOTECHNOLOGY,Biotechnology,,all_caps,8,keep,survivor of a duplicate group
+242,,ORGANIC CHEMISTRY,Organic Chemistry,,all_caps,0,review,not used by any employee; keep or drop?
+243,,OPTOMETRY,Optometry,,all_caps,7,keep,survivor of a duplicate group
+244,,ASTRONAUTICAL ENGINEERING,Astronautical Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+245,,AEROSPACE & MECHANICAL ENGINEERING,Aerospace & Mechanical Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+246,,CHEMICAL ENGINEERING & MATERIALS SCIENCE,Chemical Engineering & Materials Science,,all_caps,0,review,not used by any employee; keep or drop?
+247,,CIVIL & ENVIRONMENTAL ENGINEERING,Civil & Environmental Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+248,,ELECTRICAL ENGINEERING,Electrical Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+249,,INDUSTRIAL & SYSTEMS ENGINEERING,Industrial & Systems Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+250,,PETROLEUM ENGINEERING,Petroleum Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+251,,CYBER SECURITY ENGINEERING,Cyber Security Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+252,,DATA INFORMATICS,Data Informatics,,all_caps,0,review,not used by any employee; keep or drop?
+253,,SYSTEMS ARCHITECTING AND ENGINEERING,Systems Architecting and Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+254,,MECHANICAL ENGINEERING,Mechanical Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+255,,MARINE ENGINEERING,Marine Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+256,,ELECTRONICS & EMBEDDED TECHNOLOGY,Electronics & Embedded Technology,,all_caps,0,review,not used by any employee; keep or drop?
+257,,MECHATRONICS,Mechatronics,,all_caps,0,review,not used by any employee; keep or drop?
+258,,HOSPITALITY ADMINISTRATION,Hospitality Administration,,all_caps,0,review,not used by any employee; keep or drop?
+259,,OTHER SPECIALIZATION,Other Specialization,,all_caps,3,merge:597,duplicate of the same name under the same parent
+260,,AGRICULTURE,Agriculture,,all_caps,0,merge:677,duplicate of the same name under the same parent
+261,,AUTOMOBILE,Automobile,,all_caps,0,merge:8,duplicate of the same name under the same parent
+262,,AVIATION,Aviation,,all_caps,0,merge:9,duplicate of the same name under the same parent
+263,,BIO-CHEMISTRY/BIO-TECHNOLOGY,Bio-Chemistry/Bio-Technology,,all_caps,0,merge:492,duplicate of the same name under the same parent
+264,,BIOMEDICAL,Biomedical,,all_caps,0,merge:493,duplicate of the same name under the same parent
+265,,CERAMICS,Ceramics,,all_caps,0,merge:13,duplicate of the same name under the same parent
+266,,CHEMICAL,Chemical,,all_caps,0,merge:14,duplicate of the same name under the same parent
+267,,CIVIL,Civil,,all_caps,0,merge:496,duplicate of the same name under the same parent
+268,,COMPUTERS,Computers,,all_caps,0,merge:521,duplicate of the same name under the same parent
+269,,ELECTRICAL,Electrical,,all_caps,0,merge:522,duplicate of the same name under the same parent
+270,,ELECTRONICS / TELECOMMINICATION,Electronics / Telecomminication,,all_caps,0,review,not used by any employee; keep or drop?
+271,,ENERGY,Energy,,all_caps,0,merge:25,duplicate of the same name under the same parent
+272,,ENVIRONMENAT,Environmenat,,all_caps,0,review,not used by any employee; keep or drop?
+273,,INSTRUMENTATION,Instrumentation,,all_caps,0,merge:648,duplicate of the same name under the same parent
+274,,MARINE,Marine,,all_caps,0,merge:42,duplicate of the same name under the same parent
+275,,MECHANICAL,Mechanical,,all_caps,0,merge:503,duplicate of the same name under the same parent
+276,,METALLURGY,Metallurgy,,all_caps,0,merge:47,duplicate of the same name under the same parent
+277,,MINING,Mining,,all_caps,0,merge:50,duplicate of the same name under the same parent
+278,,MINERAL,Mineral,,all_caps,0,merge:49,duplicate of the same name under the same parent
+279,,NUCLEAR,Nuclear,,all_caps,0,merge:52,duplicate of the same name under the same parent
+280,,PAINT/OIL,Paint/Oil,,all_caps,0,merge:134,duplicate of the same name under the same parent
+281,,PETROLEUM,Petroleum,,all_caps,0,merge:56,duplicate of the same name under the same parent
+282,,PLASTICS,Plastics,,all_caps,0,merge:60,duplicate of the same name under the same parent
+283,,PRODUCTION/INDUSTRIAL,Production/Industrial,,all_caps,0,merge:61,duplicate of the same name under the same parent
+284,,TEXTILE,Textile,,all_caps,0,merge:70,duplicate of the same name under the same parent
+285,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+286,,CARDIOLOGY,Cardiology,,all_caps,0,merge:388,duplicate of the same name under the same parent
+287,,DERMATOLOGY,Dermatology,,all_caps,3,keep,survivor of a duplicate group
+288,,ENT,ENT,,all_caps,4,keep,survivor of a duplicate group
+289,,GENERAL PRACTITIONER,General Practitioner,,all_caps,4,keep,
+290,,GYNEOCOLOGY,Gyneocology,,all_caps,0,review,not used by any employee; keep or drop?
+291,,HEPATOLOGY,Hepatology,,all_caps,0,review,not used by any employee; keep or drop?
+292,,IMMUNOLOGY,Immunology,,all_caps,0,merge:36,duplicate of the same name under the same parent
+293,,MICROBIOLOGY,Microbiology,,all_caps,7,keep,survivor of a duplicate group
+294,,NEONATAL,Neonatal,,all_caps,0,merge:51,duplicate of the same name under the same parent
+295,,NEPHROLOGY,Nephrology,,all_caps,1,keep,survivor of a duplicate group
+296,,UROLOGY,Urology,,all_caps,0,merge:428,duplicate of the same name under the same parent
+297,,OBSTRETRICS,Obstretrics,,all_caps,2,keep,
+298,,ONCOLOGY,Oncology,,all_caps,0,merge:386,duplicate of the same name under the same parent
+299,,OPTHALMOLOGY,Opthalmology,,all_caps,7,keep,survivor of a duplicate group
+300,,ORTHOPAEDIC,Orthopaedic,,all_caps,10,keep,
+301,,PATHOLOGY,Pathology,,all_caps,10,keep,survivor of a duplicate group
+302,,PAEDIATRICS,Paediatrics,,all_caps,20,keep,survivor of a duplicate group
+303,,PSYCHIATRY,Psychiatry,,all_caps,7,keep,survivor of a duplicate group
+304,,PSYCHOLOGY,Psychology,,all_caps,1,merge:197,duplicate of the same name under the same parent
+305,,RADIOLOGY,Radiology,,all_caps,0,merge:64,duplicate of the same name under the same parent
+306,,RHEUMATOLOGY,Rheumatology,,all_caps,0,merge:390,duplicate of the same name under the same parent
+307,,AYURVEDA,Ayurveda,,all_caps,0,merge:538,duplicate of the same name under the same parent
+308,,THORACIC MEDICINE,Thoracic Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+309,,SPORTS MEDICINE,Sports Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+310,,AVIATION MEDICINE/ AEROSPACE MEDICINE,Aviation Medicine/ Aerospace Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+311,,MEDICAL GENETICS,Medical Genetics,,all_caps,0,review,not used by any employee; keep or drop?
+312,,PALLIATIVE MEDICINE,Palliative Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+313,,PUBLIC HEALTH ( EPIDEMIOLOGY),Public Health ( Epidemiology),,all_caps,0,review,not used by any employee; keep or drop?
+314,,TROPICAL MEDICINE,Tropical Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+315,,MATERNITY & CHILD HEALTH,Maternity & Child Health,,all_caps,0,review,not used by any employee; keep or drop?
+316,,PULMONARY MEDICINE,Pulmonary Medicine,,all_caps,1,keep,survivor of a duplicate group
+317,,CCM,CCM,,all_caps,2,keep,
+318,,P.S.M,P.S.M,,all_caps,0,review,not used by any employee; keep or drop?
+319,,EMERGENCY MEDICINE,Emergency Medicine,,all_caps,4,keep,survivor of a duplicate group
+320,,R&D,R&D,,all_caps,0,review,not used by any employee; keep or drop?
+321,,ANAESTHESIOLOGY,Anaesthesiology,,all_caps,20,keep,survivor of a duplicate group
+322,,ANATOMY,Anatomy,,all_caps,6,keep,
+323,,GERIATRICS,Geriatrics,,all_caps,1,keep,
+324,,HOSPITAL ADMINISTRATION,Hospital Administration,,all_caps,0,review,not used by any employee; keep or drop?
+325,,HEALTH ADMINISTRATION,Health Administration,,all_caps,0,review,not used by any employee; keep or drop?
+326,,LAB MEDICINE,Lab Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+327,,NUCLEAR MEDICINE,Nuclear Medicine,,all_caps,1,keep,
+328,,PHARMACOLOGY,Pharmacology,,all_caps,6,keep,
+329,,PHYSICAL MEDICINE & REHABILITATION,Physical Medicine & Rehabilitation,,all_caps,0,merge:592,duplicate of the same name under the same parent
+330,,RADIOTHERAPY,Radiotherapy,,all_caps,1,keep,survivor of a duplicate group
+331,,VENEREOLOGY,Venereology,,all_caps,0,review,not used by any employee; keep or drop?
+332,,BIO-CHEMISTRY,Bio-Chemistry,,all_caps,2,merge:468,duplicate of the same name under the same parent
+333,,UNANI,Unani,,all_caps,0,review,not used by any employee; keep or drop?
+334,,BIO-PHYSICS,Bio-Physics,,all_caps,0,merge:85,duplicate of the same name under the same parent
+335,,GENERAL SURGERY,General Surgery,,all_caps,21,keep,survivor of a duplicate group
+336,,NEURO SURGERY,Neuro Surgery,,all_caps,1,merge:422,duplicate of the same name under the same parent
+337,,TRAUMATOLOGY AND SURGERY,Traumatology and Surgery,,all_caps,0,review,not used by any employee; keep or drop?
+338,,OTHER SPECIALIZATION,Other Specialization,,all_caps,4,merge:597,duplicate of the same name under the same parent
+339,,TUBERCULOSIS & RESPIRATORY DISEASES / PULMONARY MEDICINE,Tuberculosis & Respiratory Diseases / Pulmonary Medicine,,all_caps,1,keep,
+340,,BLOOD BANKING & IMMUNO. HAEM./ IMM. HAEM. & BLOOD TRANS,Blood Banking & Immuno. Haem./ IMM. Haem. & Blood Trans,,all_caps,0,review,not used by any employee; keep or drop?
+341,,FORENSIC MEDICINE/FORENSIC MEDICINE & TOXICOLOGY,Forensic Medicine/Forensic Medicine & Toxicology,,all_caps,3,keep,
+342,,SOCIAL & PREVENTIVE MEDICINE / COMMUNITY MEDICINE,Social & Preventive Medicine / Community Medicine,,all_caps,1,keep,
+343,,CHEMICAL,Chemical,,all_caps,0,merge:14,duplicate of the same name under the same parent
+344,,CIVIL,Civil,,all_caps,0,merge:496,duplicate of the same name under the same parent
+345,,COMPUTERS,Computers,,all_caps,6,merge:521,duplicate of the same name under the same parent
+346,,ELECTRICAL,Electrical,,all_caps,0,merge:522,duplicate of the same name under the same parent
+347,,ELECTRONICS,Electronics,,all_caps,0,merge:229,duplicate of the same name under the same parent
+348,,MECHANICAL,Mechanical,,all_caps,0,merge:503,duplicate of the same name under the same parent
+349,,OTHER SPECIALIZATION,Other Specialization,,all_caps,1,merge:597,duplicate of the same name under the same parent
+350,,VETERINARY SCIENCE,Veterinary Science,,all_caps,0,merge:240,duplicate of the same name under the same parent
+351,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+352,,COMPUTERS AND MANAGEMENT,Computers and Management,,all_caps,0,review,not used by any employee; keep or drop?
+353,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+354,,DENTISTRY,Dentistry,,all_caps,9,keep,survivor of a duplicate group
+355,,OTHER SPECIALIZATION,Other Specialization,,all_caps,2,merge:597,duplicate of the same name under the same parent
+356,,SCULPTURE,Sculpture,,all_caps,0,review,not used by any employee; keep or drop?
+357,,PRINTMAKING,Printmaking,,all_caps,0,review,not used by any employee; keep or drop?
+358,,VISUAL COMMUNICATION,Visual Communication,,all_caps,0,review,not used by any employee; keep or drop?
+359,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+360,,ANIMATION FILM DESIGN,Animation Film Design,,all_caps,0,review,not used by any employee; keep or drop?
+361,,APPAREL DESIGN,Apparel Design,,all_caps,0,review,not used by any employee; keep or drop?
+362,,CERAMIC & GLASS DESIGN,Ceramic & Glass Design,,all_caps,0,review,not used by any employee; keep or drop?
+363,,DESIGN FOR RETAIL EXPERIENCE,Design for Retail Experience,,all_caps,0,review,not used by any employee; keep or drop?
+364,,DIGITAL GAME DESIGN,Digital Game Design,,all_caps,0,review,not used by any employee; keep or drop?
+365,,FILM AND VIDEO COMMUNICATION,Film and Video Communication,,all_caps,0,review,not used by any employee; keep or drop?
+366,,FURNITURE DESIGN,Furniture Design,,all_caps,0,review,not used by any employee; keep or drop?
+367,,GRAPHIC DESIGN,Graphic Design,,all_caps,0,review,not used by any employee; keep or drop?
+368,,INFORMATION DESIGN,Information Design,,all_caps,0,review,not used by any employee; keep or drop?
+369,,INTERACTION DESIGN,Interaction Design,,all_caps,0,review,not used by any employee; keep or drop?
+370,,LIFESTYLE ACCESSORY DESIGN,Lifestyle Accessory Design,,all_caps,0,review,not used by any employee; keep or drop?
+371,,NEW MEDIA DESIGN,New Media Design,,all_caps,0,review,not used by any employee; keep or drop?
+372,,PHOTOGRAPHY DESIGN,Photography Design,,all_caps,0,review,not used by any employee; keep or drop?
+373,,PRODUCT DESIGN,Product Design,,all_caps,0,review,not used by any employee; keep or drop?
+374,,STRATEGIC DESIGN MANAGEMENT,Strategic Design Management,,all_caps,0,review,not used by any employee; keep or drop?
+375,,TEXTILE DESIGN,Textile Design,,all_caps,0,review,not used by any employee; keep or drop?
+376,,TOY & GAME DESIGN,TOY & Game Design,,all_caps,0,review,not used by any employee; keep or drop?
+377,,TRANSPORTATION & AUTOMOBILE DESIGN,Transportation & Automobile Design,,all_caps,0,review,not used by any employee; keep or drop?
+378,,UNIVERSAL DESIGN,Universal Design,,all_caps,0,review,not used by any employee; keep or drop?
+379,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+380,,CLINICAL PHARMACOLOGY,Clinical Pharmacology,,all_caps,0,review,not used by any employee; keep or drop?
+381,,CLINICAL HAEMATOLOGY,Clinical Haematology,,all_caps,2,keep,
+382,,PULMONARY MEDICINE,Pulmonary Medicine,,all_caps,0,merge:316,duplicate of the same name under the same parent
+383,,NEURO RADIOLOGY,Neuro Radiology,,all_caps,0,review,not used by any employee; keep or drop?
+384,,NEPHROLOGY,Nephrology,,all_caps,1,merge:295,duplicate of the same name under the same parent
+385,,NEONATOLOGY,Neonatology,,all_caps,0,review,not used by any employee; keep or drop?
+386,,ONCOLOGY,Oncology,,all_caps,1,keep,survivor of a duplicate group
+387,,GASTROENTEROLOGY,Gastroenterology,,all_caps,4,keep,
+388,,CARDIOLOGY,Cardiology,,all_caps,5,keep,survivor of a duplicate group
+389,,NEUROLOGY,Neurology,,all_caps,6,keep,
+390,,RHEUMATOLOGY,Rheumatology,,all_caps,2,keep,survivor of a duplicate group
+391,,ENDOCRINOLOGY,Endocrinology,,all_caps,3,keep,
+392,,CLINICAL IMMUNOLOGY,Clinical Immunology,,all_caps,0,review,not used by any employee; keep or drop?
+393,,PULMONARY MED. & CRITICAL CARE MED.,Pulmonary MED. & Critical Care MED,,all_caps trailing_punctuation,1,keep,
+394,,CARDIAC-ANAES.,Cardiac-Anaes,,all_caps trailing_punctuation,0,review,not used by any employee; keep or drop?
+395,,HAEMATOLOGY PATHOLOGY,Haematology Pathology,,all_caps,0,review,not used by any employee; keep or drop?
+396,,MEDICAL GENETICS,Medical Genetics,,all_caps,0,merge:311,duplicate of the same name under the same parent
+397,,HEPATOLOGY,Hepatology,,all_caps,0,merge:291,duplicate of the same name under the same parent
+398,,IMMUNOLOGY,Immunology,,all_caps,0,merge:36,duplicate of the same name under the same parent
+399,,CHILD & ADOLESCENT PSYCHIATRY,Child & Adolescent Psychiatry,,all_caps,0,review,not used by any employee; keep or drop?
+400,,PEDIATRIC  GASTROENTEROLOGY,Pediatric Gastroenterology,,double_space all_caps,0,review,not used by any employee; keep or drop?
+401,,PEDIATRIC CARDIOLOGY,Pediatric Cardiology,,all_caps,0,review,not used by any employee; keep or drop?
+402,,REPRODUCTIVE MEDICINE,Reproductive Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+403,,VIROLOGY,Virology,,all_caps,0,review,not used by any employee; keep or drop?
+404,,PEDIATRIC ONCOLOGY,Pediatric Oncology,,all_caps,0,review,not used by any employee; keep or drop?
+405,,INFECTIOUS DISEASES,Infectious Diseases,,all_caps,0,review,not used by any employee; keep or drop?
+406,,ORGAN TRANSPLANT ANAESTHESIA & CRITICAL CARE,Organ Transplant Anaesthesia & Critical Care,,all_caps,0,review,not used by any employee; keep or drop?
+407,,CRITICAL CARE MEDICINE,Critical Care Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+408,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+409,,HAND SURGERY,Hand Surgery,,all_caps,0,review,not used by any employee; keep or drop?
+410,,GYNAECOLOGICAL ONCOLOGY,Gynaecological Oncology,,all_caps,0,review,not used by any employee; keep or drop?
+411,,PEDIATRIC CARDIO-THORACIC VASCULAR SURGERY,Pediatric Cardio-Thoracic Vascular Surgery,,all_caps,0,review,not used by any employee; keep or drop?
+412,,PLASTIC & RECONSTRUCTIVE SURGERY,Plastic & Reconstructive Surgery,,all_caps,1,keep,
+413,,HEPATO PANCREATO BILIARY SURGERY,Hepato Pancreato Biliary Surgery,,all_caps,0,review,not used by any employee; keep or drop?
+414,,UROLOGY/GENITO-URINARY SURGERY,Urology/Genito-Urinary Surgery,,all_caps,1,keep,
+415,,HAND & MICRO SURGERY,Hand & Micro Surgery,,all_caps,0,review,not used by any employee; keep or drop?
+416,,BURNS & PLASTIC SURGERY,Burns & Plastic Surgery,,all_caps,0,review,not used by any employee; keep or drop?
+417,,ENDOCRINE SURGERY,Endocrine Surgery,,all_caps,1,keep,
+418,,ONCOLOGY,Oncology,,all_caps,0,merge:386,duplicate of the same name under the same parent
+419,,VASCULAR SURGERY,Vascular Surgery,,all_caps,0,review,not used by any employee; keep or drop?
+420,,CARDIO THORACIC SURGERY,Cardio Thoracic Surgery,,all_caps,0,review,not used by any employee; keep or drop?
+421,,CARDIO THORACIC AND VASCULAR SURGERY,Cardio Thoracic and Vascular Surgery,,all_caps,2,keep,
+422,,NEURO SURGERY,Neuro Surgery,,all_caps,3,keep,survivor of a duplicate group
+423,,PEDIATRIC SURGERY,Pediatric Surgery,,all_caps,2,keep,
+424,,PLASTIC SURGERY,Plastic Surgery,,all_caps,1,keep,
+425,,SURGICAL GASTROENTEROLOGY/G.I. SURGERY,Surgical Gastroenterology/G.I. Surgery,,all_caps,1,keep,
+426,,SURGICAL ONCOLOGY,Surgical Oncology,,all_caps,1,keep,
+427,,THORACIC SURGERY,Thoracic Surgery,,all_caps,1,keep,
+428,,UROLOGY,Urology,,all_caps,1,keep,survivor of a duplicate group
+429,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+430,,ARTS & HUMANITIES,Arts & Humanities,,all_caps,1,merge:185,duplicate of the same name under the same parent
+431,,COMMUNICATION,Communication,,all_caps,0,merge:18,duplicate of the same name under the same parent
+432,,ECONOMICS,Economics,,all_caps,38,keep,survivor of a duplicate group
+433,,ENGLISH,English,,all_caps,53,keep,survivor of a duplicate group
+434,,FILM,Film,,all_caps,0,merge:29,duplicate of the same name under the same parent
+435,,FINE ARTS,Fine Arts,,all_caps,2,keep,survivor of a duplicate group
+436,,HINDI,Hindi,,all_caps,7,keep,survivor of a duplicate group
+437,,HISTORY,History,,all_caps,28,keep,survivor of a duplicate group
+438,,JOURNALISM,Journalism,,all_caps,0,merge:39,duplicate of the same name under the same parent
+439,,MATHS,Maths,,all_caps,0,merge:479,duplicate of the same name under the same parent
+440,,PASS COURSE,Pass Course,,all_caps,0,review,not used by any employee; keep or drop?
+441,,POLITICAL SCIENCE,Political Science,,all_caps,10,keep,survivor of a duplicate group
+442,,PR/ADVERTISING,PR/Advertising,,all_caps,0,merge:179,duplicate of the same name under the same parent
+443,,PSYCHOLOGY,Psychology,,all_caps,2,merge:197,duplicate of the same name under the same parent
+444,,SANSKRIT,Sanskrit,,all_caps,0,merge:66,duplicate of the same name under the same parent
+445,,SOCIOLOGY,Sociology,,all_caps,7,merge:199,duplicate of the same name under the same parent
+446,,STATISTICS,Statistics,,all_caps,0,merge:483,duplicate of the same name under the same parent
+447,,VOCATIONAL COURSE,Vocational Course,,all_caps,0,merge:534,duplicate of the same name under the same parent
+448,,HOTEL MANAGEMENT,Hotel Management,,all_caps,0,merge:528,duplicate of the same name under the same parent
+449,,OTHER SPECIALIZATION,Other Specialization,,all_caps,1,merge:597,duplicate of the same name under the same parent
+450,,ARCHITECTURE,Architecture,,all_caps,0,merge:6,duplicate of the same name under the same parent
+451,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+452,,COMPUTERS,Computers,,all_caps,12,merge:521,duplicate of the same name under the same parent
+453,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+454,,MANAGEMENT,Management,,all_caps,23,keep,survivor of a duplicate group
+455,,OTHER SPECIALIZATION,Other Specialization,,all_caps,14,merge:597,duplicate of the same name under the same parent
+456,,COMMERCE,Commerce,,all_caps,134,keep,survivor of a duplicate group
+457,,OTHER SPECIALIZATION,Other Specialization,,all_caps,2,merge:597,duplicate of the same name under the same parent
+458,,EDUCATION,Education,,all_caps,2,keep,survivor of a duplicate group
+459,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+460,,DENTISTRY,Dentistry,,all_caps,8,merge:354,duplicate of the same name under the same parent
+461,,OTHER SPECIALIZATION,Other Specialization,,all_caps,1,merge:597,duplicate of the same name under the same parent
+462,,HOTEL MANAGEMENT,Hotel Management,,all_caps,1,merge:528,duplicate of the same name under the same parent
+463,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+464,,PHARMACY,Pharmacy,,all_caps,32,merge:673,duplicate of the same name under the same parent
+465,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+466,,AGRICULTURE,Agriculture,,all_caps,0,merge:677,duplicate of the same name under the same parent
+467,,ANTHROPOLOGY,Anthropology,,all_caps,0,merge:5,duplicate of the same name under the same parent
+468,,BIO-CHEMISTRY,Bio-Chemistry,,all_caps,8,keep,survivor of a duplicate group
+469,,BIOLOGY,Biology,,all_caps,0,merge:224,duplicate of the same name under the same parent
+470,,BOTANY,Botany,,all_caps,32,keep,survivor of a duplicate group
+471,,CHEMISTRY,Chemistry,,all_caps,18,keep,survivor of a duplicate group
+472,,COMPUTERS,Computers,,all_caps,11,merge:521,duplicate of the same name under the same parent
+473,,DAIRY TECHNOLOGY,Dairy Technology,,all_caps,0,merge:20,duplicate of the same name under the same parent
+474,,ELECTRONICS,Electronics,,all_caps,0,merge:229,duplicate of the same name under the same parent
+475,,ENVIRONMENTAL SCIENCE,Environmental Science,,all_caps,0,merge:230,duplicate of the same name under the same parent
+476,,FOOD TECHNOLOGY,Food Technology,,all_caps,1,keep,survivor of a duplicate group
+477,,GEOLOGY,Geology,,all_caps,0,merge:232,duplicate of the same name under the same parent
+478,,HOME SCIENCE,Home Science,,all_caps,11,keep,survivor of a duplicate group
+479,,MATHS,Maths,,all_caps,6,keep,survivor of a duplicate group
+480,,MICROBIOLOGY,Microbiology,,all_caps,5,merge:293,duplicate of the same name under the same parent
+481,,NURSING,Nursing,,all_caps,546,keep,survivor of a duplicate group
+482,,PHYSICS,Physics,,all_caps,9,keep,survivor of a duplicate group
+483,,STATISTICS,Statistics,,all_caps,3,keep,survivor of a duplicate group
+484,,ZOOLOGY,Zoology,,all_caps,40,keep,survivor of a duplicate group
+485,,GENERAL,General,,all_caps,4,keep,
+486,,HOSPITALITY AND HOTEL MANAGEMENT,Hospitality and Hotel Management,,all_caps,0,review,not used by any employee; keep or drop?
+487,,OPTOMETRY,Optometry,,all_caps,6,merge:243,duplicate of the same name under the same parent
+488,,OTHER SPECIALIZATION,Other Specialization,,all_caps,5,merge:597,duplicate of the same name under the same parent
+489,,AGRICULTURE,Agriculture,,all_caps,0,merge:677,duplicate of the same name under the same parent
+490,,AUTOMOBILE,Automobile,,all_caps,0,merge:8,duplicate of the same name under the same parent
+491,,AVIATION,Aviation,,all_caps,0,merge:9,duplicate of the same name under the same parent
+492,,BIO-CHEMISTRY/BIO-TECHNOLOGY,Bio-Chemistry/Bio-Technology,,all_caps,2,keep,survivor of a duplicate group
+493,,BIOMEDICAL,Biomedical,,all_caps,16,keep,survivor of a duplicate group
+494,,CERAMICS,Ceramics,,all_caps,0,merge:13,duplicate of the same name under the same parent
+495,,CHEMICAL,Chemical,,all_caps,0,merge:14,duplicate of the same name under the same parent
+496,,CIVIL,Civil,,all_caps,27,keep,survivor of a duplicate group
+497,,COMPUTERS,Computers,,all_caps,8,merge:521,duplicate of the same name under the same parent
+498,,ELECTRICAL,Electrical,,all_caps,5,merge:522,duplicate of the same name under the same parent
+499,,ELECTRONICS/TELECOMMUNICATION,Electronics/Telecommunication,,all_caps,3,keep,survivor of a duplicate group
+500,,ENERGY,Energy,,all_caps,0,merge:25,duplicate of the same name under the same parent
+501,,ENVIRONMENTAL,Environmental,,all_caps,0,merge:27,duplicate of the same name under the same parent
+502,,MARINE,Marine,,all_caps,0,merge:42,duplicate of the same name under the same parent
+503,,MECHANICAL,Mechanical,,all_caps,3,keep,survivor of a duplicate group
+504,,METALLURGY,Metallurgy,,all_caps,0,merge:47,duplicate of the same name under the same parent
+505,,MINERAL,Mineral,,all_caps,0,merge:49,duplicate of the same name under the same parent
+506,,MINING,Mining,,all_caps,0,merge:50,duplicate of the same name under the same parent
+507,,NUCLEAR,Nuclear,,all_caps,0,merge:52,duplicate of the same name under the same parent
+508,,PAINT/OIL,Paint/Oil,,all_caps,0,merge:134,duplicate of the same name under the same parent
+509,,PETROLEUM,Petroleum,,all_caps,0,merge:56,duplicate of the same name under the same parent
+510,,PLASTICS,Plastics,,all_caps,0,merge:60,duplicate of the same name under the same parent
+511,,PRODUCTION/INDUSTRIAL,Production/Industrial,,all_caps,0,merge:61,duplicate of the same name under the same parent
+512,,TEXTILE,Textile,,all_caps,0,merge:70,duplicate of the same name under the same parent
+513,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+514,,LAW,Law,,all_caps,1,keep,survivor of a duplicate group
+515,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+516,,MEDICINE,Medicine,,all_caps,306,keep,survivor of a duplicate group
+517,,OTHER SPECIALIZATION,Other Specialization,,all_caps,1,merge:597,duplicate of the same name under the same parent
+518,,ARCHITECTURE,Architecture,,all_caps,0,merge:6,duplicate of the same name under the same parent
+519,,CHEMICAL,Chemical,,all_caps,0,merge:14,duplicate of the same name under the same parent
+520,,CIVIL,Civil,,all_caps,7,merge:496,duplicate of the same name under the same parent
+521,,COMPUTERS,Computers,,all_caps,18,keep,survivor of a duplicate group
+522,,ELECTRICAL,Electrical,,all_caps,6,keep,survivor of a duplicate group
+523,,ELECTRONICS/TELECOMMUNICATION,Electronics/Telecommunication,,all_caps,2,merge:499,duplicate of the same name under the same parent
+524,,ENGINEERING,Engineering,,all_caps,2,keep,
+525,,EXPORT/IMPORT,Export/Import,,all_caps,0,review,not used by any employee; keep or drop?
+526,,FASHION DESIGNING/OTHER DESIGNING,Fashion Designing/Other Designing,,all_caps,0,merge:28,duplicate of the same name under the same parent
+527,,GRAPHIC/ WEB DESIGNING,Graphic/ Web Designing,,all_caps,3,keep,
+528,,HOTEL MANAGEMENT,Hotel Management,,all_caps,4,keep,survivor of a duplicate group
+529,,INSURANCE,Insurance,,all_caps,0,review,not used by any employee; keep or drop?
+530,,MANAGEMENT,Management,,all_caps,0,merge:454,duplicate of the same name under the same parent
+531,,MECHANICAL,Mechanical,,all_caps,0,merge:503,duplicate of the same name under the same parent
+532,,TOURISM,Tourism,,all_caps,0,merge:180,duplicate of the same name under the same parent
+533,,VISUAL ARTS,Visual Arts,,all_caps,0,review,not used by any employee; keep or drop?
+534,,VOCATIONAL COURSE,Vocational Course,,all_caps,2,keep,survivor of a duplicate group
+535,,OTHER SPECIALIZATION,Other Specialization,,all_caps,4,merge:597,duplicate of the same name under the same parent
+536,,VETERINARY SCIENCE,Veterinary Science,,all_caps,0,merge:240,duplicate of the same name under the same parent
+537,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+538,,AYURVEDA,Ayurveda,,all_caps,1,keep,survivor of a duplicate group
+539,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+540,,HOMEOPATHY,Homeopathy,,all_caps,0,review,not used by any employee; keep or drop?
+541,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+542,,ELEMENTARY EDUCATION,Elementary Education,,all_caps,0,review,not used by any employee; keep or drop?
+543,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+544,,PHYSICAL EDUCATION,Physical Education,,all_caps,0,merge:82,duplicate of the same name under the same parent
+545,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+546,,HOTEL MANAGEMENT,Hotel Management,,all_caps,0,merge:528,duplicate of the same name under the same parent
+547,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+548,,ANIMATION FILM DESIGN,Animation Film Design,,all_caps,0,merge:360,duplicate of the same name under the same parent
+549,,CERAMIC & GLASS DESIGN,Ceramic & Glass Design,,all_caps,0,merge:362,duplicate of the same name under the same parent
+550,,EXHIBITION DESIGN,Exhibition Design,,all_caps,0,review,not used by any employee; keep or drop?
+551,,FILM AND VIDEO COMMUNICATION,Film and Video Communication,,all_caps,0,merge:365,duplicate of the same name under the same parent
+552,,TEXTILE DESIGN,Textile Design,,all_caps,0,merge:375,duplicate of the same name under the same parent
+553,,FURNITURE DESIGN,Furniture Design,,all_caps,0,merge:366,duplicate of the same name under the same parent
+554,,PRODUCT DESIGN,Product Design,,all_caps,0,merge:373,duplicate of the same name under the same parent
+555,,GRAPHIC DESIGN,Graphic Design,,all_caps,0,merge:367,duplicate of the same name under the same parent
+556,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+557,,PAINTING,Painting,,all_caps,0,review,not used by any employee; keep or drop?
+558,,SCULPTURE,Sculpture,,all_caps,0,merge:356,duplicate of the same name under the same parent
+559,,ART HISTORY,Art History,,all_caps,0,review,not used by any employee; keep or drop?
+560,,PRINTMAKING,Printmaking,,all_caps,0,merge:357,duplicate of the same name under the same parent
+561,,VISUAL COMMUNICATION,Visual Communication,,all_caps,0,merge:358,duplicate of the same name under the same parent
+562,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+563,,UNANI MEDICINE,Unani Medicine,,all_caps,0,review,not used by any employee; keep or drop?
+564,,OTHER SPECIALIZATION,Other Specialization,,all_caps,0,merge:597,duplicate of the same name under the same parent
+565,,OTHER SPECIALIZATION,Other Specialization,,all_caps,5,merge:597,duplicate of the same name under the same parent
+566,,COMPUTER APPLICATION,Computer Application,,all_caps,12,keep,
+567,,ACCOUNTS,Accounts,,all_caps,13,keep,
+568,,POLITICAL SCIENCE,Political Science,,all_caps,2,merge:441,duplicate of the same name under the same parent
+569,,BUSSINESS STUDIES,Bussiness Studies,,all_caps,113,keep,
+570,,GENERAL MEDICINE,General Medicine,,all_caps,32,keep,survivor of a duplicate group
+571,,OBSTETRICS AND GYNAECOLOGY,Obstetrics and Gynaecology,,all_caps,11,keep,survivor of a duplicate group
+572,,OBSTETRICS AND GYNAECOLOGY,Obstetrics and Gynaecology,,all_caps,8,merge:571,duplicate of the same name under the same parent
+573,,ORTHOPAEDICS,Orthopaedics,,all_caps,5,merge:723,duplicate of the same name under the same parent
+574,,MEDICAL RADIOLOGY & DIAGNOSIS,Medical Radiology & Diagnosis,,all_caps,1,keep,
+575,,RADIODIAGNOSIS,Radiodiagnosis,,all_caps,5,keep,survivor of a duplicate group
+576,,RADIODIAGNOSIS,Radiodiagnosis,,all_caps,0,merge:575,duplicate of the same name under the same parent
+577,,CARDIOTHORACIC & VASCULAR ANAESTHESIA,Cardiothoracic & Vascular Anaesthesia,,all_caps,1,keep,
+578,,CHILD HEALTH,Child Health,,all_caps,6,keep,
+579,,PHYSICIAN,Physician,,all_caps,3,keep,
+580,,ANAESTHESIOLOGY,Anaesthesiology,,all_caps,3,merge:321,duplicate of the same name under the same parent
+581,,RADIO THERAPY,Radio Therapy,,all_caps,1,merge:330,duplicate of the same name under the same parent
+582,,"DERMATOLOGY, VENEROLOGY AND LEPROSY","Dermatology, Venerology and Leprosy",,all_caps,4,keep,
+583,,OTO-RHINO-LARYNGOLOGY,OTO-Rhino-Laryngology,,all_caps,3,keep,
+584,,RESPIRATORY MEDICINE,Respiratory Medicine,,all_caps,4,keep,survivor of a duplicate group
+585,,CLINICAL EPIDEMIOLOGY,Clinical Epidemiology,,all_caps,1,merge:586,duplicate of the same name under the same parent
+586,,CLINICAL EPIDEMIOLOGY,Clinical Epidemiology,,all_caps,2,keep,survivor of a duplicate group
+587,,DERMATOLOGY & VENEROLOGY,Dermatology & Venerology,,all_caps,1,merge:588,duplicate of the same name under the same parent
+588,,DERMATOLOGY & VENEROLOGY,Dermatology & Venerology,,all_caps,2,keep,survivor of a duplicate group
+589,,LARYNGOLOGY & OTOLOGY,Laryngology & Otology,,all_caps,2,keep,
+590,,TUBERCULOSIS & CHEST DISEASES,Tuberculosis & Chest Diseases,,all_caps,2,keep,
+591,,PSYCHOLOGICAL MEDICINE,Psychological Medicine,,all_caps,3,keep,
+592,,PHYSICAL MEDICINE & REHABILITATION,Physical Medicine & Rehabilitation,,all_caps,1,keep,survivor of a duplicate group
+593,,TUBERCULOSIS & RESPIRATORY DISEASES,Tuberculosis & Respiratory Diseases,,all_caps,0,merge:726,duplicate of the same name under the same parent
+594,,OPTHALMOLOGY,Opthalmology,,all_caps,2,merge:299,duplicate of the same name under the same parent
+595,,PUBLIC HEALTH,Public Health,,all_caps,1,keep,
+596,,PHYSIOLOGY,Physiology,,all_caps,5,keep,
+597,,OTHER SPECIALIZATION,Other Specialization,,all_caps,59,keep,survivor of a duplicate group
+598,,OTHER SPECIALIZATION,Other Specialization,,all_caps,11,merge:597,duplicate of the same name under the same parent
+599,,PHARMACY,Pharmacy,,all_caps,12,merge:673,duplicate of the same name under the same parent
+600,,HOSPITAL STERILIZATION TECHNOLOGY,Hospital Sterilization Technology,,all_caps,7,keep,
+601,,MEDICAL LABORATORY TECHNOLOGY,Medical Laboratory Technology,,all_caps,30,merge:614,duplicate of the same name under the same parent
+602,,OTHER SPECIALIZATION,Other Specialization,,all_caps,18,merge:597,duplicate of the same name under the same parent
+603,,AUDIOLOGY & SPEECH LANGUAGE PATHOLOGY,Audiology & Speech Language Pathology,,all_caps,10,keep,survivor of a duplicate group
+604,,NURSING,Nursing,,all_caps,272,merge:481,duplicate of the same name under the same parent
+605,,PERFUSION TECHNOLOGY,Perfusion Technology,,all_caps,4,keep,
+606,,OPERATION THEATRE & ANAESTHESIA TECHNOLOGY,Operation Theatre & Anaesthesia Technology,,all_caps,45,keep,
+607,,CARDIO VASCULAR TECHNOLOGY,Cardio Vascular Technology,,all_caps,4,keep,survivor of a duplicate group
+608,,CLINICAL PERFUSION,Clinical Perfusion,,all_caps,0,merge:609,duplicate of the same name under the same parent
+609,,CLINICAL PERFUSION,Clinical Perfusion,,all_caps,1,keep,survivor of a duplicate group
+610,,CARDIO PULMONARY PERFUSION CARE TECHNOLOGY,Cardio Pulmonary Perfusion Care Technology,,all_caps,1,keep,
+611,,INFORMATION TECHNOLOGY,Information Technology,,all_caps,4,keep,survivor of a duplicate group
+612,,DIALYSIS TECHNOLOGY,Dialysis Technology,,all_caps,2,merge:613,duplicate of the same name under the same parent
+613,,DIALYSIS TECHNOLOGY,Dialysis Technology,,all_caps,14,keep,survivor of a duplicate group
+614,,MEDICAL LABORATORY TECHNOLOGY,Medical Laboratory Technology,,all_caps,65,keep,survivor of a duplicate group
+615,,MULTIMEDIA ANIMATION,Multimedia Animation,,all_caps,1,keep,
+616,,FINANCIAL & FOREIGN ACCOUNTING,Financial & Foreign Accounting,,all_caps,3,keep,
+617,,COMPUTER HARDWARE,Computer Hardware,,all_caps,4,keep,
+618,,COMPUTER ENGINEERING,Computer Engineering,,all_caps,1,keep,
+619,,BIO-STATISTICS,Bio-Statistics,,all_caps,1,keep,
+620,,MEDICAL BIO-CHEMISTRY,Medical Bio-Chemistry,,all_caps,3,keep,
+621,,MEDICAL MICROBIOLOGY,Medical Microbiology,,all_caps,2,keep,survivor of a duplicate group
+622,,MEDICAL ANATOMY,Medical Anatomy,,all_caps,3,keep,
+623,,CARDIAC TECHNOLOGY,Cardiac Technology,,all_caps,7,keep,
+624,,RADIOGRAPHY,Radiography,,all_caps,12,keep,
+625,,FOREIGN EXCHANGE & RISK MANAGEMENT,Foreign Exchange & Risk Management,,all_caps,1,keep,
+626,,OPERATION THEATRE TECHNOLOGY,Operation Theatre Technology,,all_caps,4,keep,
+627,,NEURO TECHNOLOGY,Neuro Technology,,all_caps,9,keep,
+628,,DIPLOMA IN INDIAN AND FOREIGN ACCOUNTING,Diploma in Indian and Foreign Accounting,,all_caps,3,keep,
+629,,FAMILY & COMMUNITY SCIENCE,Family & Community Science,,all_caps,2,keep,
+630,,CIVIL NDT QA/QC,Civil NDT QA/QC,,all_caps,1,keep,
+631,,PHYSIOTHERAPY,Physiotherapy,,all_caps,26,keep,survivor of a duplicate group
+632,,FOOD SCIENCE & QUALITY CONTROL,Food Science & Quality Control,,all_caps,1,keep,
+633,,FOOD SCIENCE & NUTRITION,Food Science & Nutrition,,all_caps,7,keep,
+634,,COMPUTERISED FINANCIAL ACCOUNTING,Computerised Financial Accounting,,all_caps,5,keep,
+635,,CLINICAL NUTRITION & DIETETICS,Clinical Nutrition & Dietetics,,all_caps,3,keep,
+636,,DIETETICS & FOOD SERVICE MANAGEMENT,Dietetics & Food Service Management,,all_caps,6,keep,
+637,,CLINICAL NUTRITION AND DIETETICS,Clinical Nutrition and Dietetics,,all_caps,5,keep,
+638,,RADIOLOGICAL TECHNOLOGY,Radiological Technology,,all_caps,26,keep,
+639,,BIOCHEMISTRY & INDUSTRIAL MICROBIOLOGY,Biochemistry & Industrial Microbiology,,all_caps,3,keep,
+640,,FISHERY BIOLOGY & AGRICULTURE,Fishery Biology & Agriculture,,all_caps,1,keep,
+641,,MEDICAL DOCUMENTATION,Medical Documentation,,all_caps,4,keep,
+642,,CORPORATE ACCOUNTS & MATERIALS MANAGEMENT,Corporate Accounts & Materials Management,,all_caps,3,keep,
+643,,ELECTRICAL & ELECTRONICS ENGINEERING,Electrical & Electronics Engineering,,all_caps,8,keep,
+644,,INDUSTRIAL BIO-TECHNOLOGY,Industrial Bio-Technology,,all_caps,1,keep,
+645,,EDUCATION,Education,,all_caps,1,merge:458,duplicate of the same name under the same parent
+646,,ISLAMIC HISTORY,Islamic History,,all_caps,2,keep,
+647,,SANITARY INSPECTORS',Sanitary Inspectors',,all_caps,7,keep,
+648,,INSTRUMENTATION,Instrumentation,,all_caps,1,keep,survivor of a duplicate group
+649,,BIO-MEDICAL INSTRUMENTATION,Bio-Medical Instrumentation,,all_caps,1,keep,
+650,,COMPUTER HARDWARE MAINTENANCE & NETWORKING,Computer Hardware Maintenance & Networking,,all_caps,2,keep,
+651,,TAXATION,Taxation,,all_caps,1,keep,
+652,,ECG TECHNOLOGY,ECG Technology,,all_caps,1,keep,
+653,,MICROSOFT OFFICE,Microsoft Office,,all_caps,2,keep,
+654,,MEDICAL REDIOLOGY AND IMAGING TECHNOLOGY,Medical Rediology and Imaging Technology,,all_caps,1,keep,
+655,,OPHTHALMIC ASSISTANCE,Ophthalmic Assistance,,all_caps,1,keep,
+656,,FIRE AND SAFETY ENGINEERING,Fire and Safety Engineering,,all_caps,11,keep,
+657,,DESKTOP PUBLISHING,Desktop Publishing,,all_caps,2,keep,
+658,,CO-OPERATION,CO-Operation,,all_caps,3,keep,
+659,,MEDICAL TRANSCRIPTION,Medical Transcription,,all_caps,26,keep,survivor of a duplicate group
+660,,CARDIO VASCULAR TECHNOLOGY,Cardio Vascular Technology,,all_caps,1,merge:607,duplicate of the same name under the same parent
+661,,CATERING SCIENCE & HOTEL MANAGEMENT,Catering Science & Hotel Management,,all_caps,1,keep,
+662,,ELECTRICAL & ELECTRONICS ENIGNEERING,Electrical & Electronics Enigneering,,all_caps,1,keep,
+663,,SOFTWARE TECHNOLOGY,Software Technology,,all_caps,2,keep,
+664,,COMPUTER TEACHERS TRAINING,Computer Teachers Training,,all_caps,2,keep,
+665,,ELEVATOR TECHNOLOGY,Elevator Technology,,all_caps,2,keep,
+666,,COMPUTERISED PROFESSIONAL ACCOUNTING,Computerised Professional Accounting,,all_caps,2,keep,
+667,,MALAYALAM,Malayalam,,all_caps,7,keep,
+668,,INDUSTRIAL SAFETY AND FIRE SAFETY,Industrial Safety and Fire Safety,,all_caps,1,keep,
+669,,CO-OPERATION & BUSINESS MANAGEMENT,CO-Operation & Business Management,,all_caps,2,keep,
+670,,MEDICAL LAB TECHNOLOGY,Medical Lab Technology,,all_caps,6,keep,
+671,,MEDICAL RECORDS SCIENCE,Medical Records Science,,all_caps,4,keep,
+672,,MEDICAL MICROBIOLOGY,Medical Microbiology,,all_caps,1,merge:621,duplicate of the same name under the same parent
+673,,PHARMACY,Pharmacy,,all_caps,78,keep,survivor of a duplicate group
+674,,OFFICE AUTOMATION,Office Automation,,all_caps,1,keep,
+675,,PSYCHOLOGICAL COUNSELLING,Psychological Counselling,,all_caps,2,keep,
+676,,FINANCIAL MANAGEMENT,Financial Management,,all_caps,1,keep,
+677,,AGRICULTURE,Agriculture,,all_caps,7,keep,survivor of a duplicate group
+678,,BUSINESS MANAGEMENT,Business Management,,all_caps,3,keep,
+679,,ENDOSCOPY TECHNICIAN,Endoscopy Technician,,all_caps,4,keep,
+680,,HEALTH INSPECTOR,Health Inspector,,all_caps,4,keep,
+681,,CLINICAL PSYCHOLOGY,Clinical Psychology,,all_caps,1,keep,
+682,,ADULT TEACHING,Adult Teaching,,all_caps,1,keep,
+683,,RADIO SERVICE WORK,Radio Service Work,,all_caps,0,review,not used by any employee; keep or drop?
+684,,COMPUTERISED FINANCIAL MANAGEMENT,Computerised Financial Management,,all_caps,2,keep,
+685,,MEDICAL LABORATORY TECHNOLOGY,Medical Laboratory Technology,,all_caps,29,merge:614,duplicate of the same name under the same parent
+686,,HUMANITIES,Humanities,,all_caps,56,keep,
+687,,SECRETARIAL PRACTICE,Secretarial Practice,,all_caps,1,keep,
+688,,VISUAL MEDIA AND VISUAL COMMUNICATION,Visual Media and Visual Communication,,all_caps,1,keep,
+689,,SOFTWARE ENGINEERING,Software Engineering,,all_caps,1,keep,
+690,,HOSPITAL MANAGEMENT,Hospital Management,,all_caps,16,keep,
+691,,JOURNALISM & COMMUNICATION,Journalism & Communication,,all_caps,1,keep,
+692,,HOTEL MANAGEMENT & TOURISM,Hotel Management & Tourism,,all_caps,2,keep,
+693,,"AIRPORT, AIRLINE & HOSPITALITY MANAGEMENT","Airport, Airline & Hospitality Management",,all_caps,1,keep,
+694,,PERSONAL MANAGEMENT,Personal Management,,all_caps,2,keep,
+695,,E-COMMERCE SOFTWARE TECHNOLOGIES,E-Commerce Software Technologies,,all_caps,1,keep,
+696,,ANAESTHESIA & OT TECHNOLOGY,Anaesthesia & OT Technology,,all_caps,9,keep,
+697,,SAFETY MANAGEMENT,Safety Management,,all_caps,1,keep,
+698,,HEALTH CARE MANAGEMENT,Health Care Management,,all_caps,4,keep,
+699,,CLINICAL CHILD DEVELOPMENT,Clinical Child Development,,all_caps,1,keep,
+700,,HOSPITAL ADMINISTRATION & HEALTHCARE MANAGEMENT,Hospital Administration & Healthcare Management,,all_caps,7,keep,
+701,,TRAVEL & TOURISM,Travel & Tourism,,all_caps,1,keep,
+702,,MEDICAL MICROBIOLOGY,Medical Microbiology,,all_caps,1,merge:621,duplicate of the same name under the same parent
+703,,ANAESTHESIA TECHNOLOGY,Anaesthesia Technology,,all_caps,1,keep,
+704,,MEDICAL RADIOLOGIC TECHNOLOGY,Medical Radiologic Technology,,all_caps,7,keep,
+705,,MEDICAL RECORD TECHNOLOGY,Medical Record Technology,,all_caps,3,keep,
+706,,AIRLINE & AIRPORT MANAGEMENT,Airline & Airport Management,,all_caps,1,keep,
+707,,FINANCIAL ACCOUNTING,Financial Accounting,,all_caps,1,keep,
+708,,LIBRARY AND INFORMATION SCIENCE,Library and Information Science,,all_caps,1,keep,
+709,,PHYSIOTHERAPY,Physiotherapy,,all_caps,10,merge:631,duplicate of the same name under the same parent
+710,,RESPIRATORY CARE TECHNOLOGY,Respiratory Care Technology,,all_caps,6,keep,
+711,,CIVIL ARCHITECTURE DRAUGHTING & LAND SURVEY,Civil Architecture Draughting & Land Survey,,all_caps,1,keep,
+712,,MARKETING & FINANCE,Marketing & Finance,,all_caps,4,keep,
+713,,AUDIOLOGY & SPEECH LANGUAGE PATHOLOGY,Audiology & Speech Language Pathology,,all_caps,1,merge:603,duplicate of the same name under the same parent
+714,,"HOSPITALITY, TRAVEL & CUSTOMER SERVICE","Hospitality, Travel & Customer Service",,all_caps,1,keep,
+715,,OFFICE AUTOMATION & FINANCIAL ACCOUNTING,Office Automation & Financial Accounting,,all_caps,1,keep,
+716,,RESPIRATORY THERAPY,Respiratory Therapy,,all_caps,4,keep,
+717,,MARKETING & OPERATIONS,Marketing & Operations,,all_caps,2,keep,
+718,,PAEDIATRICS,Paediatrics,,all_caps,5,merge:302,duplicate of the same name under the same parent
+719,,GENERAL MEDICINE,General Medicine,,all_caps,7,merge:570,duplicate of the same name under the same parent
+720,,PAEDIATRICS,Paediatrics,,all_caps,2,merge:302,duplicate of the same name under the same parent
+721,,SURGICAL GASTROENTEROLOGY,Surgical Gastroenterology,,all_caps,1,keep,
+722,,"DERMATOLOGY, VENEREOLOGY & LEPROSY","Dermatology, Venereology & Leprosy",,all_caps,2,keep,
+723,,ORTHOPAEDICS,Orthopaedics,,all_caps,9,keep,survivor of a duplicate group
+724,,PHYSICAL MEDICINE & REHABILITATION,Physical Medicine & Rehabilitation,,all_caps,1,merge:592,duplicate of the same name under the same parent
+725,,ANAESTHESIOLOGY,Anaesthesiology,,all_caps,4,merge:321,duplicate of the same name under the same parent
+726,,TUBERCULOSIS & RESPIRATORY DISEASES,Tuberculosis & Respiratory Diseases,,all_caps,1,keep,survivor of a duplicate group
+727,,RESPIRATORY MEDICINE,Respiratory Medicine,,all_caps,1,merge:584,duplicate of the same name under the same parent
+728,,RADIODIAGNOSIS,Radiodiagnosis,,all_caps,3,merge:575,duplicate of the same name under the same parent
+729,,EMERGENCY MEDICINE,Emergency Medicine,,all_caps,4,merge:319,duplicate of the same name under the same parent
+730,,GENERAL SURGERY,General Surgery,,all_caps,5,merge:335,duplicate of the same name under the same parent
+731,,OBSTETRICS & GYNAECOLOGY,Obstetrics & Gynaecology,,all_caps,3,keep,
+732,,BLOOD COMPONENTS PREPARATION,Blood Components Preparation,,all_caps,1,keep,
+733,,ENGLISH HIGHER,English Higher,,all_caps,1,keep,
+734,,FINANCE & HUMAN RESOURCE MANAGEMENT,Finance & Human Resource Management,,all_caps,10,keep,
+735,,CATHLAB TECHNICIAN,Cathlab Technician,,all_caps,1,keep,
+736,,MEDICAL TRANSCRIPTION,Medical Transcription,,all_caps,3,merge:659,duplicate of the same name under the same parent
+737,,ENGLISH LOWER,English Lower,,all_caps,1,keep,
+738,,DATA ENTRY & OFFICE AUTOMATION,Data Entry & Office Automation,,all_caps,1,keep,
+739,,AUXILLARY NURSE MIDWIFE,Auxillary Nurse Midwife,,all_caps,4,keep,
+740,,MS OFFICE,MS Office,,all_caps,3,keep,
+741,,TALLY,Tally,,all_caps,6,keep,
+742,,DATA ENTRY OPERATOR,Data Entry Operator,,all_caps,2,keep,
+743,,ELECTRICIAN,Electrician,,all_caps,2,keep,
+744,,HR & MARKETING,HR & Marketing,,all_caps,9,keep,
+745,,ELECTRONICS/TELECOMMUNICATION,Electronics/Telecommunication,,all_caps,1,merge:499,duplicate of the same name under the same parent
+746,,MEDICAL & PSYCHIATRIC SOCIAL WORK,Medical & Psychiatric Social Work,,all_caps,13,keep,
+747,,INTERNATIONAL BUSINESS OPERATIONS,International Business Operations,,all_caps,1,keep,
+748,,BIO INFORMATICS,Bio Informatics,,all_caps,1,keep,
+749,,BUSINESS ADMINISTRATION,Business Administration,,all_caps,4,keep,
+750,,APPLIED SCIENCE,Applied Science,,all_caps,0,review,not used by any employee; keep or drop?
+751,,MPT. ADVANCED PT IN ORTHOPAEDICS,MPT. Advanced PT in Orthopaedics,,all_caps,2,keep,
+752,,NURSING,Nursing,,all_caps,309,merge:481,duplicate of the same name under the same parent
+753,,PHILOSOPHY,Philosophy,,all_caps,2,merge:80,duplicate of the same name under the same parent
+754,,DIGITAL MARKETING,Digital Marketing,,all_caps,1,keep,
+755,,CLINICAL EMBRYOLOGY & ASSISTED REPRODUCTIVE THECHNOLOGY,Clinical Embryology & Assisted Reproductive Thechnology,,all_caps,1,keep,
+756,,FNB,FNB,,all_caps,0,review,not used by any employee; keep or drop?

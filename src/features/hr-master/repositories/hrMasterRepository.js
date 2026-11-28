@@ -1,0 +1,96 @@
+import "server-only";
+import { db } from "@/lib/db/mysql";
+import { HR_MASTERS, HR_MASTER_LIST_LIMIT, childMastersOf } from "@/features/hr-master/constants/hr-masters";
+import { dedupeKey } from "@/features/hr-master/import/clean";
+
+export const LIST_LIMIT = HR_MASTER_LIST_LIMIT; // bounded list (rule 16)
+
+// `master` is an entry of HR_MASTERS: its table and column names are fixed constants, never request input.
+const parentOf = (master) => (master.parent ? HR_MASTERS[master.parent.key] : null);
+
+function selectSql(master) {
+  const parent = parentOf(master);
+  const parentColumns = parent ? `m.${master.parent.column} AS parent_id, p.name AS parent_name` : "NULL AS parent_id, NULL AS parent_name";
+  const extraColumn = master.extra ? `m.${master.extra.column} AS extra` : "NULL AS extra";
+  const join = parent ? `JOIN ${parent.table} p ON p.id = m.${master.parent.column}` : "";
+  return `SELECT m.id, m.campus_id, m.name, ${parentColumns}, ${extraColumn}, m.is_active FROM ${master.table} m ${join}`;
+}
+
+// The list is always limited to one campus (the actor's).
+export async function listRows(master, campusId, conn = db) {
+  const [rows] = await conn.execute(`${selectSql(master)} WHERE m.campus_id = ? ORDER BY m.name LIMIT ${LIST_LIMIT}`, [campusId]);
+  return rows;
+}
+
+// Active rows of one campus only, for the option lists of other screens (bounded). `includeIds` adds the rows of those ids (same campus),
+// active or not: a value saved earlier and deactivated since must still be shown by the screen that holds it.
+export async function listActiveRows(master, campusId, includeIds = [], conn = db) {
+  const ids = [...new Set(includeIds.map(Number).filter((id) => Number.isInteger(id) && id > 0))].slice(0, 50);
+  const include = ids.length ? ` OR m.id IN (${ids.map(() => "?").join(", ")})` : "";
+  const [rows] = await conn.execute(`${selectSql(master)} WHERE m.campus_id = ? AND (m.is_active = 1${include}) ORDER BY m.name LIMIT ${LIST_LIMIT}`, [campusId, ...ids]);
+  return rows;
+}
+
+export async function getRow(master, id, conn = db) {
+  const [rows] = await conn.execute(`${selectSql(master)} WHERE m.id = ? LIMIT 1`, [id]);
+  return rows[0] ?? null;
+}
+
+// The name is unique inside its parent (inside the campus for a flat list), ignoring case, spaces, punctuation and Latin accents
+// ("B.A" = "BA"). The unique key only covers case and accents, so the rest is compared here on the siblings (bounded: one parent
+// or one flat list).
+export async function findByName(master, campusId, name, parentId, conn = db) {
+  const key = dedupeKey(name);
+  const [rows] = master.parent
+    ? await conn.execute(`SELECT id, name FROM ${master.table} WHERE ${master.parent.column} = ? LIMIT ${LIST_LIMIT}`, [parentId])
+    : await conn.execute(`SELECT id, name FROM ${master.table} WHERE campus_id = ? LIMIT ${LIST_LIMIT}`, [campusId]);
+  const match = rows.find((row) => dedupeKey(row.name) === key);
+  return match ? { id: match.id } : null;
+}
+
+// The rows a parent can be chosen from (active ones are offered for a new row; the service refuses an inactive parent).
+export async function listParentOptions(master, campusId, conn = db) {
+  const parent = parentOf(master);
+  if (!parent) return [];
+  const [rows] = await conn.execute(`SELECT id, name, is_active FROM ${parent.table} WHERE campus_id = ? ORDER BY name LIMIT ${LIST_LIMIT}`, [campusId]);
+  return rows;
+}
+
+// Active rows of every list that has `master` as its parent (a state still has active districts, ...).
+export async function countActiveChildren(master, id, conn = db) {
+  let total = 0;
+  for (const child of childMastersOf(master)) {
+    const [[row]] = await conn.execute(`SELECT COUNT(*) AS n FROM ${child.table} WHERE ${child.parent.column} = ? AND is_active = 1`, [id]);
+    total += Number(row.n);
+  }
+  return total;
+}
+
+export async function insertRow(master, d, conn = db) {
+  const columns = ["campus_id", "name", "created_by"];
+  const values = [d.campusId, d.name, d.createdBy];
+  if (master.parent) {
+    columns.push(master.parent.column);
+    values.push(d.parentId);
+  }
+  if (master.extra) {
+    columns.push(master.extra.column);
+    values.push(d.extra ?? null);
+  }
+  const [result] = await conn.execute(`INSERT INTO ${master.table} (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`, values);
+  return result.insertId;
+}
+
+export async function updateRow(master, id, d, conn = db) {
+  const sets = ["name = ?", "is_active = ?", "updated_by = ?"];
+  const values = [d.name, d.isActive ? 1 : 0, d.updatedBy];
+  if (master.parent) {
+    sets.push(`${master.parent.column} = ?`);
+    values.push(d.parentId);
+  }
+  if (master.extra) {
+    sets.push(`${master.extra.column} = ?`);
+    values.push(d.extra ?? null);
+  }
+  await conn.execute(`UPDATE ${master.table} SET ${sets.join(", ")} WHERE id = ?`, [...values, id]);
+}

@@ -1,0 +1,198 @@
+﻿legacy_id,parent_legacy_id,original,proposed,extra,issues,used_by,action,note
+1,1,PH.D/DOCTORATE,PH.D/Doctorate,,all_caps,7,keep,
+2,1,MPHIL,Mphil,,all_caps,6,keep,
+3,1,OTHER DOCTORATE,Other Doctorate,,all_caps,3,keep,
+4,4,SCIENCE,Science,,all_caps,1282,keep,
+5,4,COMMERCE,Commerce,,all_caps,174,keep,
+6,2,CA,CA,,all_caps,0,review,not used by any employee; keep or drop?
+7,3,BA,BA,,all_caps,8,merge:31,duplicate of the same name under the same parent
+8,2,CS,CS,,all_caps,0,review,not used by any employee; keep or drop?
+9,2,ICWA (CMA),Icwa (CMA),,all_caps,0,review,not used by any employee; keep or drop?
+10,2,INTEGRATED PG,Integrated PG,,all_caps,0,review,not used by any employee; keep or drop?
+11,2,LLM,LLM,,all_caps,0,review,not used by any employee; keep or drop?
+12,2,MA,MA,,all_caps,31,keep,
+13,2,M.ARCH,M.Arch,,all_caps,0,review,not used by any employee; keep or drop?
+14,2,M.COM,M.COM,,all_caps,22,keep,
+15,2,M.ED,M.ED,,all_caps,1,keep,
+16,2,M.PHARMA,M.Pharma,,all_caps,0,review,not used by any employee; keep or drop?
+17,2,MS/M.SC (SCIENCE),MS/M.SC (Science),,all_caps,146,keep,
+18,2,M.TECH,M.Tech,,all_caps,1,keep,
+19,2,MBA/PGDM,MBA/PGDM,,all_caps,105,keep,
+20,2,MCA,MCA,,all_caps,8,keep,
+21,2,MEDICAL-MS/MD,Medical-MS/MD,,all_caps,245,keep,
+22,2,PG DIPLOMA,PG Diploma,,all_caps,71,keep,
+23,2,MVSC,MVSC,,all_caps,0,review,not used by any employee; keep or drop?
+24,2,MCM,MCM,,all_caps,0,review,not used by any employee; keep or drop?
+25,2,MDS,MDS,,all_caps,16,keep,
+26,2,MFA,MFA,,all_caps,0,review,not used by any employee; keep or drop?
+27,2,M.DES,M.DES,,all_caps,0,review,not used by any employee; keep or drop?
+28,2,DM,DM,,all_caps,28,keep,
+29,2,M.CH,M.CH,,all_caps,17,keep,
+30,2,OTHER POST GRADUATE,Other Post Graduate,,all_caps,9,keep,
+31,3,B.A,B.a,,all_caps,175,keep,survivor of a duplicate group
+32,3,B.ARCH,B.Arch,,all_caps,0,review,not used by any employee; keep or drop?
+33,3,BCA,BCA,,all_caps,12,keep,
+34,3,B.B.A/ B.M.S,B.B.a/ B.M.S,,all_caps,50,keep,
+35,3,B.COM,B.COM,,all_caps,173,keep,
+36,3,B.ED,B.ED,,all_caps,2,keep,
+37,3,BDS,BDS,,all_caps,14,keep,
+38,3,BHM,BHM,,all_caps,1,keep,
+39,3,B PHARMA,B Pharma,,all_caps,41,keep,
+40,3,B.SC,B.SC,,all_caps,848,keep,
+41,3,B.TECH/B.E,B.Tech/B.E,,all_caps,89,keep,
+42,3,LLB,LLB,,all_caps,3,keep,
+43,3,MBBS,MBBS,,all_caps,383,keep,
+44,3,DIPLOMA,Diploma,,all_caps,642,keep,
+45,3,BVSC,BVSC,,all_caps,0,review,not used by any employee; keep or drop?
+46,3,BAMS,Bams,,all_caps,1,keep,
+47,3,BHMS,BHMS,,all_caps,0,review,not used by any employee; keep or drop?
+48,3,B.EI.ED,B.EI.ED,,all_caps,0,review,not used by any employee; keep or drop?
+49,3,B.P.ED,B.P.ED,,all_caps,0,review,not used by any employee; keep or drop?
+50,3,BHMCT,BHMCT,,all_caps,0,review,not used by any employee; keep or drop?
+51,3,B.DES,B.DES,,all_caps,0,review,not used by any employee; keep or drop?
+52,3,BFA,BFA,,all_caps,0,review,not used by any employee; keep or drop?
+53,3,BUMS,Bums,,all_caps,0,review,not used by any employee; keep or drop?
+54,3,OTHER GRADUATE,Other Graduate,,all_caps,7,keep,
+55,5,GENERAL,General,,all_caps,0,review,not used by any employee; keep or drop?
+56,3,DCA,DCA,,all_caps,0,review,not used by any employee; keep or drop?
+57,4,HUMANITIES,Humanities,,all_caps,141,keep,
+58,3,BPT,BPT,,all_caps,34,keep,
+59,2,MSW,MSW,,all_caps,38,keep,
+60,2,MFT,MFT,,all_caps,1,keep,
+61,2,MHA,MHA,,all_caps,9,keep,survivor of a duplicate group
+62,3,PHARM D,Pharm D,,all_caps,121,keep,
+63,4,CIVIL CONSTRUCTION AND MAINTANENCE,Civil Construction and Maintanence,,all_caps,4,keep,
+64,4,MEDICAL LABORATORY TECHNICIAN,Medical Laboratory Technician,,all_caps,68,keep,survivor of a duplicate group
+65,4,AGRICULTURE,Agriculture,,all_caps,22,keep,survivor of a duplicate group
+67,4,COMPUTER APPLICATION,Computer Application,,all_caps,3,keep,survivor of a duplicate group
+68,4,LIVESTOCK MANAGEMENT (DAIRY HUSBANDRY),Livestock Management (Dairy Husbandry),,all_caps,5,keep,
+69,4,DOMESTIC NURSING,Domestic Nursing,,all_caps,9,keep,survivor of a duplicate group
+70,4,OFFICE SECRETARYSHIP,Office Secretaryship,,all_caps,6,keep,
+72,3,BLISC,Blisc,,all_caps,4,keep,survivor of a duplicate group
+73,4,DATA PROCESSING AND CONSOLE OPERATION ,Data Processing and Console Operation,,padded all_caps,1,keep,
+74,3,ITI,ITI,,all_caps,5,keep,
+75,4,MEDICAL LABORATORY TECHNICIAN,Medical Laboratory Technician,,all_caps,16,merge:64,duplicate of the same name under the same parent
+76,3,BASLP,Baslp,,all_caps,14,keep,
+77,2,MSLP,MSLP,,all_caps,1,keep,
+78,4,ECG & AUDIOMETRIC TECHNOLOGY,ECG & Audiometric Technology,,all_caps,5,keep,
+79,4,DOMESTIC NURSING,Domestic Nursing,,all_caps,3,merge:69,duplicate of the same name under the same parent
+80,3,D.ED,D.ED,,all_caps,0,review,not used by any employee; keep or drop?
+81,4,AGRICULTURE,Agriculture,,all_caps,1,merge:65,duplicate of the same name under the same parent
+82,4,LIVE STOCK MANAGEMENT-POULTRY HUSBANDRY,Live Stock Management-Poultry Husbandry,,all_caps,6,keep,
+84,2,MBM,MBM,,all_caps,1,keep,
+85,4,COMPUTER APPLICATION,Computer Application,,all_caps,0,merge:67,duplicate of the same name under the same parent
+87,2,MHA ,MHA,,padded all_caps,3,merge:61,duplicate of the same name under the same parent
+88,3,BLISC,Blisc,,all_caps,1,merge:72,duplicate of the same name under the same parent
+89,2,MLISC,Mlisc,,all_caps,3,keep,
+90,3,BMLT,BMLT,,all_caps,8,keep,
+91,4,ACCOUNTANCY & AUDITING,Accountancy & Auditing,,all_caps,2,keep,
+92,4,ACCOUNTING & TAXATION,Accounting & Taxation,,all_caps,0,review,not used by any employee; keep or drop?
+93,2,MPT,MPT,,all_caps,16,keep,
+94,4,MARINE FISHERIES AND SEA FOOD PROCESSING,Marine Fisheries and Sea Food Processing,,all_caps,1,keep,
+95,3,BSW,BSW,,all_caps,3,keep,
+99,4,MAINTENANCE AND OPERATION OF BIO-MEDICAL EQUIPMENTS,Maintenance and Operation of Bio-Medical Equipments,,all_caps,31,keep,
+100,4,COMPUTER SCIENCE,Computer Science,,all_caps,2,keep,
+101,4,ECG AND AUDIOMETRIC TECHNICIAN,ECG and Audiometric Technician,,all_caps,1,keep,
+102,4,MAINTENANCE AND REPAIRS OF DOMESTIC APPLIANCES,Maintenance and Repairs of Domestic Appliances,,all_caps,1,keep,
+103,4,MAINTENANCE & REPAIR OF RADIO AND TELEVISION,Maintenance & Repair of Radio and Television,,all_caps,2,keep,
+104,7,HOSPITAL INFECTION CONTROL,Hospital Infection Control,,all_caps,2,keep,
+105,7,HARDWARE & NETWORKING,Hardware & Networking,,all_caps,2,keep,
+106,6,COMPUTER TEACHER'S TRAINING,Computer Teacher's Training,,all_caps,7,keep,
+107,7,MEDICAL SCRIBING LEVEL-1,Medical Scribing Level-1,,all_caps,1,keep,
+108,6,MEDICAL TRANSCRIPTION,Medical Transcription,,all_caps,15,keep,
+109,6,MEDICAL CODING,Medical Coding,,all_caps,3,keep,
+110,7,TALLY,Tally,,all_caps,32,keep,
+111,6,TOTAL STATION SURVEY,Total Station Survey,,all_caps,1,keep,
+112,7,AUTOCAD,Autocad,,all_caps,1,keep,
+113,7,MS OFFICE,MS Office,,all_caps,26,keep,
+114,7,BANKING & FINANCIAL SERVICES,Banking & Financial Services,,all_caps,2,keep,
+115,7,ANIMATION,Animation,,all_caps,2,keep,
+116,7,GST TRAINING PROGRAM,GST Training Program,,all_caps,1,keep,
+117,7,DUBAI/UAE/GCE VAT/ TRAINING PROGRAM,Dubai/UAE/GCE VAT/ Training Program,,all_caps,1,keep,
+118,7,SAP POWER USER,SAP Power User,,all_caps,2,keep,
+119,3,B.OPTOM,B.Optom,,all_caps,0,review,not used by any employee; keep or drop?
+120,6,INTRA CYTOPLASMIC SPERM INJECTION,Intra Cytoplasmic Sperm Injection,,all_caps,1,keep,
+121,6,TEACHERS TRAINING COURSE,Teachers Training Course,,all_caps,1,keep,
+122,7,CERTIFIED PURCHASING PROFESSIONAL,Certified Purchasing Professional,,all_caps,1,keep,
+123,6,TIME MANAGEMENT,Time Management,,all_caps,0,review,not used by any employee; keep or drop?
+124,6,AUXILLARY NURSE MIDWIFE,Auxillary Nurse Midwife,,all_caps,28,keep,
+125,7,TYPE WRITING ENGLISH LOWER,Type Writing English Lower,,all_caps,12,keep,
+126,7,LIBRARY & INFORMATION SCIENCE,Library & Information Science,,all_caps,3,keep,
+127,7,TYPE WRITING MALAYALAM LOWER,Type Writing Malayalam Lower,,all_caps,3,keep,
+128,7,ECG TECHNICIAN,ECG Technician,,all_caps,1,keep,
+129,6,COMPUTER OPERATOR & PROGRAMMING ASSISTANT,Computer Operator & Programming Assistant,,all_caps,4,keep,
+130,7,TYPE WRITING MALAYALAM HIGHER,Type Writing Malayalam Higher,,all_caps,2,keep,
+131,7,COMPUTER WORD PROCESSING LOWER,Computer Word Processing Lower,,all_caps,1,keep,
+132,7,INFORMATION RECHNOLOGY APPLICATIONS,Information Rechnology Applications,,all_caps,0,review,not used by any employee; keep or drop?
+133,7,OFFICE SECRETARY,Office Secretary,,all_caps,1,keep,
+134,6,ELECTRONICS MECHANIC,Electronics Mechanic,,all_caps,3,keep,
+135,7,MEDICAL LABORATORY TECHNICIANS,Medical Laboratory Technicians,,all_caps,2,keep,
+136,6,BLOOD BANK,Blood Bank,,all_caps,1,keep,
+137,7,TYPE WRITING ENGLISH HIGHER,Type Writing English Higher,,all_caps,3,keep,
+138,7,MEDICAL RECORDS & HEALTH INFORMATION TECHNICIAN,Medical Records & Health Information Technician,,all_caps,1,keep,
+139,7,DATA ENTRY OPERATOR,Data Entry Operator,,all_caps,5,keep,
+140,6,DATA ENTRY & OFFICE AUTOMATION,Data Entry & Office Automation,,all_caps,5,keep,
+141,6,DESK TOP PUBLISHING,Desk TOP Publishing,,all_caps,6,keep,
+142,6,ELECTRICIAN,Electrician,,all_caps,6,keep,
+143,6,ELECTRICAL WIRING TECHNOLOGY,Electrical Wiring Technology,,all_caps,1,keep,
+144,7,COMPUTERISED PHARMACY PRACTICE,Computerised Pharmacy Practice,,all_caps,1,keep,
+145,6,REFRIGERATION & AIR-CONDITIONING MECHANIC,Refrigeration & Air-Conditioning Mechanic,,all_caps,3,keep,
+146,6,PLUMBER,Plumber,,all_caps,1,keep,
+147,7,MICROSOFT CERTIFIED SOLUTIONS ASSOCIATE,Microsoft Certified Solutions Associate,,all_caps,1,keep,
+148,7,CISCO CERTIFIED NETWORK ASSOCIATE,Cisco Certified Network Associate,,all_caps,1,keep,
+149,7,ELECTRO CARDIO GRAPH,Electro Cardio Graph,,all_caps,1,keep,
+150,7,X-RAY TECHNICIAN,X-RAY Technician,,all_caps,1,keep,
+151,6,CATHLAB TECHNICIAN,Cathlab Technician,,all_caps,2,keep,
+152,7,ELECTRONIC OFFICE,Electronic Office,,all_caps,2,keep,
+153,6,OPERATION THEATRE WORKS,Operation Theatre Works,,all_caps,2,keep,
+154,7,COMPUTERIZED ACCOUNTING,Computerized Accounting,,all_caps,0,review,not used by any employee; keep or drop?
+155,7,INFORMATION TECHNOLOGY,Information Technology,,all_caps,1,keep,
+156,7,COMPUTERISED ACCOUNTING,Computerised Accounting,,all_caps,2,keep,
+157,6,VISUAL EFFECTS,Visual Effects,,all_caps,1,keep,
+158,7,DESKTOP PUBLISHING,Desktop Publishing,,all_caps,3,keep,
+159,6,SURVEYOR,Surveyor,,all_caps,1,keep,
+160,7,DATA ENTRY & CONSOLE OPERATION,Data Entry & Console Operation,,all_caps,1,keep,
+161,7,ASHA,Asha,,all_caps,0,review,not used by any employee; keep or drop?
+162,3,D PHARM,D Pharm,,all_caps,104,keep,
+163,6,DTP OPERATOR,DTP Operator,,all_caps,1,keep,
+165,4,VHSE,Vhse,,all_caps,21,keep,
+166,7,IT AWARENESS,IT Awareness,,all_caps,1,keep,
+167,7,ROUTING & SWITCHING TECHNOLOGIES,Routing & Switching Technologies,,all_caps,1,keep,
+168,4,TRAVEL & TOURISM,Travel & Tourism,,all_caps,2,keep,
+169,7,BASIC LIFE SUPPORT,Basic Life Support,,all_caps,1,keep,
+170,6,WELDING,Welding,,all_caps,1,keep,
+171,3,DMLT,DMLT,,all_caps,44,keep,
+172,7,CTTC,CTTC,,all_caps,1,keep,
+173,6,DIGITAL MARKETING,Digital Marketing,,all_caps,1,keep,
+174,7,OFFICE PRODUCTIVITY TOOL,Office Productivity Tool,,all_caps,1,keep,
+175,6,FITTER,Fitter,,all_caps,1,keep,
+176,6,ANAESTHESIOLOGY,Anaesthesiology,,all_caps,0,review,not used by any employee; keep or drop?
+177,6,MECHANICAL ENGINEERING,Mechanical Engineering,,all_caps,0,review,not used by any employee; keep or drop?
+178,6,NETWORK TECHNICIAN,Network Technician,,all_caps,1,keep,
+179,7,INFECTION CONTROL NURSE,Infection Control Nurse,,all_caps,2,keep,
+180,7,OFFICE AUTOMATION,Office Automation,,all_caps,2,keep,
+181,2,MASLP,Maslp,,all_caps,1,keep,
+182,7,TALLY & MS-OFFICE,Tally & MS-Office,,all_caps,1,keep,
+183,7,ACCOUNTS & TAXATION,Accounts & Taxation,,all_caps,0,review,not used by any employee; keep or drop?
+184,7,ACCOUNTING & TAXATION,Accounting & Taxation,,all_caps,0,review,not used by any employee; keep or drop?
+185,7,HOSPITAL MANAGEMENT,Hospital Management,,all_caps,9,keep,
+186,2,DNB,DNB,,all_caps,68,keep,
+187,6,MASTER IN EMERGENCY MEDICINE,Master in Emergency Medicine,,all_caps,1,keep,
+188,7,BLOOD BANK,Blood Bank,,all_caps,1,keep,
+189,7,DATA ENTRY & OFFICE AUTOMATION,Data Entry & Office Automation,,all_caps,0,review,not used by any employee; keep or drop?
+190,6,WIREMAN,Wireman,,all_caps,1,keep,
+191,6,ELECTRONICS/TELECOMMUNICATION,Electronics/Telecommunication,,all_caps,1,keep,
+192,6,SECRETARIAL PRACTICE,Secretarial Practice,,all_caps,1,keep,
+193,3,BACHELOR OF OCCUPATIONAL THERAPY,Bachelor of Occupational Therapy,,all_caps,2,keep,
+194,2,MASTER OF OCCUPATIONAL THERAPY,Master of Occupational Therapy,,all_caps,1,keep,
+195,7,HUMAN RESOURCE MANAGEMENT,Human Resource Management,,all_caps,1,keep,
+196,7,HR & ADMIN RESPONSIBILITIES,HR & Admin Responsibilities,,all_caps,1,keep,
+197,4,DENTAL TECHNOLOGY,Dental Technology,,all_caps,1,keep,
+198,3,BBA,BBA,,all_caps,8,keep,
+199,3,GNM,GNM,,all_caps,370,keep,
+200,2,POST B.SC,Post B.SC,,all_caps,66,keep,
+201,7,DIGITAL MARKETING,Digital Marketing,,all_caps,1,keep,
+202,7,DIPLOMA IN COMPUTER APPLICATION,Diploma in Computer Application,,all_caps,1,keep,
+203,6,"C- DAC , GIST","C- DAC , Gist",,all_caps,1,keep,
+204,4,MARKETING & SALESMANSHIP,Marketing & Salesmanship,,all_caps,1,keep,
+205,7,DIFA,Difa,,all_caps,1,keep,

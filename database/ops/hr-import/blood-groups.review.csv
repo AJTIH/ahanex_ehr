@@ -1,0 +1,10 @@
+﻿legacy_id,parent_legacy_id,original,proposed,extra,issues,used_by,action,note
+1,,A+,A+,,all_caps,2170,keep,survivor of a duplicate group
+2,,B+,B+,,all_caps,2017,keep,survivor of a duplicate group
+3,,AB+,Ab+,,all_caps,485,keep,survivor of a duplicate group
+4,,A-,A,,all_caps trailing_punctuation,137,merge:1,duplicate of the same name under the same parent
+5,,B-,B,,all_caps trailing_punctuation,169,merge:2,duplicate of the same name under the same parent
+6,,AB-,AB,,all_caps trailing_punctuation,33,merge:3,duplicate of the same name under the same parent
+7,,O+,O+,,all_caps,3577,keep,survivor of a duplicate group
+8,,O-,O,,all_caps trailing_punctuation,245,merge:7,duplicate of the same name under the same parent
+9,,NOT UPDATED,Not Updated,,all_caps,628,keep,

@@ -1,0 +1,62 @@
+﻿legacy_id,parent_legacy_id,original,proposed,extra,issues,used_by,action,note
+1,,CBSE,CBSE,,all_caps,113,merge:30,duplicate of the same name under the same parent
+2,,CISCE(ICSE/ISC),Cisce(ICSE/ISC),,all_caps,16,keep,
+3,,DIPLOMA,Diploma,,all_caps,0,review,not used by any employee; keep or drop?
+4,,NATIONAL OPEN SCHOOL,National Open School,,all_caps,6,keep,survivor of a duplicate group
+5,,IB(INTERNATIONAL BACCALAUREATE),IB(International Baccalaureate),,all_caps,0,review,not used by any employee; keep or drop?
+6,,ANDHRA PRADESH,Andhra Pradesh,,all_caps,1,merge:35,duplicate of the same name under the same parent
+7,,ASSAM,Assam,,all_caps,0,review,not used by any employee; keep or drop?
+8,,BIHAR,Bihar,,all_caps,0,review,not used by any employee; keep or drop?
+9,,GOA,GOA,,all_caps,0,review,not used by any employee; keep or drop?
+10,,GUJARAT,Gujarat,,all_caps,0,review,not used by any employee; keep or drop?
+11,,HARYANA,Haryana,,all_caps,0,review,not used by any employee; keep or drop?
+12,,HIMACHAL PRADESH,Himachal Pradesh,,all_caps,0,review,not used by any employee; keep or drop?
+13,,J&K,J&K,,all_caps,0,review,not used by any employee; keep or drop?
+14,,KARNATAKA,Karnataka,,all_caps,5,keep,survivor of a duplicate group
+15,,KERALA,Kerala,,all_caps,1630,merge:44,duplicate of the same name under the same parent
+16,,MAHARASHTRA,Maharashtra,,all_caps,3,merge:45,duplicate of the same name under the same parent
+17,,MADHYA PRADESH,Madhya Pradesh,,all_caps,2,keep,survivor of a duplicate group
+18,,MANIPUR,Manipur,,all_caps,0,review,not used by any employee; keep or drop?
+19,,MEGHALAYA,Meghalaya,,all_caps,0,review,not used by any employee; keep or drop?
+20,,MIZORAM,Mizoram,,all_caps,0,review,not used by any employee; keep or drop?
+21,,NAGALAND,Nagaland,,all_caps,0,review,not used by any employee; keep or drop?
+22,,ORISSA,Orissa,,all_caps,0,review,not used by any employee; keep or drop?
+23,,PUNJAB,Punjab,,all_caps,1,keep,survivor of a duplicate group
+24,,RAJASTHAN,Rajasthan,,all_caps,1,merge:54,duplicate of the same name under the same parent
+25,,TAMIL NADU,Tamil Nadu,,all_caps,12,keep,survivor of a duplicate group
+26,,TRIPURA,Tripura,,all_caps,0,review,not used by any employee; keep or drop?
+27,,UTTAR PRADESH,Uttar Pradesh,,all_caps,0,review,not used by any employee; keep or drop?
+28,,WEST BENGAL,West Bengal,,all_caps,0,review,not used by any employee; keep or drop?
+29,,OTHER,Other,,all_caps,1,keep,survivor of a duplicate group
+30,,CBSE,CBSE,,all_caps,199,keep,survivor of a duplicate group
+31,,CISCE(ICSE/SC),Cisce(ICSE/SC),,all_caps,43,keep,
+32,,DIPLOMA,Diploma,,all_caps,0,merge:3,duplicate of the same name under the same parent
+33,,NATIONAL OPEN SCHOOL,National Open School,,all_caps,2,merge:4,duplicate of the same name under the same parent
+34,,IB (INTERNATIONAL BACCALAUREATE),IB (International Baccalaureate),,all_caps,0,merge:5,duplicate of the same name under the same parent
+35,,ANDHRA PRADESH,Andhra Pradesh,,all_caps,2,keep,survivor of a duplicate group
+36,,ASSAM,Assam,,all_caps,0,merge:7,duplicate of the same name under the same parent
+37,,BIHAR,Bihar,,all_caps,0,merge:8,duplicate of the same name under the same parent
+38,,GOA,GOA,,all_caps,0,merge:9,duplicate of the same name under the same parent
+39,,GUJARAT,Gujarat,,all_caps,0,merge:10,duplicate of the same name under the same parent
+40,,HARYANA,Haryana,,all_caps,0,merge:11,duplicate of the same name under the same parent
+41,,HIMACHAL PRADESH,Himachal Pradesh,,all_caps,0,merge:12,duplicate of the same name under the same parent
+42,,J&K,J&K,,all_caps,0,merge:13,duplicate of the same name under the same parent
+43,,KARNATAKA,Karnataka,,all_caps,4,merge:14,duplicate of the same name under the same parent
+44,,KERALA,Kerala,,all_caps,1743,keep,survivor of a duplicate group
+45,,MAHARASHTRA,Maharashtra,,all_caps,4,keep,survivor of a duplicate group
+46,,MADHYA PRADESH,Madhya Pradesh,,all_caps,2,merge:17,duplicate of the same name under the same parent
+47,,MANIPUR,Manipur,,all_caps,0,merge:18,duplicate of the same name under the same parent
+48,,MEGHALAYA,Meghalaya,,all_caps,0,merge:19,duplicate of the same name under the same parent
+49,,MIZORAM,Mizoram,,all_caps,0,merge:20,duplicate of the same name under the same parent
+50,,NAGALAND,Nagaland,,all_caps,0,merge:21,duplicate of the same name under the same parent
+51,,ORISSA,Orissa,,all_caps,0,merge:22,duplicate of the same name under the same parent
+52,,PUNJAB,Punjab,,all_caps,1,merge:23,duplicate of the same name under the same parent
+53,,PUNJAB,Punjab,,all_caps,0,merge:23,duplicate of the same name under the same parent
+54,,RAJASTHAN,Rajasthan,,all_caps,2,keep,survivor of a duplicate group
+55,,TAMIL NADU,Tamil Nadu,,all_caps,12,merge:25,duplicate of the same name under the same parent
+56,,TRIPURA,Tripura,,all_caps,0,merge:26,duplicate of the same name under the same parent
+57,,UTTAR PRADESH,Uttar Pradesh,,all_caps,0,merge:27,duplicate of the same name under the same parent
+58,,WEST BENGAL,West Bengal,,all_caps,0,merge:28,duplicate of the same name under the same parent
+59,,OTHER,Other,,all_caps,1,merge:29,duplicate of the same name under the same parent
+60,,DELHI,Delhi,,all_caps,1,keep,
+61,,IIM CULCATTA,IIM Culcatta,,all_caps,0,review,not used by any employee; keep or drop?

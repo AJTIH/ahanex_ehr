@@ -1,0 +1,62 @@
+﻿legacy_id,result,reason,name
+2,inserted,,Cisce(ICSE/ISC)
+4,inserted,,National Open School
+14,inserted,,Karnataka
+17,inserted,,Madhya Pradesh
+23,inserted,,Punjab
+25,inserted,,Tamil Nadu
+29,inserted,,Other
+30,inserted,,CBSE
+31,inserted,,Cisce(ICSE/SC)
+35,inserted,,Andhra Pradesh
+44,inserted,,Kerala
+45,inserted,,Maharashtra
+54,inserted,,Rajasthan
+60,inserted,,Delhi
+1,skipped,merged into 30,CBSE
+3,skipped,review,Diploma
+5,skipped,review,IB(International Baccalaureate)
+6,skipped,merged into 35,Andhra Pradesh
+7,skipped,review,Assam
+8,skipped,review,Bihar
+9,skipped,review,GOA
+10,skipped,review,Gujarat
+11,skipped,review,Haryana
+12,skipped,review,Himachal Pradesh
+13,skipped,review,J&K
+15,skipped,merged into 44,Kerala
+16,skipped,merged into 45,Maharashtra
+18,skipped,review,Manipur
+19,skipped,review,Meghalaya
+20,skipped,review,Mizoram
+21,skipped,review,Nagaland
+22,skipped,review,Orissa
+24,skipped,merged into 54,Rajasthan
+26,skipped,review,Tripura
+27,skipped,review,Uttar Pradesh
+28,skipped,review,West Bengal
+33,skipped,merged into 4,National Open School
+43,skipped,merged into 14,Karnataka
+46,skipped,merged into 17,Madhya Pradesh
+52,skipped,merged into 23,Punjab
+53,skipped,merged into 23,Punjab
+55,skipped,merged into 25,Tamil Nadu
+59,skipped,merged into 29,Other
+61,skipped,review,IIM Culcatta
+32,rejected,merge_survivor_not_kept,Diploma
+34,rejected,merge_survivor_not_kept,IB (International Baccalaureate)
+36,rejected,merge_survivor_not_kept,Assam
+37,rejected,merge_survivor_not_kept,Bihar
+38,rejected,merge_survivor_not_kept,GOA
+39,rejected,merge_survivor_not_kept,Gujarat
+40,rejected,merge_survivor_not_kept,Haryana
+41,rejected,merge_survivor_not_kept,Himachal Pradesh
+42,rejected,merge_survivor_not_kept,J&K
+47,rejected,merge_survivor_not_kept,Manipur
+48,rejected,merge_survivor_not_kept,Meghalaya
+49,rejected,merge_survivor_not_kept,Mizoram
+50,rejected,merge_survivor_not_kept,Nagaland
+51,rejected,merge_survivor_not_kept,Orissa
+56,rejected,merge_survivor_not_kept,Tripura
+57,rejected,merge_survivor_not_kept,Uttar Pradesh
+58,rejected,merge_survivor_not_kept,West Bengal

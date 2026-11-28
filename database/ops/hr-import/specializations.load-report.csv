@@ -1,0 +1,757 @@
+﻿legacy_id,result,reason,name
+1,inserted,,Computer Science
+2,inserted,,Biology Science
+57,inserted,,Pediatrics
+80,inserted,,Philosophy
+168,inserted,,Other Doctorate
+185,inserted,,Arts & Humanities
+197,inserted,,Psychology
+199,inserted,,Sociology
+205,inserted,,Edcuation
+210,inserted,,Finance
+211,inserted,,HR/Industrial Relations
+214,inserted,,Marketing
+216,inserted,,Operations
+217,inserted,,Hospitality Management
+230,inserted,,Environmental Science
+241,inserted,,Biotechnology
+243,inserted,,Optometry
+287,inserted,,Dermatology
+288,inserted,,ENT
+289,inserted,,General Practitioner
+293,inserted,,Microbiology
+295,inserted,,Nephrology
+297,inserted,,Obstretrics
+299,inserted,,Opthalmology
+300,inserted,,Orthopaedic
+301,inserted,,Pathology
+302,inserted,,Paediatrics
+303,inserted,,Psychiatry
+316,inserted,,Pulmonary Medicine
+317,inserted,,CCM
+319,inserted,,Emergency Medicine
+321,inserted,,Anaesthesiology
+322,inserted,,Anatomy
+323,inserted,,Geriatrics
+327,inserted,,Nuclear Medicine
+328,inserted,,Pharmacology
+330,inserted,,Radiotherapy
+335,inserted,,General Surgery
+339,inserted,,Tuberculosis & Respiratory Diseases / Pulmonary Medicine
+341,inserted,,Forensic Medicine/Forensic Medicine & Toxicology
+342,inserted,,Social & Preventive Medicine / Community Medicine
+354,inserted,,Dentistry
+381,inserted,,Clinical Haematology
+386,inserted,,Oncology
+387,inserted,,Gastroenterology
+388,inserted,,Cardiology
+389,inserted,,Neurology
+390,inserted,,Rheumatology
+391,inserted,,Endocrinology
+393,inserted,,Pulmonary MED. & Critical Care MED
+412,inserted,,Plastic & Reconstructive Surgery
+414,inserted,,Urology/Genito-Urinary Surgery
+417,inserted,,Endocrine Surgery
+421,inserted,,Cardio Thoracic and Vascular Surgery
+422,inserted,,Neuro Surgery
+423,inserted,,Pediatric Surgery
+424,inserted,,Plastic Surgery
+425,inserted,,Surgical Gastroenterology/G.I. Surgery
+426,inserted,,Surgical Oncology
+427,inserted,,Thoracic Surgery
+428,inserted,,Urology
+432,inserted,,Economics
+433,inserted,,English
+435,inserted,,Fine Arts
+436,inserted,,Hindi
+437,inserted,,History
+441,inserted,,Political Science
+454,inserted,,Management
+456,inserted,,Commerce
+458,inserted,,Education
+468,inserted,,Bio-Chemistry
+470,inserted,,Botany
+471,inserted,,Chemistry
+476,inserted,,Food Technology
+478,inserted,,Home Science
+479,inserted,,Maths
+481,inserted,,Nursing
+482,inserted,,Physics
+483,inserted,,Statistics
+484,inserted,,Zoology
+485,inserted,,General
+492,inserted,,Bio-Chemistry/Bio-Technology
+493,inserted,,Biomedical
+496,inserted,,Civil
+499,inserted,,Electronics/Telecommunication
+503,inserted,,Mechanical
+514,inserted,,Law
+516,inserted,,Medicine
+521,inserted,,Computers
+522,inserted,,Electrical
+524,inserted,,Engineering
+527,inserted,,Graphic/ Web Designing
+528,inserted,,Hotel Management
+534,inserted,,Vocational Course
+538,inserted,,Ayurveda
+566,inserted,,Computer Application
+567,inserted,,Accounts
+569,inserted,,Bussiness Studies
+570,inserted,,General Medicine
+571,inserted,,Obstetrics and Gynaecology
+574,inserted,,Medical Radiology & Diagnosis
+575,inserted,,Radiodiagnosis
+577,inserted,,Cardiothoracic & Vascular Anaesthesia
+578,inserted,,Child Health
+579,inserted,,Physician
+582,inserted,,"Dermatology, Venerology and Leprosy"
+583,inserted,,OTO-Rhino-Laryngology
+584,inserted,,Respiratory Medicine
+586,inserted,,Clinical Epidemiology
+588,inserted,,Dermatology & Venerology
+589,inserted,,Laryngology & Otology
+590,inserted,,Tuberculosis & Chest Diseases
+591,inserted,,Psychological Medicine
+592,inserted,,Physical Medicine & Rehabilitation
+595,inserted,,Public Health
+596,inserted,,Physiology
+597,inserted,,Other Specialization
+600,inserted,,Hospital Sterilization Technology
+603,inserted,,Audiology & Speech Language Pathology
+605,inserted,,Perfusion Technology
+606,inserted,,Operation Theatre & Anaesthesia Technology
+607,inserted,,Cardio Vascular Technology
+609,inserted,,Clinical Perfusion
+610,inserted,,Cardio Pulmonary Perfusion Care Technology
+611,inserted,,Information Technology
+613,inserted,,Dialysis Technology
+614,inserted,,Medical Laboratory Technology
+615,inserted,,Multimedia Animation
+616,inserted,,Financial & Foreign Accounting
+617,inserted,,Computer Hardware
+618,inserted,,Computer Engineering
+619,inserted,,Bio-Statistics
+620,inserted,,Medical Bio-Chemistry
+621,inserted,,Medical Microbiology
+622,inserted,,Medical Anatomy
+623,inserted,,Cardiac Technology
+624,inserted,,Radiography
+625,inserted,,Foreign Exchange & Risk Management
+626,inserted,,Operation Theatre Technology
+627,inserted,,Neuro Technology
+628,inserted,,Diploma in Indian and Foreign Accounting
+629,inserted,,Family & Community Science
+630,inserted,,Civil NDT QA/QC
+631,inserted,,Physiotherapy
+632,inserted,,Food Science & Quality Control
+633,inserted,,Food Science & Nutrition
+634,inserted,,Computerised Financial Accounting
+635,inserted,,Clinical Nutrition & Dietetics
+636,inserted,,Dietetics & Food Service Management
+637,inserted,,Clinical Nutrition and Dietetics
+638,inserted,,Radiological Technology
+639,inserted,,Biochemistry & Industrial Microbiology
+640,inserted,,Fishery Biology & Agriculture
+641,inserted,,Medical Documentation
+642,inserted,,Corporate Accounts & Materials Management
+643,inserted,,Electrical & Electronics Engineering
+644,inserted,,Industrial Bio-Technology
+646,inserted,,Islamic History
+647,inserted,,Sanitary Inspectors'
+648,inserted,,Instrumentation
+649,inserted,,Bio-Medical Instrumentation
+650,inserted,,Computer Hardware Maintenance & Networking
+651,inserted,,Taxation
+652,inserted,,ECG Technology
+653,inserted,,Microsoft Office
+654,inserted,,Medical Rediology and Imaging Technology
+655,inserted,,Ophthalmic Assistance
+656,inserted,,Fire and Safety Engineering
+657,inserted,,Desktop Publishing
+658,inserted,,CO-Operation
+659,inserted,,Medical Transcription
+661,inserted,,Catering Science & Hotel Management
+662,inserted,,Electrical & Electronics Enigneering
+663,inserted,,Software Technology
+664,inserted,,Computer Teachers Training
+665,inserted,,Elevator Technology
+666,inserted,,Computerised Professional Accounting
+667,inserted,,Malayalam
+668,inserted,,Industrial Safety and Fire Safety
+669,inserted,,CO-Operation & Business Management
+670,inserted,,Medical Lab Technology
+671,inserted,,Medical Records Science
+673,inserted,,Pharmacy
+674,inserted,,Office Automation
+675,inserted,,Psychological Counselling
+676,inserted,,Financial Management
+677,inserted,,Agriculture
+678,inserted,,Business Management
+679,inserted,,Endoscopy Technician
+680,inserted,,Health Inspector
+681,inserted,,Clinical Psychology
+682,inserted,,Adult Teaching
+684,inserted,,Computerised Financial Management
+686,inserted,,Humanities
+687,inserted,,Secretarial Practice
+688,inserted,,Visual Media and Visual Communication
+689,inserted,,Software Engineering
+690,inserted,,Hospital Management
+691,inserted,,Journalism & Communication
+692,inserted,,Hotel Management & Tourism
+693,inserted,,"Airport, Airline & Hospitality Management"
+694,inserted,,Personal Management
+695,inserted,,E-Commerce Software Technologies
+696,inserted,,Anaesthesia & OT Technology
+697,inserted,,Safety Management
+698,inserted,,Health Care Management
+699,inserted,,Clinical Child Development
+700,inserted,,Hospital Administration & Healthcare Management
+701,inserted,,Travel & Tourism
+703,inserted,,Anaesthesia Technology
+704,inserted,,Medical Radiologic Technology
+705,inserted,,Medical Record Technology
+706,inserted,,Airline & Airport Management
+707,inserted,,Financial Accounting
+708,inserted,,Library and Information Science
+710,inserted,,Respiratory Care Technology
+711,inserted,,Civil Architecture Draughting & Land Survey
+712,inserted,,Marketing & Finance
+714,inserted,,"Hospitality, Travel & Customer Service"
+715,inserted,,Office Automation & Financial Accounting
+716,inserted,,Respiratory Therapy
+717,inserted,,Marketing & Operations
+721,inserted,,Surgical Gastroenterology
+722,inserted,,"Dermatology, Venereology & Leprosy"
+723,inserted,,Orthopaedics
+726,inserted,,Tuberculosis & Respiratory Diseases
+731,inserted,,Obstetrics & Gynaecology
+732,inserted,,Blood Components Preparation
+733,inserted,,English Higher
+734,inserted,,Finance & Human Resource Management
+735,inserted,,Cathlab Technician
+737,inserted,,English Lower
+738,inserted,,Data Entry & Office Automation
+739,inserted,,Auxillary Nurse Midwife
+740,inserted,,MS Office
+741,inserted,,Tally
+742,inserted,,Data Entry Operator
+743,inserted,,Electrician
+744,inserted,,HR & Marketing
+746,inserted,,Medical & Psychiatric Social Work
+747,inserted,,International Business Operations
+748,inserted,,Bio Informatics
+749,inserted,,Business Administration
+751,inserted,,MPT. Advanced PT in Orthopaedics
+754,inserted,,Digital Marketing
+755,inserted,,Clinical Embryology & Assisted Reproductive Thechnology
+3,skipped,review,Advertising/Mass Communication
+4,skipped,merged into 677,Agriculture
+5,skipped,review,Anthropology
+6,skipped,review,Architecture
+7,skipped,merged into 185,Arts & Humanities
+8,skipped,review,Automobile
+9,skipped,review,Aviation
+10,skipped,merged into 492,Bio-Chemistry/Bio-Technology
+11,skipped,merged into 493,Biomedical
+12,skipped,merged into 241,Biotechnology
+13,skipped,review,Ceramics
+14,skipped,review,Chemical
+15,skipped,merged into 471,Chemistry
+16,skipped,merged into 496,Civil
+17,skipped,merged into 456,Commerce
+18,skipped,review,Communication
+19,skipped,merged into 521,Computers
+20,skipped,review,Dairy Technology
+21,skipped,merged into 287,Dermatology
+22,skipped,merged into 432,Economics
+23,skipped,merged into 522,Electrical
+24,skipped,merged into 499,Electronics/Telecommunication
+25,skipped,review,Energy
+26,skipped,merged into 288,ENT
+27,skipped,review,Environmental
+28,skipped,review,Fashion Designing/Other Designing
+29,skipped,review,Film
+30,skipped,merged into 210,Finance
+31,skipped,merged into 435,Fine Arts
+32,skipped,merged into 476,Food Technology
+33,skipped,merged into 528,Hotel Management
+34,skipped,merged into 437,History
+35,skipped,merged into 211,HR/ Industrial Relations
+36,skipped,review,Immunology
+37,skipped,review,International Business
+38,skipped,merged into 648,Instrumentation
+39,skipped,review,Journalism
+40,skipped,merged into 514,Law
+41,skipped,review,Literature
+42,skipped,review,Marine
+43,skipped,merged into 214,Marketing
+44,skipped,merged into 479,Maths
+45,skipped,merged into 503,Mechanical
+46,skipped,merged into 516,Medicine
+47,skipped,review,Metallurgy
+48,skipped,merged into 293,Microbiology
+49,skipped,review,Mineral
+50,skipped,review,Mining
+51,skipped,review,Neonatal
+52,skipped,review,Nuclear
+53,skipped,review,Obstetrics
+54,skipped,review,Pain/Oil
+55,skipped,merged into 301,Pathology
+56,skipped,review,Petroleum
+58,skipped,merged into 673,Pharmacy
+59,skipped,merged into 482,Physics
+60,skipped,review,Plastics
+61,skipped,review,Production/Industrial
+62,skipped,review,Phychiatry
+63,skipped,merged into 197,Psychology
+64,skipped,review,Radiology
+65,skipped,merged into 390,Rheumatology
+66,skipped,review,Sanskrit
+67,skipped,merged into 199,Sociology
+68,skipped,merged into 483,Statistics
+69,skipped,review,Systems
+70,skipped,review,Textile
+71,skipped,review,Vocational Courses
+72,skipped,merged into 481,Nursing
+73,skipped,review,Linguistics
+74,skipped,merged into 441,Political Science
+75,skipped,merged into 478,Home Science
+76,skipped,review,Special Education
+77,skipped,merged into 458,Education
+78,skipped,review,Music
+79,skipped,merged into 470,Botany
+81,skipped,merged into 484,Zoology
+82,skipped,review,Physical Education
+83,skipped,review,Genetics
+84,skipped,review,Astrophysics
+85,skipped,review,Biophysics
+87,skipped,merged into 677,Agriculture
+90,skipped,review,Arts and Humanities
+93,skipped,merged into 492,Bio-Chemistry/Bio-Technology
+95,skipped,merged into 471,Chemistry
+96,skipped,merged into 496,Civil
+97,skipped,merged into 456,Commerce
+99,skipped,merged into 521,Computers
+101,skipped,merged into 287,Dermatology
+102,skipped,merged into 432,Economics
+103,skipped,merged into 522,Electrical
+104,skipped,merged into 499,Electronics/Telecommunication
+106,skipped,merged into 288,ENT
+110,skipped,merged into 210,Finance
+111,skipped,merged into 435,Fine Arts
+112,skipped,merged into 476,Food Technology
+113,skipped,merged into 528,Hotel Management
+114,skipped,merged into 437,History
+115,skipped,merged into 211,HR/Industrial Relations
+118,skipped,merged into 648,Instrumentation
+120,skipped,merged into 514,Law
+123,skipped,merged into 214,Marketing
+124,skipped,merged into 479,Maths
+125,skipped,merged into 503,Mechanical
+126,skipped,merged into 516,Medicine
+128,skipped,merged into 293,Microbiology
+134,skipped,review,Paint/Oil
+135,skipped,merged into 301,Pathology
+137,skipped,merged into 57,Pediatrics
+138,skipped,merged into 673,Pharmacy
+139,skipped,merged into 482,Physics
+142,skipped,merged into 303,Psychiatry
+143,skipped,merged into 197,Psychology
+145,skipped,merged into 390,Rheumatology
+147,skipped,merged into 199,Sociology
+148,skipped,merged into 483,Statistics
+152,skipped,merged into 481,Nursing
+154,skipped,merged into 441,Political Science
+155,skipped,merged into 478,Home Science
+157,skipped,merged into 458,Education
+159,skipped,merged into 470,Botany
+160,skipped,merged into 80,Philosophy
+161,skipped,merged into 484,Zoology
+166,skipped,merged into 597,Other Specialization
+167,skipped,merged into 597,Other Specialization
+169,skipped,review,CA
+170,skipped,review,Pursuing
+171,skipped,review,First Attempt
+172,skipped,merged into 597,Other Specialization
+173,skipped,review,CS
+174,skipped,merged into 597,Other Specialization
+175,skipped,review,Icwa (CMA)
+176,skipped,merged into 597,Other Specialization
+177,skipped,review,Journalism / Mass Communication
+178,skipped,merged into 454,Management
+179,skipped,review,PR/ Advertising
+180,skipped,review,Tourism
+181,skipped,merged into 597,Other Specialization
+182,skipped,merged into 514,Law
+183,skipped,merged into 597,Other Specialization
+187,skipped,merged into 432,Economics
+188,skipped,merged into 433,English
+190,skipped,merged into 435,Fine Arts
+191,skipped,merged into 436,Hindi
+192,skipped,merged into 437,History
+194,skipped,merged into 479,Maths
+195,skipped,merged into 441,Political Science
+200,skipped,merged into 483,Statistics
+201,skipped,review,Architectrue
+202,skipped,merged into 597,Other Specialization
+203,skipped,merged into 456,Commerce
+204,skipped,merged into 597,Other Specialization
+206,skipped,merged into 597,Other Specialization
+207,skipped,merged into 673,Pharmacy
+208,skipped,merged into 597,Other Specialization
+212,skipped,merged into 611,Information Technology
+218,skipped,merged into 597,Other Specialization
+219,skipped,merged into 521,Computers
+220,skipped,review,Other Specializations
+221,skipped,merged into 677,Agriculture
+223,skipped,merged into 468,Bio-Chemistry
+224,skipped,review,Biology
+225,skipped,merged into 470,Botany
+226,skipped,merged into 471,Chemistry
+227,skipped,merged into 521,Computers
+229,skipped,review,Electronics
+231,skipped,merged into 476,Food Technology
+232,skipped,review,Geology
+233,skipped,merged into 478,Home Science
+234,skipped,merged into 479,Maths
+235,skipped,merged into 293,Microbiology
+236,skipped,merged into 481,Nursing
+237,skipped,merged into 482,Physics
+238,skipped,merged into 483,Statistics
+239,skipped,merged into 484,Zoology
+240,skipped,review,Veterinary Science
+242,skipped,review,Organic Chemistry
+244,skipped,review,Astronautical Engineering
+245,skipped,review,Aerospace & Mechanical Engineering
+246,skipped,review,Chemical Engineering & Materials Science
+247,skipped,review,Civil & Environmental Engineering
+248,skipped,review,Electrical Engineering
+249,skipped,review,Industrial & Systems Engineering
+250,skipped,review,Petroleum Engineering
+251,skipped,review,Cyber Security Engineering
+252,skipped,review,Data Informatics
+253,skipped,review,Systems Architecting and Engineering
+254,skipped,review,Mechanical Engineering
+255,skipped,review,Marine Engineering
+256,skipped,review,Electronics & Embedded Technology
+257,skipped,review,Mechatronics
+258,skipped,review,Hospitality Administration
+259,skipped,merged into 597,Other Specialization
+260,skipped,merged into 677,Agriculture
+263,skipped,merged into 492,Bio-Chemistry/Bio-Technology
+264,skipped,merged into 493,Biomedical
+267,skipped,merged into 496,Civil
+268,skipped,merged into 521,Computers
+269,skipped,merged into 522,Electrical
+270,skipped,review,Electronics / Telecomminication
+272,skipped,review,Environmenat
+273,skipped,merged into 648,Instrumentation
+275,skipped,merged into 503,Mechanical
+285,skipped,merged into 597,Other Specialization
+286,skipped,merged into 388,Cardiology
+290,skipped,review,Gyneocology
+291,skipped,review,Hepatology
+296,skipped,merged into 428,Urology
+298,skipped,merged into 386,Oncology
+304,skipped,merged into 197,Psychology
+306,skipped,merged into 390,Rheumatology
+307,skipped,merged into 538,Ayurveda
+308,skipped,review,Thoracic Medicine
+309,skipped,review,Sports Medicine
+310,skipped,review,Aviation Medicine/ Aerospace Medicine
+311,skipped,review,Medical Genetics
+312,skipped,review,Palliative Medicine
+313,skipped,review,Public Health ( Epidemiology)
+314,skipped,review,Tropical Medicine
+315,skipped,review,Maternity & Child Health
+318,skipped,review,P.S.M
+320,skipped,review,R&D
+324,skipped,review,Hospital Administration
+325,skipped,review,Health Administration
+326,skipped,review,Lab Medicine
+329,skipped,merged into 592,Physical Medicine & Rehabilitation
+331,skipped,review,Venereology
+332,skipped,merged into 468,Bio-Chemistry
+333,skipped,review,Unani
+336,skipped,merged into 422,Neuro Surgery
+337,skipped,review,Traumatology and Surgery
+338,skipped,merged into 597,Other Specialization
+340,skipped,review,Blood Banking & Immuno. Haem./ IMM. Haem. & Blood Trans
+344,skipped,merged into 496,Civil
+345,skipped,merged into 521,Computers
+346,skipped,merged into 522,Electrical
+348,skipped,merged into 503,Mechanical
+349,skipped,merged into 597,Other Specialization
+351,skipped,merged into 597,Other Specialization
+352,skipped,review,Computers and Management
+353,skipped,merged into 597,Other Specialization
+355,skipped,merged into 597,Other Specialization
+356,skipped,review,Sculpture
+357,skipped,review,Printmaking
+358,skipped,review,Visual Communication
+359,skipped,merged into 597,Other Specialization
+360,skipped,review,Animation Film Design
+361,skipped,review,Apparel Design
+362,skipped,review,Ceramic & Glass Design
+363,skipped,review,Design for Retail Experience
+364,skipped,review,Digital Game Design
+365,skipped,review,Film and Video Communication
+366,skipped,review,Furniture Design
+367,skipped,review,Graphic Design
+368,skipped,review,Information Design
+369,skipped,review,Interaction Design
+370,skipped,review,Lifestyle Accessory Design
+371,skipped,review,New Media Design
+372,skipped,review,Photography Design
+373,skipped,review,Product Design
+374,skipped,review,Strategic Design Management
+375,skipped,review,Textile Design
+376,skipped,review,TOY & Game Design
+377,skipped,review,Transportation & Automobile Design
+378,skipped,review,Universal Design
+379,skipped,merged into 597,Other Specialization
+380,skipped,review,Clinical Pharmacology
+382,skipped,merged into 316,Pulmonary Medicine
+383,skipped,review,Neuro Radiology
+384,skipped,merged into 295,Nephrology
+385,skipped,review,Neonatology
+392,skipped,review,Clinical Immunology
+394,skipped,review,Cardiac-Anaes
+395,skipped,review,Haematology Pathology
+399,skipped,review,Child & Adolescent Psychiatry
+400,skipped,review,Pediatric Gastroenterology
+401,skipped,review,Pediatric Cardiology
+402,skipped,review,Reproductive Medicine
+403,skipped,review,Virology
+404,skipped,review,Pediatric Oncology
+405,skipped,review,Infectious Diseases
+406,skipped,review,Organ Transplant Anaesthesia & Critical Care
+407,skipped,review,Critical Care Medicine
+408,skipped,merged into 597,Other Specialization
+409,skipped,review,Hand Surgery
+410,skipped,review,Gynaecological Oncology
+411,skipped,review,Pediatric Cardio-Thoracic Vascular Surgery
+413,skipped,review,Hepato Pancreato Biliary Surgery
+415,skipped,review,Hand & Micro Surgery
+416,skipped,review,Burns & Plastic Surgery
+418,skipped,merged into 386,Oncology
+419,skipped,review,Vascular Surgery
+420,skipped,review,Cardio Thoracic Surgery
+429,skipped,merged into 597,Other Specialization
+430,skipped,merged into 185,Arts & Humanities
+439,skipped,merged into 479,Maths
+440,skipped,review,Pass Course
+443,skipped,merged into 197,Psychology
+445,skipped,merged into 199,Sociology
+446,skipped,merged into 483,Statistics
+447,skipped,merged into 534,Vocational Course
+448,skipped,merged into 528,Hotel Management
+449,skipped,merged into 597,Other Specialization
+451,skipped,merged into 597,Other Specialization
+452,skipped,merged into 521,Computers
+453,skipped,merged into 597,Other Specialization
+455,skipped,merged into 597,Other Specialization
+457,skipped,merged into 597,Other Specialization
+459,skipped,merged into 597,Other Specialization
+460,skipped,merged into 354,Dentistry
+461,skipped,merged into 597,Other Specialization
+462,skipped,merged into 528,Hotel Management
+463,skipped,merged into 597,Other Specialization
+464,skipped,merged into 673,Pharmacy
+465,skipped,merged into 597,Other Specialization
+466,skipped,merged into 677,Agriculture
+472,skipped,merged into 521,Computers
+475,skipped,merged into 230,Environmental Science
+480,skipped,merged into 293,Microbiology
+486,skipped,review,Hospitality and Hotel Management
+487,skipped,merged into 243,Optometry
+488,skipped,merged into 597,Other Specialization
+489,skipped,merged into 677,Agriculture
+497,skipped,merged into 521,Computers
+498,skipped,merged into 522,Electrical
+513,skipped,merged into 597,Other Specialization
+515,skipped,merged into 597,Other Specialization
+517,skipped,merged into 597,Other Specialization
+520,skipped,merged into 496,Civil
+523,skipped,merged into 499,Electronics/Telecommunication
+525,skipped,review,Export/Import
+529,skipped,review,Insurance
+530,skipped,merged into 454,Management
+531,skipped,merged into 503,Mechanical
+533,skipped,review,Visual Arts
+535,skipped,merged into 597,Other Specialization
+537,skipped,merged into 597,Other Specialization
+539,skipped,merged into 597,Other Specialization
+540,skipped,review,Homeopathy
+541,skipped,merged into 597,Other Specialization
+542,skipped,review,Elementary Education
+543,skipped,merged into 597,Other Specialization
+545,skipped,merged into 597,Other Specialization
+546,skipped,merged into 528,Hotel Management
+547,skipped,merged into 597,Other Specialization
+550,skipped,review,Exhibition Design
+556,skipped,merged into 597,Other Specialization
+557,skipped,review,Painting
+559,skipped,review,Art History
+562,skipped,merged into 597,Other Specialization
+563,skipped,review,Unani Medicine
+564,skipped,merged into 597,Other Specialization
+565,skipped,merged into 597,Other Specialization
+568,skipped,merged into 441,Political Science
+572,skipped,merged into 571,Obstetrics and Gynaecology
+573,skipped,merged into 723,Orthopaedics
+576,skipped,merged into 575,Radiodiagnosis
+580,skipped,merged into 321,Anaesthesiology
+581,skipped,merged into 330,Radio Therapy
+585,skipped,merged into 586,Clinical Epidemiology
+587,skipped,merged into 588,Dermatology & Venerology
+593,skipped,merged into 726,Tuberculosis & Respiratory Diseases
+594,skipped,merged into 299,Opthalmology
+598,skipped,merged into 597,Other Specialization
+599,skipped,merged into 673,Pharmacy
+601,skipped,merged into 614,Medical Laboratory Technology
+602,skipped,merged into 597,Other Specialization
+604,skipped,merged into 481,Nursing
+608,skipped,merged into 609,Clinical Perfusion
+612,skipped,merged into 613,Dialysis Technology
+645,skipped,merged into 458,Education
+660,skipped,merged into 607,Cardio Vascular Technology
+672,skipped,merged into 621,Medical Microbiology
+683,skipped,review,Radio Service Work
+685,skipped,merged into 614,Medical Laboratory Technology
+702,skipped,merged into 621,Medical Microbiology
+709,skipped,merged into 631,Physiotherapy
+713,skipped,merged into 603,Audiology & Speech Language Pathology
+718,skipped,merged into 302,Paediatrics
+719,skipped,merged into 570,General Medicine
+720,skipped,merged into 302,Paediatrics
+724,skipped,merged into 592,Physical Medicine & Rehabilitation
+725,skipped,merged into 321,Anaesthesiology
+727,skipped,merged into 584,Respiratory Medicine
+728,skipped,merged into 575,Radiodiagnosis
+729,skipped,merged into 319,Emergency Medicine
+730,skipped,merged into 335,General Surgery
+736,skipped,merged into 659,Medical Transcription
+745,skipped,merged into 499,Electronics/Telecommunication
+750,skipped,review,Applied Science
+752,skipped,merged into 481,Nursing
+753,skipped,merged into 80,Philosophy
+756,skipped,review,FNB
+86,rejected,merge_survivor_not_kept,Advertising / Mass Communication
+88,rejected,merge_survivor_not_kept,Anthropology
+89,rejected,merge_survivor_not_kept,Architecture
+91,rejected,merge_survivor_not_kept,Automobile
+92,rejected,merge_survivor_not_kept,Aviation
+94,rejected,merge_survivor_not_kept,Ceramics
+98,rejected,merge_survivor_not_kept,Communication
+100,rejected,merge_survivor_not_kept,Dairy Technology
+105,rejected,merge_survivor_not_kept,Energy
+107,rejected,merge_survivor_not_kept,Environmental
+108,rejected,merge_survivor_not_kept,Fashion Designing/Other Designing
+109,rejected,merge_survivor_not_kept,Film
+116,rejected,merge_survivor_not_kept,Immunology
+117,rejected,merge_survivor_not_kept,International Business
+119,rejected,merge_survivor_not_kept,Journalism
+121,rejected,merge_survivor_not_kept,Literature
+122,rejected,merge_survivor_not_kept,Marine
+127,rejected,merge_survivor_not_kept,Metallurgy
+129,rejected,merge_survivor_not_kept,Mineral
+130,rejected,merge_survivor_not_kept,Mining
+131,rejected,merge_survivor_not_kept,Neonatal
+132,rejected,merge_survivor_not_kept,Nuclear
+133,rejected,merge_survivor_not_kept,Obstetrics
+136,rejected,merge_survivor_not_kept,Petroleum
+140,rejected,merge_survivor_not_kept,Plastics
+141,rejected,merge_survivor_not_kept,Production/Industrial
+144,rejected,merge_survivor_not_kept,Radiology
+146,rejected,merge_survivor_not_kept,Sanskrit
+149,rejected,merge_survivor_not_kept,Systems
+150,rejected,merge_survivor_not_kept,Textile
+151,rejected,merge_survivor_not_kept,Vocational Courses
+153,rejected,merge_survivor_not_kept,Linguistics
+156,rejected,merge_survivor_not_kept,Special Education
+158,rejected,merge_survivor_not_kept,Music
+162,rejected,merge_survivor_not_kept,Physical Education
+163,rejected,merge_survivor_not_kept,Genetics
+164,rejected,merge_survivor_not_kept,Astrophysics
+165,rejected,merge_survivor_not_kept,Biophysics
+184,rejected,merge_survivor_not_kept,Anthropology
+186,rejected,merge_survivor_not_kept,Communication
+189,rejected,merge_survivor_not_kept,Film
+193,rejected,merge_survivor_not_kept,Journalism
+196,rejected,merge_survivor_not_kept,PR/Advertising
+198,rejected,merge_survivor_not_kept,Sanskrit
+209,rejected,merge_survivor_not_kept,Advertising/Mass Communication
+213,rejected,merge_survivor_not_kept,International Business
+215,rejected,merge_survivor_not_kept,Systems
+222,rejected,merge_survivor_not_kept,Anthropology
+228,rejected,merge_survivor_not_kept,Dairy Technology
+261,rejected,merge_survivor_not_kept,Automobile
+262,rejected,merge_survivor_not_kept,Aviation
+265,rejected,merge_survivor_not_kept,Ceramics
+266,rejected,merge_survivor_not_kept,Chemical
+271,rejected,merge_survivor_not_kept,Energy
+274,rejected,merge_survivor_not_kept,Marine
+276,rejected,merge_survivor_not_kept,Metallurgy
+277,rejected,merge_survivor_not_kept,Mining
+278,rejected,merge_survivor_not_kept,Mineral
+279,rejected,merge_survivor_not_kept,Nuclear
+280,rejected,merge_survivor_not_kept,Paint/Oil
+281,rejected,merge_survivor_not_kept,Petroleum
+282,rejected,merge_survivor_not_kept,Plastics
+283,rejected,merge_survivor_not_kept,Production/Industrial
+284,rejected,merge_survivor_not_kept,Textile
+292,rejected,merge_survivor_not_kept,Immunology
+294,rejected,merge_survivor_not_kept,Neonatal
+305,rejected,merge_survivor_not_kept,Radiology
+334,rejected,merge_survivor_not_kept,Bio-Physics
+343,rejected,merge_survivor_not_kept,Chemical
+347,rejected,merge_survivor_not_kept,Electronics
+350,rejected,merge_survivor_not_kept,Veterinary Science
+396,rejected,merge_survivor_not_kept,Medical Genetics
+397,rejected,merge_survivor_not_kept,Hepatology
+398,rejected,merge_survivor_not_kept,Immunology
+431,rejected,merge_survivor_not_kept,Communication
+434,rejected,merge_survivor_not_kept,Film
+438,rejected,merge_survivor_not_kept,Journalism
+442,rejected,merge_survivor_not_kept,PR/Advertising
+444,rejected,merge_survivor_not_kept,Sanskrit
+450,rejected,merge_survivor_not_kept,Architecture
+467,rejected,merge_survivor_not_kept,Anthropology
+469,rejected,merge_survivor_not_kept,Biology
+473,rejected,merge_survivor_not_kept,Dairy Technology
+474,rejected,merge_survivor_not_kept,Electronics
+477,rejected,merge_survivor_not_kept,Geology
+490,rejected,merge_survivor_not_kept,Automobile
+491,rejected,merge_survivor_not_kept,Aviation
+494,rejected,merge_survivor_not_kept,Ceramics
+495,rejected,merge_survivor_not_kept,Chemical
+500,rejected,merge_survivor_not_kept,Energy
+501,rejected,merge_survivor_not_kept,Environmental
+502,rejected,merge_survivor_not_kept,Marine
+504,rejected,merge_survivor_not_kept,Metallurgy
+505,rejected,merge_survivor_not_kept,Mineral
+506,rejected,merge_survivor_not_kept,Mining
+507,rejected,merge_survivor_not_kept,Nuclear
+508,rejected,merge_survivor_not_kept,Paint/Oil
+509,rejected,merge_survivor_not_kept,Petroleum
+510,rejected,merge_survivor_not_kept,Plastics
+511,rejected,merge_survivor_not_kept,Production/Industrial
+512,rejected,merge_survivor_not_kept,Textile
+518,rejected,merge_survivor_not_kept,Architecture
+519,rejected,merge_survivor_not_kept,Chemical
+526,rejected,merge_survivor_not_kept,Fashion Designing/Other Designing
+532,rejected,merge_survivor_not_kept,Tourism
+536,rejected,merge_survivor_not_kept,Veterinary Science
+544,rejected,merge_survivor_not_kept,Physical Education
+548,rejected,merge_survivor_not_kept,Animation Film Design
+549,rejected,merge_survivor_not_kept,Ceramic & Glass Design
+551,rejected,merge_survivor_not_kept,Film and Video Communication
+552,rejected,merge_survivor_not_kept,Textile Design
+553,rejected,merge_survivor_not_kept,Furniture Design
+554,rejected,merge_survivor_not_kept,Product Design
+555,rejected,merge_survivor_not_kept,Graphic Design
+558,rejected,merge_survivor_not_kept,Sculpture
+560,rejected,merge_survivor_not_kept,Printmaking
+561,rejected,merge_survivor_not_kept,Visual Communication

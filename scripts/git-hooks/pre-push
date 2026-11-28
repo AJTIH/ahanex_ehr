@@ -1,0 +1,23 @@
+#!/bin/sh
+# Auto-bumps the patch version + build number on every push, and records
+# the changes in Version.MD. Installed via `git config core.hooksPath
+# scripts/git-hooks` (set automatically by the `postinstall` npm script).
+#
+# Major/minor bumps are deliberate: run `npm run release:minor` or
+# `npm run release:major` and commit before pushing.
+
+set -e
+
+cd "$(git rev-parse --show-toplevel)"
+
+node scripts/bump-version.js patch
+
+git add package.json Version.MD
+
+if ! git diff --cached --quiet; then
+  version=$(node -p "require('./package.json').version")
+  build=$(node -p "require('./package.json').buildNumber")
+  git commit -m "chore(release): v${version} (build ${build})"
+fi
+
+exit 0

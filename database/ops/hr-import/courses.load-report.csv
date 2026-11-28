@@ -1,0 +1,198 @@
+﻿legacy_id,result,reason,name
+1,inserted,,PH.D/Doctorate
+2,inserted,,Mphil
+3,inserted,,Other Doctorate
+4,inserted,,Science
+5,inserted,,Commerce
+12,inserted,,MA
+14,inserted,,M.COM
+15,inserted,,M.ED
+17,inserted,,MS/M.SC (Science)
+18,inserted,,M.Tech
+19,inserted,,MBA/PGDM
+20,inserted,,MCA
+21,inserted,,Medical-MS/MD
+22,inserted,,PG Diploma
+25,inserted,,MDS
+28,inserted,,DM
+29,inserted,,M.CH
+30,inserted,,Other Post Graduate
+31,inserted,,B.a
+33,inserted,,BCA
+34,inserted,,B.B.a/ B.M.S
+35,inserted,,B.COM
+36,inserted,,B.ED
+37,inserted,,BDS
+38,inserted,,BHM
+39,inserted,,B Pharma
+40,inserted,,B.SC
+41,inserted,,B.Tech/B.E
+42,inserted,,LLB
+43,inserted,,MBBS
+44,inserted,,Diploma
+46,inserted,,Bams
+54,inserted,,Other Graduate
+57,inserted,,Humanities
+58,inserted,,BPT
+59,inserted,,MSW
+60,inserted,,MFT
+61,inserted,,MHA
+62,inserted,,Pharm D
+63,inserted,,Civil Construction and Maintanence
+64,inserted,,Medical Laboratory Technician
+65,inserted,,Agriculture
+67,inserted,,Computer Application
+68,inserted,,Livestock Management (Dairy Husbandry)
+69,inserted,,Domestic Nursing
+70,inserted,,Office Secretaryship
+72,inserted,,Blisc
+73,inserted,,Data Processing and Console Operation
+74,inserted,,ITI
+76,inserted,,Baslp
+77,inserted,,MSLP
+78,inserted,,ECG & Audiometric Technology
+82,inserted,,Live Stock Management-Poultry Husbandry
+84,inserted,,MBM
+89,inserted,,Mlisc
+90,inserted,,BMLT
+91,inserted,,Accountancy & Auditing
+93,inserted,,MPT
+94,inserted,,Marine Fisheries and Sea Food Processing
+95,inserted,,BSW
+99,inserted,,Maintenance and Operation of Bio-Medical Equipments
+100,inserted,,Computer Science
+101,inserted,,ECG and Audiometric Technician
+102,inserted,,Maintenance and Repairs of Domestic Appliances
+103,inserted,,Maintenance & Repair of Radio and Television
+104,inserted,,Hospital Infection Control
+105,inserted,,Hardware & Networking
+106,inserted,,Computer Teacher's Training
+107,inserted,,Medical Scribing Level-1
+108,inserted,,Medical Transcription
+109,inserted,,Medical Coding
+110,inserted,,Tally
+111,inserted,,Total Station Survey
+112,inserted,,Autocad
+113,inserted,,MS Office
+114,inserted,,Banking & Financial Services
+115,inserted,,Animation
+116,inserted,,GST Training Program
+117,inserted,,Dubai/UAE/GCE VAT/ Training Program
+118,inserted,,SAP Power User
+120,inserted,,Intra Cytoplasmic Sperm Injection
+121,inserted,,Teachers Training Course
+122,inserted,,Certified Purchasing Professional
+124,inserted,,Auxillary Nurse Midwife
+125,inserted,,Type Writing English Lower
+126,inserted,,Library & Information Science
+127,inserted,,Type Writing Malayalam Lower
+128,inserted,,ECG Technician
+129,inserted,,Computer Operator & Programming Assistant
+130,inserted,,Type Writing Malayalam Higher
+131,inserted,,Computer Word Processing Lower
+133,inserted,,Office Secretary
+134,inserted,,Electronics Mechanic
+135,inserted,,Medical Laboratory Technicians
+136,inserted,,Blood Bank
+137,inserted,,Type Writing English Higher
+138,inserted,,Medical Records & Health Information Technician
+139,inserted,,Data Entry Operator
+140,inserted,,Data Entry & Office Automation
+141,inserted,,Desk TOP Publishing
+142,inserted,,Electrician
+143,inserted,,Electrical Wiring Technology
+144,inserted,,Computerised Pharmacy Practice
+145,inserted,,Refrigeration & Air-Conditioning Mechanic
+146,inserted,,Plumber
+147,inserted,,Microsoft Certified Solutions Associate
+148,inserted,,Cisco Certified Network Associate
+149,inserted,,Electro Cardio Graph
+150,inserted,,X-RAY Technician
+151,inserted,,Cathlab Technician
+152,inserted,,Electronic Office
+153,inserted,,Operation Theatre Works
+155,inserted,,Information Technology
+156,inserted,,Computerised Accounting
+157,inserted,,Visual Effects
+158,inserted,,Desktop Publishing
+159,inserted,,Surveyor
+160,inserted,,Data Entry & Console Operation
+162,inserted,,D Pharm
+163,inserted,,DTP Operator
+165,inserted,,Vhse
+166,inserted,,IT Awareness
+167,inserted,,Routing & Switching Technologies
+168,inserted,,Travel & Tourism
+169,inserted,,Basic Life Support
+170,inserted,,Welding
+171,inserted,,DMLT
+172,inserted,,CTTC
+173,inserted,,Digital Marketing
+174,inserted,,Office Productivity Tool
+175,inserted,,Fitter
+178,inserted,,Network Technician
+179,inserted,,Infection Control Nurse
+180,inserted,,Office Automation
+181,inserted,,Maslp
+182,inserted,,Tally & MS-Office
+185,inserted,,Hospital Management
+186,inserted,,DNB
+187,inserted,,Master in Emergency Medicine
+188,inserted,,Blood Bank
+190,inserted,,Wireman
+191,inserted,,Electronics/Telecommunication
+192,inserted,,Secretarial Practice
+193,inserted,,Bachelor of Occupational Therapy
+194,inserted,,Master of Occupational Therapy
+195,inserted,,Human Resource Management
+196,inserted,,HR & Admin Responsibilities
+197,inserted,,Dental Technology
+198,inserted,,BBA
+199,inserted,,GNM
+200,inserted,,Post B.SC
+201,inserted,,Digital Marketing
+202,inserted,,Diploma in Computer Application
+203,inserted,,"C- DAC , Gist"
+204,inserted,,Marketing & Salesmanship
+205,inserted,,Difa
+6,skipped,review,CA
+7,skipped,merged into 31,BA
+8,skipped,review,CS
+9,skipped,review,Icwa (CMA)
+10,skipped,review,Integrated PG
+11,skipped,review,LLM
+13,skipped,review,M.Arch
+16,skipped,review,M.Pharma
+23,skipped,review,MVSC
+24,skipped,review,MCM
+26,skipped,review,MFA
+27,skipped,review,M.DES
+32,skipped,review,B.Arch
+45,skipped,review,BVSC
+47,skipped,review,BHMS
+48,skipped,review,B.EI.ED
+49,skipped,review,B.P.ED
+50,skipped,review,BHMCT
+51,skipped,review,B.DES
+52,skipped,review,BFA
+53,skipped,review,Bums
+55,skipped,review,General
+56,skipped,review,DCA
+75,skipped,merged into 64,Medical Laboratory Technician
+79,skipped,merged into 69,Domestic Nursing
+80,skipped,review,D.ED
+81,skipped,merged into 65,Agriculture
+85,skipped,merged into 67,Computer Application
+87,skipped,merged into 61,MHA
+88,skipped,merged into 72,Blisc
+92,skipped,review,Accounting & Taxation
+119,skipped,review,B.Optom
+123,skipped,review,Time Management
+132,skipped,review,Information Rechnology Applications
+154,skipped,review,Computerized Accounting
+161,skipped,review,Asha
+176,skipped,review,Anaesthesiology
+177,skipped,review,Mechanical Engineering
+183,skipped,review,Accounts & Taxation
+184,skipped,review,Accounting & Taxation
+189,skipped,review,Data Entry & Office Automation

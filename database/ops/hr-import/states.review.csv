@@ -1,0 +1,32 @@
+﻿legacy_id,parent_legacy_id,original,proposed,extra,issues,used_by,action,note
+1,1,ANDHRA PRADESH,Andhra Pradesh,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+2,1,ARUNACHAL PRADESH,Arunachal Pradesh,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+3,1,ASSAM,Assam,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+4,1,BIHAR,Bihar,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+5,1,CHHATTISGARH,Chhattisgarh,,all_caps,0,keep,no employee reference exists in the old system; keep or drop?; parent of a kept row
+6,1,GOA,GOA,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+7,1,GUJARAT,Gujarat,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+8,1,HARYANA,Haryana,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+9,1,HIMACHAL PRADESH,Himachal Pradesh,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+10,1,JAMMU AND KASHMIR,Jammu and Kashmir,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+11,1,JHARKHAND,Jharkhand,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+12,1,KARNATAKA,Karnataka,,all_caps,0,keep,no employee reference exists in the old system; keep or drop?; parent of a kept row
+13,1,KERALA,Kerala,,all_caps,0,keep,no employee reference exists in the old system; keep or drop?; parent of a kept row
+14,1,MADHYA PRADESH,Madhya Pradesh,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+15,1,MAHARASHTRA,Maharashtra,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+16,1,MANIPUR,Manipur,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+17,1,MEGHALAYA,Meghalaya,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+18,1,MIZORAM,Mizoram,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+19,1,NAGALAND,Nagaland,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+20,1,ODISHA,Odisha,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+21,1,PANJAB,Panjab,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+22,1,RAJASTHAN,Rajasthan,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+23,1,SIKKIM,Sikkim,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+24,1,TAMIL NADU,Tamil Nadu,,all_caps,0,keep,no employee reference exists in the old system; keep or drop?; parent of a kept row
+25,1,TELANGANA,Telangana,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+26,1,TRIPURA,Tripura,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+27,1,UTTAR PRADESH,Uttar Pradesh,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+28,1,UTTARAKHAND,Uttarakhand,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+29,1,WEST BENGAL,West Bengal,,all_caps,0,review,no employee reference exists in the old system; keep or drop?
+31,1,DELHI,Delhi,,all_caps,0,keep,no employee reference exists in the old system; keep or drop?; parent of a kept row
+32,1,ANDHRA PRADHESH,Andhra Pradhesh,,all_caps,0,keep,no employee reference exists in the old system; keep or drop?; parent of a kept row

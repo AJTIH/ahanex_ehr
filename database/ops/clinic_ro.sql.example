@@ -1,0 +1,9 @@
+-- Run once by a DBA on the MySQL server that hosts the CHAMS database (not a migration: it holds a password).
+-- Replace <chams_db>, <app_host> and the password. Use a long random password and keep it only in Clinic's .env.
+CREATE USER IF NOT EXISTS 'clinic_ro'@'<app_host>' IDENTIFIED BY '<long-random-password>';
+GRANT SELECT ON `<chams_db>`.`v_clinic_campuses`      TO 'clinic_ro'@'<app_host>';
+GRANT SELECT ON `<chams_db>`.`v_clinic_organizations` TO 'clinic_ro'@'<app_host>';
+GRANT SELECT ON `<chams_db>`.`v_clinic_departments`   TO 'clinic_ro'@'<app_host>';
+GRANT SELECT ON `<chams_db>`.`v_clinic_designations`  TO 'clinic_ro'@'<app_host>';
+GRANT SELECT ON `<chams_db>`.`v_clinic_employees`     TO 'clinic_ro'@'<app_host>';
+-- Verify: SHOW GRANTS FOR 'clinic_ro'@'<app_host>';  (SELECT on the five views only)

@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "targets": {
+    "/hr/employees/[id]/profile": {
+      "targetKind": "existing-ui",
+      "projectId": "70608833-1cdf-4e99-a7d3-c7a6815d58ca",
+      "baselineDraftId": "8d9a222d-4792-4b44-9841-6e19a251e6c4",
+      "activeDraftId": "8d9a222d-4792-4b44-9841-6e19a251e6c4",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/features/profile/pages/profile-page.js",
+        "src/features/profile/components/profile-header.jsx",
+        "src/features/profile/components/profile-nav.jsx",
+        "src/features/profile/components/profile-section.jsx",
+        "src/features/profile/components/section-heading.jsx",
+        "src/features/profile/components/profile-photo.jsx",
+        "src/features/profile/components/section-personal.jsx",
+        "src/features/profile/components/section-contact.jsx",
+        "src/features/profile/components/profile-list-section.jsx",
+        "src/features/profile/components/section-relatives.jsx",
+        "src/features/profile/components/sensitive-section-states.jsx",
+        "src/components/layout/app-sidebar.jsx",
+        "src/components/ui/card.jsx",
+        "src/components/ui/button.jsx",
+        "src/components/ui/input.jsx",
+        "src/components/ui/badge.jsx",
+        "src/components/ui/avatar.jsx",
+        "src/components/ui/table.jsx",
+        "src/app/globals.css"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "74b68e866b278aadca8ae6de9d68185a7f0e900b7a579458f8f41ead629abe5b",
+        "src/features/profile/pages/profile-page.js": "093e9b11805a2129facf28fbb6f73ec6989cf94b5d506a98fa3b676f9c31bf22",
+        "src/features/profile/components/profile-header.jsx": "5b78c95820ffd55f8f44fff5c78924206917f47bdf4a31980c1e4907f3d6db7d",
+        "src/features/profile/components/profile-nav.jsx": "576e67e2d4dd5c84d043ebe346c376d155c9db254ecf1a227117c9ae096520a8",
+        "src/features/profile/components/profile-section.jsx": "646fe4e9eb5ec551ba61515ff0c30a7d2078847d877abbb506705163be64d75a",
+        "src/features/profile/components/section-heading.jsx": "a6f568619c99e1585954db5a0290a1254b8ef1aef39ff6c4ce9a53a43068d6f9",
+        "src/features/profile/components/profile-photo.jsx": "2a86e4c9846b2f0613e75f3060d3bfb596d8ed591ea7a541056952ca42b46125",
+        "src/features/profile/components/section-personal.jsx": "5e18d1926ffc5cceec3ec587e3729f7345d9fb10e66ef987efa65d8c23d74256",
+        "src/features/profile/components/section-contact.jsx": "aeec88aeaffd7ececd528e4be0e6c8d9bffb9b58e8690973f4e954410b623aba",
+        "src/features/profile/components/profile-list-section.jsx": "2d75b13110d8522232defd10aceaee2d0ff325c89a40d6f60fc790115eabadbe",
+        "src/features/profile/components/section-relatives.jsx": "8c8e5d4202ab5502a68f33fa832e669dc239aa3e5e73266a4c4f6bfddbd43e88",
+        "src/features/profile/components/sensitive-section-states.jsx": "cac844746002034d4e6e121e21bd8769c2f8f4fb475910ea6b3fb4b1436e7c11",
+        "src/components/layout/app-sidebar.jsx": "d0bcaed795eee56f0dd2f50d468870b80d6503410b5d20b654c853a70feedb50",
+        "src/components/ui/card.jsx": "dde4ad6c2db6db84517e93e4af02c8702cfd30998d500810df8c65c43aeeab8e",
+        "src/components/ui/button.jsx": "0a9444015fd5f2ef34253314828be863876422565d510bca7e0b8e8106efcb72",
+        "src/components/ui/input.jsx": "1a068375d400e44824d915569940657e8e53966508638da55438da1f17b61079",
+        "src/components/ui/badge.jsx": "4cfc13638810df64c9d16a66ee55d06b3367144d575a64740726bc4237daaffc",
+        "src/components/ui/avatar.jsx": "66bf8b112e06509560e955ecb44457ac0b49fdb4cdca265919a132afceeab697",
+        "src/components/ui/table.jsx": "1ad7917c42497fa242416f16c98ebfcce086d644857da2b06776f83de36407e4",
+        "src/app/globals.css": "f1ca1f008ae600dbc3ee26e3e0025815656be38db3ea0ca892e298205df6f3cb"
+      },
+      "drafts": {
+        "8d9a222d-4792-4b44-9841-6e19a251e6c4": {
+          "title": "Current Employee Profile",
+          "visualDirection": "current (reproduction)",
+          "currentVersion": 1
+        },
+        "5c96fcb7-57be-4d21-b92d-3a7e23f9c9e8": {
+          "title": "Soft & Airy",
+          "visualDirection": "soft airy, tinted banner, rounded-2xl",
+          "parentDraftId": "8d9a222d-4792-4b44-9841-6e19a251e6c4",
+          "currentVersion": 1
+        },
+        "02ff072a-f098-4ca8-9517-92fade31bed2": {
+          "title": "Crisp Professional",
+          "visualDirection": "navy hero band, flat bordered cards",
+          "parentDraftId": "8d9a222d-4792-4b44-9841-6e19a251e6c4",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-11-22T07:10:33.199Z"
+    },
+    "/hr (my profile card)": {
+      "targetKind": "existing-ui",
+      "projectId": "70608833-1cdf-4e99-a7d3-c7a6815d58ca",
+      "baselineDraftId": "54eda569-401b-47e1-bce6-af83a87eef5b",
+      "activeDraftId": "54eda569-401b-47e1-bce6-af83a87eef5b",
+      "designSystemPath": ".superdesign/design-system.md",
+      "contextFiles": [
+        ".superdesign/design-system.md",
+        "src/features/profile/components/my-profile-card.jsx",
+        "src/features/profile/components/profile-header.jsx",
+        "src/features/profile/pages/hr-dashboard-page.js",
+        "src/components/ui/card.jsx",
+        "src/components/ui/badge.jsx",
+        "src/components/ui/avatar.jsx",
+        "src/components/ui/button.jsx",
+        "src/app/globals.css"
+      ],
+      "fingerprints": {
+        ".superdesign/design-system.md": "74b68e866b278aadca8ae6de9d68185a7f0e900b7a579458f8f41ead629abe5b",
+        "src/features/profile/components/my-profile-card.jsx": "b0a0d9bb978cbc74e045f88cda835f8ba5bbae5c157247bbf4b592a5eea7ca31",
+        "src/features/profile/components/profile-header.jsx": "50246881ce9dd15613fbe14e384f2a12c51eccdefe68034b072a844cb90184ae",
+        "src/features/profile/pages/hr-dashboard-page.js": "5e8616308ba866b43e5c454b28908559ccbe5edbc88703da6b3ed5a4b50296ff",
+        "src/components/ui/card.jsx": "dde4ad6c2db6db84517e93e4af02c8702cfd30998d500810df8c65c43aeeab8e",
+        "src/components/ui/badge.jsx": "4cfc13638810df64c9d16a66ee55d06b3367144d575a64740726bc4237daaffc",
+        "src/components/ui/avatar.jsx": "66bf8b112e06509560e955ecb44457ac0b49fdb4cdca265919a132afceeab697",
+        "src/components/ui/button.jsx": "0a9444015fd5f2ef34253314828be863876422565d510bca7e0b8e8106efcb72",
+        "src/app/globals.css": "7e0c8e750ff692482ad6c0830f9c4f4e163f241d64fb4f0eaf9e7726a5231e51"
+      },
+      "drafts": {
+        "54eda569-401b-47e1-bce6-af83a87eef5b": {
+          "title": "Current My Profile Card (stacked)",
+          "visualDirection": "current (reproduction)",
+          "currentVersion": 1
+        },
+        "5a904dc2-4890-4dd9-97ed-1065022e0560": {
+          "title": "Tabbed & Scrolling Layout",
+          "visualDirection": "pill headings + 2-col tiles",
+          "parentDraftId": "54eda569-401b-47e1-bce6-af83a87eef5b",
+          "currentVersion": 1
+        },
+        "d0d9142f-cbce-4202-8bc7-bdd58c54e3e0": {
+          "title": "Scrollable Content",
+          "visualDirection": "grouped Identity/Work/Contact list",
+          "parentDraftId": "54eda569-401b-47e1-bce6-af83a87eef5b",
+          "currentVersion": 1
+        }
+      },
+      "updatedAt": "2026-11-23T16:18:47.263Z"
+    }
+  }
+}

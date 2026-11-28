@@ -1,0 +1,4913 @@
+﻿legacy_id,result,reason,name
+1,inserted,,Akamkudy
+2,inserted,,ALA S.O (Alappuzha)
+3,inserted,,Alappuzha Bazar
+5,inserted,,Alappuzha District Hospital
+6,inserted,,Alappuzha H.O
+7,inserted,,Alappuzha Iron Bridge S.O
+8,inserted,,Alappuzha Medical College S.O
+10,inserted,,Alappuzha North S.O
+11,inserted,,Ambalapuzha East ED
+12,inserted,,Ambalapuzha S.O
+13,inserted,,Arattupuzha
+14,inserted,,Arattupuzha North
+18,inserted,,Arthingal S.O
+19,inserted,,Arunoottimangalam
+20,inserted,,Aryad North ED
+21,inserted,,Athikattukulangara
+22,inserted,,Avalukkunnu S.O
+23,inserted,,Ayaparambu
+25,inserted,,Bharanickavu
+26,inserted,,Bhudhanoor
+27,inserted,,Champakulam East
+28,inserted,,Champakulam S.O
+31,inserted,,Charumoodu S.O
+35,inserted,,Chengannur H.O
+36,inserted,,Chengannur RS S.O
+38,inserted,,Chennamkary East
+39,inserted,,Chennithala S.O
+40,inserted,,Chennithala South
+41,inserted,,Cheppaud S.O
+42,inserted,,Cheriyanadu S.O
+44,inserted,,Cherthala H.O
+45,inserted,,Cherthala South ED
+47,inserted,,Cherukole S.O
+48,inserted,,Cheruthana
+50,inserted,,Chettikulangara S.O
+51,inserted,,Chingoli
+54,inserted,,Chunakara S.O
+57,inserted,,Edanad
+58,inserted,,Elanjimel
+59,inserted,,Ennakkad S.O
+61,inserted,,Eramallur S.O
+72,inserted,,Govindamuttom
+73,inserted,,Haripad S.O
+75,inserted,,Illippakulam
+77,inserted,,Kaduvinal
+78,inserted,,Kainady
+80,inserted,,Kainakary S.O
+82,inserted,,Kalavamkodam
+83,inserted,,Kalavoor S.O
+84,inserted,,Kallimel
+85,inserted,,Kallisserry S.O
+86,inserted,,Kallumala S.O
+87,inserted,,Kandallur S.O
+92,inserted,,Kannady
+98,inserted,,Karakkad S.O
+99,inserted,,Kareelakulangara S.O
+103,inserted,,Karthikappally S.O
+104,inserted,,Karumady ED
+106,inserted,,Karuvatta S.O
+107,inserted,,Kattanam
+108,inserted,,Kattoor Kalavoor ED
+110,inserted,,Kavalam S.O
+113,inserted,,Kayangulam H.O
+114,inserted,,Keerikad S.O
+116,inserted,,Kidangara
+119,inserted,,Kodupunna
+120,inserted,,Kokkothamangalam
+121,inserted,,Kollakadavu S.O
+123,inserted,,Komallur
+127,inserted,,Kozhuvallur S.O
+128,inserted,,Krishnapuram S.O (Alappuzha)
+129,inserted,,Kudassanad S.O
+130,inserted,,Kumarankary
+135,inserted,,Kunthirickal
+137,inserted,,Kuruppankulangara
+140,inserted,,Kuttemperur S.O
+141,inserted,,Mahadevikadu
+146,inserted,,Mannancherry S.O
+147,inserted,,Mannar S.O
+149,inserted,,Mararikulam North ED
+150,inserted,,Maruthorvattom ED
+151,inserted,,Mavelikara Court S.O
+153,inserted,,Mavelikara H.O
+155,inserted,,Melpadom S.O
+156,inserted,,Mithrakary
+159,inserted,,Muhamma S.O
+160,inserted,,Mulakuzha S.O
+162,inserted,,Muthukulam
+164,inserted,,Muttar S.O
+166,inserted,,Muttom-Alleppey S.O
+173,inserted,,Neelamperoor S.O
+175,inserted,,Njakkanal
+176,inserted,,Nooranad S.O
+177,inserted,,Nooranad Sanatorium S.O
+181,inserted,,Pallana
+183,inserted,,Pallickal Naduvilemuri
+184,inserted,,Pallickal S.O
+185,inserted,,Pallipad S.O
+187,inserted,,Pallithode
+189,inserted,,Panayil
+191,inserted,,Pandanad S.O
+193,inserted,,Pandankary
+195,inserted,,Pandy
+197,inserted,,Pathirappally S.O
+199,inserted,,Pattanacaud S.O
+200,inserted,,Pattolimarket S.O
+203,inserted,,Payipad
+204,inserted,,Payyanallur
+205,inserted,,Pazhaveedu S.O
+206,inserted,,Pela
+207,inserted,,Pennukkara S.O
+212,inserted,,Perungala S.O
+213,inserted,,Piralassery
+214,inserted,,Pollethai ED
+218,inserted,,Poomala
+220,inserted,,Pulincunnu S.O
+221,inserted,,Puliyoor S.O
+223,inserted,,Pullikanakku S.O
+228,inserted,,Punnapra S.O
+229,inserted,,Punthala
+232,inserted,,Puthenchantha
+233,inserted,,Puthiyacavu
+235,inserted,,Puthuppally S.O
+236,inserted,,Ramankary S.O
+241,inserted,,Thakazhy S.O
+242,inserted,,Thalavady S.O
+244,inserted,,Thamallackal
+246,inserted,,Thamarakulam S.O
+251,inserted,,Thattarambalam S.O
+253,inserted,,Thazhakara S.O
+254,inserted,,Thekkekara S.O
+255,inserted,,Thirumalabhagom S.O
+257,inserted,,Thiruvampady Junction S.O
+258,inserted,,Thonackad
+260,inserted,,Thottappally ED
+262,inserted,,Thrikkunnapuzha S.O
+264,inserted,,Thumpoly S.O
+265,inserted,,Thuravoor S.O
+267,inserted,,Thycattussery S.O
+271,inserted,,Vadackal
+275,inserted,,Valiyaparambu
+277,inserted,,Vallikunnam S.O
+282,inserted,,Vayalar S.O
+284,inserted,,Vedaraplavu
+285,inserted,,Veeyapuram
+286,inserted,,Veliyanadu North
+290,inserted,,Venmony S.O
+292,inserted,,Vetticode
+293,inserted,,Vettiyar
+301,inserted,,Alangad S.O
+305,inserted,,Aluva H.O
+315,inserted,,Avoly
+316,inserted,,Ayavana
+320,inserted,,Azheekal
+330,inserted,,Chengamanad S.O
+335,inserted,,Chethicode
+336,inserted,,Chittoor-EKM S.O
+346,inserted,,Edapally S.O
+354,inserted,,Elanji S.O
+356,inserted,,Elavoor
+357,inserted,,Enanalloor
+359,inserted,,Ernakulam H.O
+362,inserted,,Ernakulam North S.O
+379,inserted,,Kadakkanad
+384,inserted,,Kadavoor
+387,inserted,,Kaipatoor
+390,inserted,,Kakkanad S.O
+395,inserted,,Kalamassery Development Plot
+397,inserted,,Kalampoor
+405,inserted,,Kanjoor S.O
+412,inserted,,Karukutty S.O
+417,inserted,,Kidangoor
+419,inserted,,Kizhakkambalam S.O
+421,inserted,,Kizhmuri
+430,inserted,,Kolenchery S.O
+442,inserted,,Kottappady
+447,inserted,,Kumbalam
+462,inserted,,Madakkathanam
+468,inserted,,Mamala
+469,inserted,,Mamalakandom
+477,inserted,,Mannam Paravur S.O
+493,inserted,,Mekkad S.O
+501,inserted,,Mudikkal S.O
+502,inserted,,Mulakulam
+505,inserted,,Mulavukad S.O
+510,inserted,,Muvattupuzha Bazar
+511,inserted,,Muvattupuzha H.O
+518,inserted,,Narakkal S.O
+527,inserted,,Neeleeswaram
+529,inserted,,Neericode
+541,inserted,,Oliyapuram
+543,inserted,,Oonnukal
+545,inserted,,Pachalam S.O
+548,inserted,,Paingattoor
+550,inserted,,Palarivattom S.O
+555,inserted,,Pampakuda S.O
+562,inserted,,Paniely
+565,inserted,,Parappuram
+575,inserted,,Perumannoor(KGM)
+576,inserted,,Perumanur S.O
+593,inserted,,Pothanicaud S.O
+598,inserted,,Puthencruz S.O
+600,inserted,,Puthupadi
+611,inserted,,South Paravoor
+616,inserted,,Thalacode
+623,inserted,,Thekkumbhagom
+633,inserted,,Thrikkakara S.O
+646,inserted,,Urulanthanni
+655,inserted,,Vaduthala S.O
+665,inserted,,Vazhakulam S.O
+666,inserted,,Vazhappilly East
+668,inserted,,Veliyanad
+671,inserted,,Vengola
+676,inserted,,Vettickal
+678,inserted,,Vyttila S.O
+689,inserted,,Anniyartholu
+691,inserted,,Arikuzha
+695,inserted,,Ayyappancoil S.O
+697,inserted,,Bethel
+708,inserted,,Chembalam
+711,inserted,,Chenkara
+712,inserted,,Cheppukulam
+714,inserted,,Chinnakanal
+715,inserted,,Chinnar
+716,inserted,,Chithirapuram S.O
+723,inserted,,Dymock
+724,inserted,,Edad-Idukki
+727,inserted,,Elappara S.O
+732,inserted,,Erattayar S.O
+733,inserted,,Ettithope
+743,inserted,,Idukki Colony S.O
+744,inserted,,Idukki Painavu S.O
+747,inserted,,Kadamakuzhy
+751,inserted,,Kallar S.O
+756,inserted,,Kanayankavayal
+759,inserted,,Kanjikuzhi - Idukki S.O
+765,inserted,,Karimkunnam S.O
+781,inserted,,Konnathady
+790,inserted,,Kozhimala
+795,inserted,,Kumily S.O
+803,inserted,,Machiplavu
+811,inserted,,Manjappara
+818,inserted,,Mathaipara
+822,inserted,,Mavady
+835,inserted,,Mukkulam
+838,inserted,,Mulakuvally
+851,inserted,,Muttom EK S.O
+857,inserted,,Nedumkandam S.O
+876,inserted,,Pandipara
+877,inserted,,Panickankudy
+879,inserted,,Pannimattom
+882,inserted,,Parathode S.O (Idukki)
+886,inserted,,Peermade S.O
+892,inserted,,Peruvanthanam S.O
+903,inserted,,Purapuzha
+909,inserted,,Rajakumari
+933,inserted,,Thattekanni
+937,inserted,,Thodupuzha -Puthuperiyaram
+939,inserted,,Thodupuzha H.O
+949,inserted,,Upputhara S.O
+951,inserted,,Vadakkummury
+958,inserted,,Vandiperiyar S.O
+959,inserted,,Vannapuram S.O
+961,inserted,,Vattiar
+963,inserted,,Vazhithala S.O
+969,inserted,,Venmony
+972,inserted,,Wembly
+973,inserted,,West Kodikulam
+977,inserted,,Alavil S.O
+987,inserted,,Aroli
+997,inserted,,Chalad S.O
+1009,inserted,,Chemperi S.O
+1019,inserted,,Cherupuzha S.O
+1045,inserted,,Eranholi S.O
+1057,inserted,,Iritty S.O
+1065,inserted,,Kadavathur S.O
+1080,inserted,,Kandoth
+1091,inserted,,Kannur City S.O
+1093,inserted,,Kannur H.O
+1114,inserted,,Keecheri
+1125,inserted,,Kolacherry S.O
+1160,inserted,,Kuttur
+1164,inserted,,Malapattam
+1173,inserted,,Mandalam
+1208,inserted,,Naduvil S.O
+1301,inserted,,Taliparamba H.O
+1329,inserted,,Vadakkumbad
+1339,inserted,,Vellad
+1353,inserted,,Adur
+1355,inserted,,Alampady
+1361,inserted,,Balal
+1363,inserted,,Balla
+1426,inserted,,Kannur
+1430,inserted,,Kasaragod H.O
+1466,inserted,,Madhur
+1580,inserted,,Achencoil
+1581,inserted,,Adichanallur S.O
+1582,inserted,,Aduthala
+1583,inserted,,Akkal
+1584,inserted,,Alayamon
+1585,inserted,,Alumkadavu S.O
+1586,inserted,,Alumoodu
+1587,inserted,,Alumpeedika
+1588,inserted,,Ambalakkara
+1589,inserted,,Areeplachy
+1590,inserted,,Arinallur S.O
+1592,inserted,,Arkannur
+1593,inserted,,Aryankavu
+1594,inserted,,Ashtamudi
+1595,inserted,,Asramom S.O
+1596,inserted,,Athinad North S.O
+1597,inserted,,Avaneeswaram
+1599,inserted,,Ayathil
+1600,inserted,,Ayilara
+1601,inserted,,Ayirakuzhy
+1602,inserted,,Ayiranallur
+1603,inserted,,Ayur S.O
+1604,inserted,,Azheekkalthura
+1605,inserted,,Bharatheepuram
+1606,inserted,,Bhoothakulam S.O
+1607,inserted,,Chadayamangalam S.O
+1608,inserted,,Chakkuvarakkal
+1609,inserted,,Chandanathope S.O
+1610,inserted,,Channapettah S.O
+1611,inserted,,Channappara
+1612,inserted,,Chariparabu
+1613,inserted,,Chathakulam
+1614,inserted,,Chathannur S.O
+1615,inserted,,Chavara Bridge S.O
+1616,inserted,,Chavara S.O
+1617,inserted,,Chavara South S.O
+1619,inserted,,Chemmakkad
+1620,inserted,,Chengamanad JN S.O
+1621,inserted,,Chenkulam
+1622,inserted,,Cheppara S.O
+1623,inserted,,Cheriyavelinallur
+1624,inserted,,Cheriyazheekal
+1625,inserted,,Cherukulam
+1626,inserted,,Cherupoika
+1627,inserted,,Cheruvakkal
+1628,inserted,,Chirakkara
+1630,inserted,,Chithara S.O
+1631,inserted,,Chozhiakode
+1632,inserted,,Clappana S.O
+1634,inserted,,Decent JN
+1635,inserted,,East Kallada S.O
+1636,inserted,,Edakkad
+1637,inserted,,Edakulangara
+1638,inserted,,Edamon S.O
+1639,inserted,,Edamulackal
+1640,inserted,,Edanad
+1642,inserted,,Edappallycotta
+1645,inserted,,Elamadu
+1646,inserted,,Elampal S.O
+1650,inserted,,Eravipuram S.O
+1651,inserted,,Eroor S.O (Kollam)
+1652,inserted,,Extension TRG Centre
+1654,inserted,,Ezhukone S.O
+1655,inserted,,Idakkadom
+1656,inserted,,Inchavila
+1657,inserted,,Irumpanangadu
+1658,inserted,,Iverkala East
+1659,inserted,,Kadakkal S.O
+1662,inserted,,Kadappakada S.O
+1663,inserted,,Kadathur Ward
+1664,inserted,,Kaithacode S.O
+1665,inserted,,Kaithode
+1666,inserted,,Kakkakunnu
+1667,inserted,,Kakkode
+1668,inserted,,Kakkotumoola
+1669,inserted,,Kalakode
+1670,inserted,,Kalayapuram S.O
+1672,inserted,,Kallelibhagom
+1673,inserted,,Kallumthazham
+1674,inserted,,Kalluvathukkal S.O
+1677,inserted,,Kanjavely S.O
+1678,inserted,,Kanjiracode
+1679,inserted,,Kannanallur S.O
+1680,inserted,,Karali JN
+1681,inserted,,Karamcode S.O
+1682,inserted,,Karavaloor
+1684,inserted,,Karikkom
+1685,inserted,,Karimpinpuzha
+1686,inserted,,Karimthottuva
+1687,inserted,,Karingannur S.O
+1688,inserted,,Kariyara
+1689,inserted,,Karukone
+1690,inserted,,Karunagappally North
+1691,inserted,,Karunagappaly H.O
+1692,inserted,,Karuvelil
+1693,inserted,,Kattadi JN
+1694,inserted,,Kattilkadavu
+1695,inserted,,Kavanad S.O
+1696,inserted,,Kilikollur East S.O
+1697,inserted,,Kilikollur S.O
+1698,inserted,,Kizhakkenela
+1699,inserted,,Kizhakketheruvu
+1701,inserted,,Koivila S.O
+1702,inserted,,Kokkad
+1703,inserted,,Kollaka
+1704,inserted,,Kollam Bazar S.O
+1705,inserted,,Kollam Cantonment S.O
+1706,inserted,,Kollam Civil Station S.O
+1707,inserted,,Kollam Cutchery S.O
+1708,inserted,,Kollam H.O
+1709,inserted,,Kollam Taluk Cutchery S.O
+1710,inserted,,Kollayil
+1711,inserted,,Koottikada
+1713,inserted,,Kottarakara H.O
+1714,inserted,,Kottathala
+1715,inserted,,Kottavattom
+1716,inserted,,Kottiyam S.O
+1717,inserted,,Kottukkal
+1718,inserted,,Kudavattur
+1719,inserted,,Kulakada S.O
+1720,inserted,,Kulakkada East
+1722,inserted,,Kulasekharapuram S.O
+1723,inserted,,Kulathupuzha S.O
+1726,inserted,,Kummallur
+1727,inserted,,Kummil
+1728,inserted,,Kundara East S.O
+1729,inserted,,Kundara S.O
+1730,inserted,,Kundayam
+1731,inserted,,Kunnathur East S.O
+1732,inserted,,Kunnicode S.O
+1733,inserted,,Kura
+1734,inserted,,Kureepuzha
+1737,inserted,,Kuttikadu
+1738,inserted,,Kuzhimathicaud S.O
+1740,inserted,,Madathara S.O
+1741,inserted,,Madathilkaranma
+1742,inserted,,Mailode
+1744,inserted,,Maloor
+1747,inserted,,Manalil
+1748,inserted,,Manampuzha
+1749,inserted,,Manappally North S.O
+1752,inserted,,Mangad S.O
+1757,inserted,,Maranad
+1758,inserted,,Marthandankara
+1759,inserted,,Maruthadi
+1760,inserted,,Mathilil
+1762,inserted,,Mathra
+1763,inserted,,Mavadi
+1764,inserted,,Mayyanad S.O
+1766,inserted,,Meeyannur
+1767,inserted,,Melila
+1768,inserted,,Mukathala S.O
+1769,inserted,,Mukkoodu
+1770,inserted,,Mukundapuram S.O
+1771,inserted,,Mulavana S.O
+1772,inserted,,Mundakkal
+1773,inserted,,Munroethuruthu
+1774,inserted,,Muthupilakkad
+1775,inserted,,Muttara
+1776,inserted,,Mylakkadu
+1777,inserted,,Mynagappally North
+1778,inserted,,Mynagappally S.O
+1779,inserted,,Nallila S.O
+1781,inserted,,Nediyara
+1782,inserted,,Nedumoncavu
+1783,inserted,,Nedumpaikulam
+1784,inserted,,Nedumpana
+1785,inserted,,Nedungolam S.O
+1786,inserted,,Neeleswaram
+1787,inserted,,Neendakara S.O
+1788,inserted,,Nellettil
+1789,inserted,,Nellikunnam
+1790,inserted,,Nellimukku
+1792,inserted,,Nettayam
+1793,inserted,,Nilamel S.O
+1794,inserted,,Ochira S.O
+1795,inserted,,Odanavattom S.O
+1797,inserted,,Oyur S.O
+1798,inserted,,Ozhukkuparackal
+1799,inserted,,Padappakara
+1800,inserted,,Padinjattakkara
+1801,inserted,,Pallickal-Kottarakara S.O
+1802,inserted,,Pallimon
+1803,inserted,,Pallisserickal
+1804,inserted,,Pallithottam S.O
+1806,inserted,,Panayam
+1807,inserted,,Panmana
+1808,inserted,,Panmana Puthen Chantha
+1809,inserted,,Panthaplavu
+1811,inserted,,Paravur S.O (Kollam)
+1812,inserted,,Parippally S.O
+1813,inserted,,Pathanapuram S.O
+1815,inserted,,Pathirickal
+1816,inserted,,Pattamthuruth
+1817,inserted,,Pattathanam S.O
+1818,inserted,,Pattazhy S.O
+1819,inserted,,Pavithreswaram
+1820,inserted,,Pavumba
+1821,inserted,,Perinad S.O
+1823,inserted,,Perumkulam
+1825,inserted,,Perumpuzha S.O
+1827,inserted,,Peruvelikara
+1828,inserted,,Pidavoor
+1829,inserted,,Piravanthur S.O
+1830,inserted,,Placherry
+1831,inserted,,Plappally
+1833,inserted,,Polachira
+1836,inserted,,Pooyapally S.O
+1837,inserted,,Poredom
+1838,inserted,,Poruvazhy S.O
+1839,inserted,,Prakkulam
+1840,inserted,,Pulamon S.O
+1841,inserted,,Pulippara JN
+1842,inserted,,Pullichira S.O
+1844,inserted,,Punalur H.O
+1845,inserted,,Punalur Paper Mills S.O
+1846,inserted,,Punnala
+1847,inserted,,Puthenambalam
+1848,inserted,,Puthenkulam
+1849,inserted,,Puthenthura
+1851,inserted,,Puthur-Kollam S.O
+1853,inserted,,S R P Market S.O
+1854,inserted,,S V Market
+1855,inserted,,Sadanandapuram
+1856,inserted,,Sakthikulangara S.O
+1858,inserted,,Sasthamcottah S.O
+1860,inserted,,Sooranad North S.O
+1861,inserted,,Sooranad S.O
+1862,inserted,,T K M College S.O
+1863,inserted,,Thadicaud
+1864,inserted,,Thalachira
+1865,inserted,,Thalavoor
+1867,inserted,,Thamarakudy
+1868,inserted,,Thangasserry S.O
+1869,inserted,,Thattamala S.O
+1870,inserted,,Thattarkonam
+1871,inserted,,Thazhathuvadakku
+1872,inserted,,Thazhava S.O
+1873,inserted,,Thekketheri
+1874,inserted,,Thekkevila S.O
+1876,inserted,,Thenmala S.O
+1877,inserted,,Thevalakkara S.O
+1878,inserted,,Thevalappuram
+1879,inserted,,Thevally S.O
+1880,inserted,,Thevannur
+1881,inserted,,Thingalkarikom
+1882,inserted,,Thirumullavaram S.O
+1883,inserted,,Thodiyur
+1884,inserted,,Thodiyur North
+1885,inserted,,Tholicode S.O
+1887,inserted,,Thrikkannamangal
+1888,inserted,,Thrioppilazhikom
+1889,inserted,,Thudayannur
+1890,inserted,,Thuruthikara
+1891,inserted,,Uliyakovil S.O
+1892,inserted,,Umayanallur I E S.O
+1893,inserted,,Ummannur
+1894,inserted,,Urukunnu
+1895,inserted,,Vadakkevila S.O
+1897,inserted,,Vadakkumthala East S.O
+1899,inserted,,Vakkanad
+1900,inserted,,Valacode S.O
+1901,inserted,,Valakom S.O
+1902,inserted,,Valathungal
+1903,inserted,,Valavupacha
+1904,inserted,,Valiyode
+1905,inserted,,Varavila
+1907,inserted,,Vavvakkavu S.O
+1908,inserted,,Vayakkal
+1909,inserted,,Vayala-Anchal
+1910,inserted,,Vayyanam
+1911,inserted,,Velamannoor
+1912,inserted,,Velichikala
+1913,inserted,,Veliyam S.O
+1914,inserted,,Veliyam West
+1915,inserted,,Vellimon S.O
+1916,inserted,,Vellimon West
+1918,inserted,,Vendar
+1919,inserted,,Venga
+1921,inserted,,Venkolla
+1923,inserted,,Vettikavala S.O
+1924,inserted,,Vettithitta
+1925,inserted,,Vilakkupara
+1926,inserted,,Vilakkuvattom
+1927,inserted,,Vilakudy
+1929,inserted,,Vilavoorkonam
+1931,inserted,,West Kallada S.O
+1936,inserted,,Alapra
+1937,inserted,,Amalagiri
+1939,inserted,,Amara
+1940,inserted,,Amayannur
+1942,inserted,,Anthinad S.O
+1944,inserted,,Areeparampu
+1945,inserted,,Arpookara East
+1946,inserted,,Arumanur
+1949,inserted,,Aruvikuzhy
+1951,inserted,,Athirampuzha S.O
+1953,inserted,,Ayarkunnam S.O
+1956,inserted,,Bharananganam S.O
+1958,inserted,,Chakkampuzha
+1960,inserted,,Chamakala
+1962,inserted,,Changanacherry College S.O
+1963,inserted,,Changanacherry H.O
+1964,inserted,,Changanacherry Industrialnagar S.O
+1968,inserted,,Cheeranchira
+1969,inserted,,Chelacompu
+1974,inserted,,Chenappady
+1976,inserted,,Chengalam South S.O
+1979,inserted,,Cherpunkal S.O
+1982,inserted,,Chingavanam S.O
+1985,inserted,,Chirakadavu S.O
+1986,inserted,,Chittadi
+1990,inserted,,Devagiri S.O
+1991,inserted,,Devalokam
+1992,inserted,,Edakadathy
+1994,inserted,,Edamaruku
+1997,inserted,,Edavattom
+1998,inserted,,Edayarickapuzha
+2003,inserted,,Enadi
+2007,inserted,,Eravinalloor
+2010,inserted,,Erumely S.O
+2011,inserted,,Ettumanur Junction S.O
+2012,inserted,,Ettumanur S.O
+2015,inserted,,Fathimapuram
+2016,inserted,,Gandhi Nagar S.O (Kottayam)
+2017,inserted,,Idamattom
+2021,inserted,,Ithithanam
+2022,inserted,,Kadanad Meenachil S.O
+2023,inserted,,Kadaplamattom S.O
+2026,inserted,,Kaduthuruthy S.O
+2028,inserted,,Kaipuzha S.O
+2031,inserted,,Kalathukadavu
+2032,inserted,,Kallara S.O (Kottayam)
+2033,inserted,,Kallara South
+2036,inserted,,Kanakari S.O
+2037,inserted,,Kanam
+2038,inserted,,Kanamala
+2039,inserted,,Kangazha S.O
+2042,inserted,,Kanjirapally H.O
+2044,inserted,,Kanjirappara
+2045,inserted,,Kanjirathanam
+2050,inserted,,Karikkattoor S.O
+2051,inserted,,Karikode
+2053,inserted,,Karinilam
+2055,inserted,,Karukachal S.O
+2057,inserted,,Kattampack
+2062,inserted,,Kidangoor S.O
+2063,inserted,,Kidangoor South S.O
+2075,inserted,,Kooropada
+2077,inserted,,Koottickal S.O
+2080,inserted,,Kothala
+2081,inserted,,Kothanallur
+2084,inserted,,Kottamurickal
+2086,inserted,,Kottayam H.O
+2087,inserted,,Kottayam North S.O
+2088,inserted,,Kottayam South
+2089,inserted,,Kottayam West S.O
+2091,inserted,,Kozhuvanal
+2094,inserted,,Kudamaloor S.O
+2095,inserted,,Kudavechoor S.O
+2096,inserted,,Kulasekharamangalam S.O
+2097,inserted,,Kulathoorprayar
+2100,inserted,,Kumarakom S.O
+2102,inserted,,Kumaranalloor S.O
+2103,inserted,,Kummanam
+2106,inserted,,Kuravilangadu S.O
+2107,inserted,,Kurianad
+2109,inserted,,Kurichy
+2111,inserted,,Kurisummoodu S.O
+2113,inserted,,Kurumpanadom
+2114,inserted,,Kurumulloor
+2117,inserted,,Kuzhimattom S.O
+2119,inserted,,Madappally S.O
+2120,inserted,,Madukka
+2122,inserted,,Malakunnam
+2125,inserted,,Malloossery S.O
+2127,inserted,,Manalunkal
+2128,inserted,,Manarcaudu S.O
+2129,inserted,,Manganam S.O
+2130,inserted,,Manimala S.O
+2131,inserted,,Manjoor S.O
+2138,inserted,,Marangoli
+2147,inserted,,Meenachil
+2148,inserted,,Meenadom S.O
+2149,inserted,,Melampara
+2156,inserted,,Monippally S.O
+2159,inserted,,Moozhikulangara
+2160,inserted,,Moozhoor
+2161,inserted,,Mukkada
+2162,inserted,,Mukkoottuthara S.O
+2164,inserted,,Mundakayam S.O
+2165,inserted,,Mundankal
+2166,inserted,,Mundathanam
+2167,inserted,,Mutholi
+2169,inserted,,Muttappally
+2170,inserted,,Muttuchira S.O
+2173,inserted,,Nalunnackal
+2176,inserted,,Nattakom S.O
+2177,inserted,,Nattassery S H Mount S.O
+2180,inserted,,Nedumanny
+2181,inserted,,Nedumkunnam S.O
+2184,inserted,,Neendoor S.O
+2194,inserted,,Padinjattinkara
+2197,inserted,,Pakkil S.O
+2198,inserted,,Pala Town S.O
+2203,inserted,,Pallickachirakavala S.O
+2206,inserted,,Pampady S.O
+2207,inserted,,Pampady South S.O
+2210,inserted,,Panachikavu
+2214,inserted,,Parathanam
+2217,inserted,,Pariyaram S.O (Kottayam)
+2218,inserted,,Pathampuzha
+2225,inserted,,Peroor S.O
+2227,inserted,,Perumpanachy S.O
+2229,inserted,,Perunna S.O
+2233,inserted,,Plassanal S.O
+2242,inserted,,Poovanthuruthu GDS
+2250,inserted,,Prpose
+2251,inserted,,Pulickakavala S.O
+2255,inserted,,Punchavayal
+2259,inserted,,Puthupalli S.O
+2264,inserted,,Rubber Board S.O
+2266,inserted,,Sachivothamapuram S.O
+2268,inserted,,Sreekantamangalam
+2269,inserted,,Suryanarayana Puram
+2273,inserted,,Thalayolaparambu S.O
+2277,inserted,,Thazhathuvadakara
+2280,inserted,,Thellakom S.O
+2284,inserted,,Thiruvanchoor
+2286,inserted,,Thiruvarppu
+2289,inserted,,Thottakadu S.O
+2290,inserted,,Thottakom
+2291,inserted,,Thrickodithanam S.O
+2294,inserted,,Udayanapuram S.O
+2297,inserted,,Urakkanadu
+2299,inserted,,Vadakkenirappu
+2300,inserted,,Vadavathoor S.O
+2301,inserted,,Vadayar
+2303,inserted,,Vaikom H.O
+2309,inserted,,Vallichira
+2313,inserted,,Vayala S.O
+2314,inserted,,Vazhappally West S.O
+2315,inserted,,Vazhoor East
+2316,inserted,,Vazhoor S.O
+2320,inserted,,Veliyannoor
+2324,inserted,,Velloor S.O
+2329,inserted,,Veroor
+2331,inserted,,Villoonni
+2333,inserted,,Yendayar
+2376,inserted,,Chelakkad
+2385,inserted,,Chennamangallur
+2386,inserted,,Chenoli
+2397,inserted,,Chevayur S.O
+2417,inserted,,Eramangalam
+2425,inserted,,Govinda Puram
+2427,inserted,,IIM Kozhikode Campus S.O
+2444,inserted,,Kakkur
+2446,inserted,,Kallai-Kozhikode S.O
+2465,inserted,,Karthikappally
+2495,inserted,,Kolathur
+2496,inserted,,Kollam S.O
+2533,inserted,,Kuthiravattom S.O
+2539,inserted,,Madavoor
+2540,inserted,,Mahe S.O
+2548,inserted,,Mangad
+2554,inserted,,Mannur S.O (Kozhikode)
+2555,inserted,,Marikunnu S.O
+2566,inserted,,Meppayur S.O
+2576,inserted,,Mudavantheri
+2578,inserted,,Mundur -- Kozhikode
+2589,inserted,,Mysore Mala
+2606,inserted,,NIT Campus PO.Kozhikode S.O
+2612,inserted,,Olavanna
+2633,inserted,,Parappil S.O
+2640,inserted,,Payyoli S.O
+2642,inserted,,Perampra S.O
+2672,inserted,,Puthiyara S.O
+2673,inserted,,Puthur
+2676,inserted,,Ramanattukara S.O
+2736,inserted,,Vengeri
+2747,inserted,,Alankode S.O
+2750,inserted,,Amarambalam
+2758,inserted,,Aripra
+2768,inserted,,Ayirur
+2828,inserted,,Indianur
+2829,inserted,,Irimbiliyam S.O
+2845,inserted,,Kalikavu S.O
+2866,inserted,,Karthala
+2868,inserted,,Karulai
+2889,inserted,,Kondotti S.O
+2898,inserted,,Kunnakkavu
+2915,inserted,,Malappuram H.O
+2940,inserted,,Melattur S.O (Malappuram)
+2944,inserted,,Mongam S.O
+2973,inserted,,Nilambur S.O
+2992,inserted,,Palakkad(MLP)
+3028,inserted,,Pazhamallur
+3049,inserted,,Pookayil Bazar S.O
+3057,inserted,,Porur
+3061,inserted,,Pulamanthole S.O
+3065,inserted,,Pullengode
+3069,inserted,,Pulvetta
+3071,inserted,,Punnathala
+3077,inserted,,Puthuparamba
+3091,inserted,,Tavanur S.O
+3099,inserted,,Thekkummuri S.O
+3125,inserted,,Vadakkangara
+3135,inserted,,Valapuram
+3144,inserted,,Valluvambram
+3152,inserted,,Vazhayur East
+3156,inserted,,Velimukku S.O
+3174,inserted,,Wandoor S.O
+3175,inserted,,Adakkaputhur
+3176,inserted,,Agali S.O (Palakkad)
+3180,inserted,,Alanallur S.O
+3184,inserted,,Ambalapara S.O
+3189,inserted,,Attasseri
+3193,inserted,,Azhiyannur
+3204,inserted,,Chathanur
+3208,inserted,,Chenthamaranagar
+3213,inserted,,Cherpalcheri S.O
+3230,inserted,,Choorakode
+3232,inserted,,Chunangad S.O
+3233,inserted,,Chundampatta
+3244,inserted,,Elavampadam
+3258,inserted,,Irimbalasseri
+3279,inserted,,Kalluvazhi
+3298,inserted,,Karalmanna S.O
+3303,inserted,,Karimpuzha
+3310,inserted,,Karumanamkurissi
+3330,inserted,,Kodakkad
+3348,inserted,,Kottappuram
+3354,inserted,,Kozhinjampara S.O
+3358,inserted,,Kulakkad
+3372,inserted,,Kuttanad S.O
+3383,inserted,,Mangode
+3398,inserted,,Marayamangalam
+3401,inserted,,Maruthur
+3426,inserted,,Munnurkode
+3436,inserted,,Nattukal
+3440,inserted,,Nellaya S.O
+3443,inserted,,Nemmara College
+3445,inserted,,Nemmara S.O
+3459,inserted,,Ottapalam H.O
+3468,inserted,,Palakkad H.O
+3485,inserted,,Panamanna S.O
+3500,inserted,,Pathankulam
+3503,inserted,,Pattithara
+3522,inserted,,Pottasseri S.O
+3535,inserted,,Punchapadam
+3537,inserted,,Puthur-Palakkad
+3544,inserted,,Shornur S.O
+3547,inserted,,Srikrishnapuram S.O
+3574,inserted,,Thiruvazhiyode S.O
+3587,inserted,,Vadakkancherry MBR S.O
+3606,inserted,,Veeramangalam
+3610,inserted,,Vellinezhi S.O
+3615,inserted,,Vettakara
+3620,inserted,,Vilayur West
+3624,inserted,,Adichipuzha
+3625,inserted,,Adumpumkulam
+3626,inserted,,Adur( KLA) H.O
+3628,inserted,,Anjilithanam
+3632,inserted,,Aruvappulam
+3633,inserted,,Aryavon
+3634,inserted,,Athirumkal
+3635,inserted,,Attachakkal
+3639,inserted,,Chalappally
+3641,inserted,,Chathankary S.O
+3645,inserted,,Chellakkad S.O
+3647,inserted,,Chengara
+3649,inserted,,Chenneerkara
+3651,inserted,,Cherukulanji
+3652,inserted,,Chethackal
+3654,inserted,,Chittar S.O
+3657,inserted,,Chunkapara S.O
+3662,inserted,,Edathitta
+3663,inserted,,Edathua S.O
+3664,inserted,,Edayaramula West
+3665,inserted,,Edayarnmula S.O
+3666,inserted,,Elakollur
+3667,inserted,,Elamannur S.O
+3674,inserted,,Enathu S.O
+3675,inserted,,Eraviperoor East
+3676,inserted,,Eraviperoor S.O
+3677,inserted,,Erumakkad
+3678,inserted,,Ettichuvadu S.O
+3679,inserted,,Ezhumattoor S.O
+3681,inserted,,Gurunathanmannu
+3682,inserted,,Iythala
+3684,inserted,,Kadambanad S.O
+3685,inserted,,Kadambanad South S.O
+3687,inserted,,Kadapra Kumbanadu
+3693,inserted,,Kakkudumon
+3694,inserted,,Kalanjoor S.O
+3697,inserted,,Kallooppara S.O
+3699,inserted,,Kanjeettukara
+3702,inserted,,Kariamplavu
+3704,inserted,,Karikulam
+3708,inserted,,Kaviyoor S.O
+3710,inserted,,Kavungumprayar
+3711,inserted,,Keekozhur
+3712,inserted,,Keerukuzhy
+3714,inserted,,Kidangannur S.O
+3715,inserted,,Kizhakkumbhagom
+3717,inserted,,Kochukoikkal
+3718,inserted,,Kodumon East
+3719,inserted,,Kodumon S.O
+3720,inserted,,Koipuram S.O
+3724,inserted,,Koodal S.O
+3728,inserted,,Kottangal
+3732,inserted,,Kozhencherry College S.O
+3734,inserted,,Kozhencherry S.O
+3737,inserted,,Kulanada S.O
+3738,inserted,,Kulathumon
+3739,inserted,,Kulathur
+3742,inserted,,Kumbazhamuri S.O
+3744,inserted,,Kumpalampoika S.O
+3748,inserted,,Kurampala South
+3750,inserted,,Kuriannoor S.O
+3753,inserted,,Kurunghazhabhagom
+3754,inserted,,Kuttapuzha S.O
+3755,inserted,,Kuttur S.O (Pathanamthitta)
+3758,inserted,,Madamon
+3760,inserted,,Makkankunnu S.O
+3765,inserted,,Mallappally East S.O
+3767,inserted,,Mallappally West S.O
+3772,inserted,,Manakala S.O
+3773,inserted,,Mancode
+3777,inserted,,Manjady JN S.O
+3778,inserted,,Mannadisala
+3783,inserted,,Manneera
+3785,inserted,,Manthuka
+3787,inserted,,Marur
+3792,inserted,,Mepral S.O
+3798,inserted,,Mundukottackal
+3801,inserted,,Muthoor S.O
+3802,inserted,,Muthupezhumkal
+3807,inserted,,Mylapra Town S.O
+3809,inserted,,Narakathanni
+3810,inserted,,Naranamoozhy
+3814,inserted,,Nariapuram S.O
+3815,inserted,,Nedumon S.O
+3817,inserted,,Nedumpuram
+3819,inserted,,Neervilakom
+3821,inserted,,Nellikkamon
+3822,inserted,,Nellikkapara
+3823,inserted,,Nellimala
+3824,inserted,,Nellimukal
+3826,inserted,,Niranam S.O
+3830,inserted,,Omallur-KLA S.O
+3834,inserted,,Othera S.O
+3835,inserted,,Otherawest S.O
+3837,inserted,,Padimon
+3839,inserted,,Palackathakidi
+3845,inserted,,Pandalam Medical Mission S.O
+3846,inserted,,Pandalam S.O (Pathanamthitta)
+3847,inserted,,Parakara
+3848,inserted,,Parakode S.O
+3850,inserted,,Paranthal
+3851,inserted,,Pariyaram
+3853,inserted,,Pathanamthitta H.O
+3854,inserted,,Payyanamon S.O
+3855,inserted,,Pazhakulam
+3856,inserted,,Peringanad
+3857,inserted,,Peringara S.O
+3858,inserted,,Perinjottackal
+3859,inserted,,Perumpetty S.O
+3860,inserted,,Perumpramavu
+3865,inserted,,Prakkanam
+3866,inserted,,Pullad S.O
+3869,inserted,,Punnavely S.O
+3872,inserted,,Puthumala
+3873,inserted,,Puthusserimala
+3875,inserted,,Ranny Edamon
+3877,inserted,,Ranny S.O
+3878,inserted,,Ranny-Pazhavangadi S.O
+3880,inserted,,Seethathode S.O
+3881,inserted,,Thadiyur S.O
+3883,inserted,,Thannithode S.O
+3884,inserted,,Thattayil S.O
+3886,inserted,,Thekkuthode
+3887,inserted,,Thelliyoor
+3888,inserted,,Thengamom
+3891,inserted,,Theodical S.O
+3892,inserted,,Theppupara
+3893,inserted,,Thirumoolapuram S.O
+3894,inserted,,Thombikandam
+3895,inserted,,Thonniamala
+3897,inserted,,Thulappally
+3899,inserted,,Thumpamon S.O
+3901,inserted,,Thuruthicaud S.O
+3903,inserted,,Tiruvalla H.O
+3908,inserted,,Uthimoodu
+3909,inserted,,Vadakkedathukavu JN
+3911,inserted,,Vadasserikara S.O
+3912,inserted,,Vaipur S.O
+3913,inserted,,Vakayar S.O
+3914,inserted,,Valakuzhy
+3915,inserted,,Valanjavattom East
+3916,inserted,,Valanjavattom S.O
+3920,inserted,,Vallicode
+3929,inserted,,Vellappara
+3931,inserted,,Velliyara
+3932,inserted,,Vennikulam S.O
+3935,inserted,,Adayamon
+3936,inserted,,Alamcode S.O
+3937,inserted,,Aliyadu
+3938,inserted,,Altharamoodu
+3941,inserted,,Ambalamukku S.O
+3942,inserted,,Anjengo S.O
+3943,inserted,,Aralumoodu S.O
+3946,inserted,,Arumanoor
+3949,inserted,,Aryanad S.O
+3951,inserted,,Attingal H.O
+3953,inserted,,Avanavancherry S.O
+3954,inserted,,Ayilam
+3956,inserted,,Ayroor-Varkala S.O
+3957,inserted,,Azhurmarket
+3958,inserted,,Balaramapuram S.O
+3959,inserted,,Beemapally
+3961,inserted,,Bharathannur
+3965,inserted,,Chakkai
+3966,inserted,,Changa
+3968,inserted,,Charupara
+3969,inserted,,Cheeranikkara
+3972,inserted,,Chenkal S.O
+3973,inserted,,Cheriakolla
+3974,inserted,,Cheriyakonni
+3977,inserted,,Cheruvikkal
+3978,inserted,,Chettachal
+3979,inserted,,Chilakur
+3980,inserted,,Chirayinkeezhu S.O
+3981,inserted,,Chittattumukku
+3987,inserted,,Dhanuvachapuram S.O
+3988,inserted,,Edakode
+3989,inserted,,Edava S.O
+3990,inserted,,Elakamon
+3991,inserted,,Elakamon-Kizhakkepuram
+3992,inserted,,Elavattom
+3993,inserted,,Elluvila
+3995,inserted,,Goureesapattom
+4001,inserted,,Irinchayam
+4002,inserted,,Iroopara
+4005,inserted,,Kadakkavur S.O
+4006,inserted,,Kaikara
+4007,inserted,,Kaimanam S.O
+4011,inserted,,Kallambalam S.O
+4013,inserted,,Kallara S.O (Thiruvananthapuram)
+4014,inserted,,Kallayam
+4019,inserted,,Kaniyapuram S.O
+4025,inserted,,Karakulam S.O
+4026,inserted,,Karamana S.O
+4027,inserted,,Karavaram
+4029,inserted,,Karimanal
+4031,inserted,,Karimkuttikara
+4033,inserted,,Karode
+4035,inserted,,Karyavattom S.O
+4040,inserted,,Kattakada S.O
+4042,inserted,,Kaudiar S.O
+4044,inserted,,Kavalayur
+4045,inserted,,Kazhakuttam S.O
+4048,inserted,,Keezhattingal
+4051,inserted,,Kilimanur Palace
+4052,inserted,,Kilmanur S.O
+4053,inserted,,Kizhuvalam S.O
+4058,inserted,,Koduvazhannur
+4059,inserted,,Koithurkonam
+4060,inserted,,Kokkotela
+4063,inserted,,Kollode
+4066,inserted,,Koonthallur
+4072,inserted,,Kottukal
+4076,inserted,,Kudappanakunnu S.O
+4078,inserted,,Kudavur S.O
+4079,inserted,,Kudayal
+4080,inserted,,Kulamuttam
+4081,inserted,,Kulappada
+4083,inserted,,Kunnathukal
+4085,inserted,,Kuravankonam S.O
+4086,inserted,,Kurumbayam
+4088,inserted,,Kuthirakalam-Vellanad
+4089,inserted,,Kuthirakulam
+4095,inserted,,Madavoor-Pallickal S.O
+4098,inserted,,Malayinkil S.O
+4099,inserted,,Manacaud S.O
+4101,inserted,,Manambur S.O
+4105,inserted,,Manikanteswaram
+4107,inserted,,Mannamkonam
+4108,inserted,,Mannanthala
+4111,inserted,,Marayamuttom
+4114,inserted,,Maruthikunnu
+4115,inserted,,Mayam
+4119,inserted,,Melvettoor
+4122,inserted,,Mithirmala S.O
+4124,inserted,,Moongode
+4128,inserted,,Moothala
+4130,inserted,,Mudapuram
+4137,inserted,,Mundela
+4139,inserted,,Muthana
+4140,inserted,,Muthuvila
+4141,inserted,,Muttada S.O
+4147,inserted,,Nalanchira S.O
+4149,inserted,,Navaikulam S.O
+4150,inserted,,Nedumangad S.O
+4151,inserted,,Nedumparambu
+4154,inserted,,Nellanad
+4157,inserted,,Nemom S.O
+4161,inserted,,Neyyattinkara H.O
+4164,inserted,,Njarayilkonam
+4169,inserted,,Ooruttambalam S.O
+4173,inserted,,Pakalkuri
+4174,inserted,,Palachira
+4176,inserted,,Palayamkunnu S.O
+4178,inserted,,Pallichal
+4179,inserted,,Pallickal Kilimanur S.O
+4181,inserted,,Pallithura
+4186,inserted,,Panavoor S.O
+4189,inserted,,Panayara
+4190,inserted,,Pandalacode
+4191,inserted,,Pangappara
+4192,inserted,,Pangode S.O
+4193,inserted,,Panniyode
+4195,inserted,,Pappanamcode S.O
+4196,inserted,,Parakunnu
+4198,inserted,,Parappara
+4199,inserted,,Parassala S.O
+4200,inserted,,Parasuvaickal S.O
+4201,inserted,,Parayathukonam
+4204,inserted,,Pattom
+4207,inserted,,Pazhakutty S.O
+4208,inserted,,Pazhayakunnummel
+4210,inserted,,Perayam
+4211,inserted,,Peringamala S.O
+4212,inserted,,Peroor
+4214,inserted,,Perumathura
+4217,inserted,,Perumpazhuthoor S.O
+4218,inserted,,Perunguzhi S.O
+4219,inserted,,Perurkada S.O
+4220,inserted,,Peyad S.O
+4221,inserted,,Pirappancode
+4223,inserted,,PMG JN S.O
+4225,inserted,,Ponganadu
+4228,inserted,,Poojapura S.O
+4229,inserted,,Poonthura S.O
+4230,inserted,,Poothura
+4232,inserted,,Poovathur
+4233,inserted,,Poozhanad
+4234,inserted,,Pothencode S.O
+4236,inserted,,Pozhiyoor S.O
+4240,inserted,,PTP Nagar S.O
+4242,inserted,,Pulimath S.O
+4243,inserted,,Puliyarakonam
+4244,inserted,,Puliyurkonam
+4245,inserted,,Pullampara
+4248,inserted,,Pulluvila S.O
+4252,inserted,,Puthiathura
+4253,inserted,,Puthukulangara
+4254,inserted,,Puthusserimukku
+4259,inserted,,Sasthamangalam S.O
+4260,inserted,,Sasthavattom
+4261,inserted,,Sreekaryam S.O
+4262,inserted,,Sreenivasapuram S.O
+4263,inserted,,ST.Xavier's College S.O
+4267,inserted,,Thattathumala S.O
+4270,inserted,,Thiruvallom S.O
+4271,inserted,,Thiruvananthapuram Ag's S.O
+4272,inserted,,Thiruvananthapuram Beach S.O
+4273,inserted,,Thiruvananthapuram Chalai S.O
+4275,inserted,,Thiruvananthapuram Fort S.O
+4276,inserted,,Thiruvananthapuram Govt Press S.O
+4277,inserted,,Thiruvananthapuram Isro S.O
+4278,inserted,,Thiruvananthapuram Medical College S.O
+4279,inserted,,Thiruvananthapuram Pettah S.O
+4280,inserted,,Thiruvananthapuram University S.O
+4281,inserted,,Thiruvananthapuram G.P.O
+4282,inserted,,Thokkad
+4284,inserted,,Thonnakkal S.O
+4286,inserted,,Thottakkad
+4290,inserted,,Tirumala S.O (Thiruvananthapuram)
+4291,inserted,,Tirupuram S.O
+4292,inserted,,Titanium S.O
+4295,inserted,,Ulloor
+4297,inserted,,Vadasserikonam S.O
+4298,inserted,,Vakkom S.O
+4301,inserted,,Valiaveli
+4305,inserted,,Vanchiyoor Junction S.O
+4306,inserted,,Vanchiyur S.O
+4307,inserted,,Vanchiyur-Attingal
+4308,inserted,,Varkala S.O
+4309,inserted,,Varkala South S.O
+4310,inserted,,Vattakarikkakom
+4311,inserted,,Vattappara S.O
+4313,inserted,,Vattiyoorkavu S.O
+4314,inserted,,Vazhichal
+4316,inserted,,Veeranakavu
+4319,inserted,,Vellallur
+4320,inserted,,Vellanad S.O
+4321,inserted,,Vellarada S.O
+4324,inserted,,Vembayam S.O
+4326,inserted,,Venjaramoodu S.O
+4330,inserted,,Vennicode S.O
+4332,inserted,,Vettiyara
+4333,inserted,,Vettoor S.O
+4337,inserted,,Vinobaniketan
+4338,inserted,,Vithura S.O
+4358,inserted,,Anthikad S.O
+4359,inserted,,Aranattukara S.O
+4367,inserted,,Ashtamichira S.O
+4374,inserted,,Ayyanthole S.O
+4396,inserted,,Chembuchira
+4406,inserted,,Cheruthuruthy S.O
+4427,inserted,,Edakkalathur
+4436,inserted,,Elanad
+4439,inserted,,Elinjipra
+4484,inserted,,Kanippayur S.O
+4516,inserted,,Kizhur S.O
+4554,inserted,,Kunnamkulam H.O
+4568,inserted,,Kuttichira S.O
+4569,inserted,,Kuttikkad
+4572,inserted,,Kuzhur S.O
+4579,inserted,,Mala-Thrissur S.O
+4586,inserted,,Manalithara
+4601,inserted,,Mayannur S.O
+4611,inserted,,Mundathicode
+4649,inserted,,Painkulam
+4665,inserted,,Paralam
+4726,inserted,,Puthenchira S.O
+4728,inserted,,Puthenpeedika S.O
+4732,inserted,,Ramavarmapuram S.O
+4764,inserted,,Thrissur H.O
+4769,inserted,,Tiruvatra S.O
+4777,inserted,,Vadakkekad S.O
+4803,inserted,,Vellikulangara
+4816,inserted,,Viyyur S.O
+4819,inserted,,Wadakkancheri-Thrissur RS S.O
+4891,inserted,,Mananthavady S.O
+4897,inserted,,Meenangadi S.O
+4911,inserted,,Nallurnad
+4926,inserted,,Panavally
+4935,inserted,,Poothadi
+4961,inserted,,Thondernadu
+4964,inserted,,Tirunelli
+4984,inserted,,Anayara
+4986,inserted,,Kilikolloor
+4987,inserted,,Rajaghiri
+4988,inserted,,Vazhappalli East
+4989,inserted,,Umanoor
+4991,inserted,,Anicadu West
+4992,inserted,,Anikad
+4993,inserted,,Anchal
+4994,inserted,,PPM P O
+4996,inserted,,North East Delhi
+4997,inserted,,Guntur
+4998,inserted,,Anuppanadi
+4999,inserted,,Anandappally PO
+5000,inserted,,Bangalore South
+5001,inserted,,Nagercoil
+4,skipped,review,Alappuzha Collectorate
+9,skipped,review,Alappuzha Mullackal S.O
+15,skipped,review,Areekara
+16,skipped,review,Arookutty S.O
+17,skipped,review,Aroor S.O
+24,skipped,review,Ayiranikudy
+29,skipped,review,Chandiroor ED
+30,skipped,review,Changankary
+32,skipped,review,Chathurthiakary
+33,skipped,review,Chekkidikkadu
+34,skipped,review,Chempumpuram
+37,skipped,review,Chennamkary
+43,skipped,review,Cherthala Cutcherry S.O
+46,skipped,review,Cherukara Kuttanad
+49,skipped,review,Chethy GD
+52,skipped,review,Chirayakom
+53,skipped,review,Choolatheruvu
+55,skipped,review,Chungom
+56,skipped,review,Eara North
+60,skipped,review,Eramallikkara
+62,skipped,review,Eramathoor
+63,skipped,review,Eravankara
+64,skipped,review,Erezha North
+65,skipped,review,Erezha South
+66,skipped,review,Erickavu
+67,skipped,review,Eruva
+68,skipped,review,Evur
+69,skipped,review,Ezhakadavu
+70,skipped,review,Ezhupunna ED
+71,skipped,review,Ezhupunna South ED
+74,skipped,review,Illichira
+76,skipped,review,Kadakkarapally S.O
+79,skipped,review,Kainakary East
+81,skipped,review,Kakkazhom
+88,skipped,review,Kandiyoor
+89,skipped,review,Kanichukulangara ED
+90,skipped,review,Kanjipadom
+91,skipped,review,Kanjiramchira
+93,skipped,review,Kannady West
+94,skipped,review,Kannamangalam
+95,skipped,review,Kannanakuzhy
+96,skipped,review,Kannankara
+97,skipped,review,Kappil East
+100,skipped,review,Karikad
+101,skipped,review,Karikuzhy
+102,skipped,review,Karipuzha
+105,skipped,review,Karuvatta North
+109,skipped,review,Kavalam North
+111,skipped,review,Kayalpuram
+112,skipped,review,Kayangulam College S.O
+115,skipped,review,Kelamangalam
+117,skipped,review,Kochuramapuram ED
+118,skipped,review,Kodukulanji S.O
+122,skipped,review,Komalapuram
+124,skipped,review,Kommady Ward
+125,skipped,review,Kotta
+126,skipped,review,Kottankulangara
+131,skipped,review,Kumarapuram S.O (Alappuzha)
+132,skipped,review,Kunnam S.O (Alappuzha)
+133,skipped,review,Kunnamkary
+134,skipped,review,Kunnumma Thakazhy
+136,skipped,review,Kuppappuram
+138,skipped,review,Kuthiathode S.O
+139,skipped,review,Kuttamangalam
+142,skipped,review,Mampra
+143,skipped,review,Manappuram ED
+144,skipped,review,Mangalam
+145,skipped,review,Mankamkuzhy S.O
+148,skipped,review,Mannarasala
+152,skipped,review,Mavelikara Cutcherry S.O
+154,skipped,review,Mayithara Market S.O
+157,skipped,review,Moncombu S.O
+158,skipped,review,Moncombu Thekkekara S.O
+161,skipped,review,Mundancavu
+163,skipped,review,Muthukulam South S.O
+165,skipped,review,Muttathiparambu
+167,skipped,review,Naduvathnagar ED
+168,skipped,review,Naduvattom
+169,skipped,review,Nangiarkulangara S.O
+170,skipped,review,Narakathara
+171,skipped,review,Nedumudy ED
+172,skipped,review,Neduvaramkodu
+174,skipped,review,Neerattupuram S.O
+178,skipped,review,Olakettiambalam S.O
+179,skipped,review,Olavaipu
+180,skipped,review,Padanilam S.O
+182,skipped,review,Pallarimangalam
+186,skipped,review,Pallippuram S.O
+188,skipped,review,Panavally ED
+190,skipped,review,Pandanad North
+192,skipped,review,Pandanad West
+194,skipped,review,Pandarakulam
+196,skipped,review,Parayakad
+198,skipped,review,Pathiyoor
+201,skipped,review,Pattoor
+202,skipped,review,Pavukara
+208,skipped,review,Peringala-Mulakuzha
+209,skipped,review,Peringilipuram
+210,skipped,review,Perisserry
+211,skipped,review,Perumbalam S.O
+215,skipped,review,Ponga
+216,skipped,review,Ponnad
+217,skipped,review,Poochackal S.O
+219,skipped,review,Prayar S.O
+222,skipped,review,Pullangadi
+224,skipped,review,Punnakunnathussery
+225,skipped,review,Punnakunnathussery South
+226,skipped,review,Punnamoodu
+227,skipped,review,Punnapra North S.O
+230,skipped,review,Purakad ED
+231,skipped,review,Puthencavu S.O
+234,skipped,review,Puthiyavila
+237,skipped,review,Sanathanapuram S.O
+238,skipped,review,Sethulekshmipuram S.O
+239,skipped,review,Sreenarayanapuram S.O
+240,skipped,review,Thaickal ED
+243,skipped,review,Thalavady South
+245,skipped,review,Thamallackal North
+247,skipped,review,Thanneermukkom S.O
+248,skipped,review,Thannikunnu
+249,skipped,review,Thathampally S.O
+250,skipped,review,Thattakkattu Market
+252,skipped,review,Thayamkary
+256,skipped,review,Thirunallur ED
+259,skipped,review,Thondankulangara S.O
+261,skipped,review,Thottuvathala
+263,skipped,review,Thripperunthura
+266,skipped,review,Thuravoor South
+268,skipped,review,Tiruvanvandur S.O
+269,skipped,review,Trichattukulam ED
+270,skipped,review,Urukari
+272,skipped,review,Vaduthala Jetty
+273,skipped,review,Valamangalam
+274,skipped,review,Valiyakulangara
+276,skipped,review,Valiyazheekkal
+278,skipped,review,Varanadu ED
+279,skipped,review,Varanam S.O
+280,skipped,review,Varenickal
+281,skipped,review,Vattayal Ward
+283,skipped,review,Vazharmangalam
+287,skipped,review,Veliyanadu S.O
+288,skipped,review,Veliyanadu West
+289,skipped,review,Vembanad Kayal
+291,skipped,review,Vettackal ED
+294,skipped,review,Vezhapra
+295,skipped,review,Vysombhagom
+296,skipped,review,Aims Ponekkara S.O
+297,skipped,review,Aimurikara
+298,skipped,review,Airapuram
+299,skipped,review,Airoopadam
+300,skipped,review,Airoor
+302,skipped,review,Alattuchira
+303,skipped,review,Allapra
+304,skipped,review,Aluva Bazar S.O
+306,skipped,review,Aluva Town BUS Stand S.O
+307,skipped,review,Aluva-Asokapuram
+308,skipped,review,Ambalamedu S.O
+309,skipped,review,Ambalamugal S.O
+310,skipped,review,Arakunnam S.O
+311,skipped,review,Arakuzha S.O
+312,skipped,review,Aruvappara
+313,skipped,review,Asamannoor S.O
+314,skipped,review,Athani S.O (Ernakulam)
+317,skipped,review,Ayyampilly S.O
+318,skipped,review,Ayyampuzha
+319,skipped,review,Azhakam
+321,skipped,review,Bhaktanandapuram
+322,skipped,review,Bhoothathankettu
+323,skipped,review,Binanipuram S.O
+324,skipped,review,Brahmapuram
+325,skipped,review,Changampuzha Nagar S.O
+326,skipped,review,Chathamattam
+327,skipped,review,Chelad Junction S.O
+328,skipped,review,Chellanam
+329,skipped,review,Chendamangalam S.O
+331,skipped,review,Cherai S.O
+332,skipped,review,Cheranalloor(PBR)
+333,skipped,review,Cheranallur S.O
+334,skipped,review,Cheruvattoor
+337,skipped,review,Choondakuzhy
+338,skipped,review,Chottanikkara S.O
+339,skipped,review,Chowara S.O
+340,skipped,review,Chully
+341,skipped,review,Cochin Special Economic Zone S.O
+342,skipped,review,Desom
+343,skipped,review,Edakkattuvayal
+344,skipped,review,Edakochi S.O
+345,skipped,review,Edapally North
+347,skipped,review,Edathala North
+348,skipped,review,Edathala S.O
+349,skipped,review,Edavanakad S.O
+350,skipped,review,Edavoor
+351,skipped,review,Edayar
+352,skipped,review,Elamakkara S.O
+353,skipped,review,Elamkunnapuzha S.O
+355,skipped,review,Elanthikara
+358,skipped,review,Ernakulam College S.O
+360,skipped,review,Ernakulam High Court S.O
+361,skipped,review,Ernakulam Hindi Prachar Sabha S.O
+363,skipped,review,Eroor S.O (Ernakulam)
+364,skipped,review,Eroor South
+365,skipped,review,Eroor West
+366,skipped,review,Erumathala S.O
+367,skipped,review,Ezhakkaranad
+368,skipped,review,Ezhakkaranadu South
+369,skipped,review,Ezhattumugham
+370,skipped,review,Ezhikkara
+371,skipped,review,Gothuruthy
+372,skipped,review,HMT Colony S.O
+373,skipped,review,Idamalayar
+374,skipped,review,Illambakapalli
+375,skipped,review,Inchathotty
+376,skipped,review,Iramalloor
+377,skipped,review,Irimbanam S.O
+378,skipped,review,Iringole
+380,skipped,review,Kadalikkad
+381,skipped,review,Kadamakudi
+382,skipped,review,Kadamattam
+383,skipped,review,Kadavanthara S.O
+385,skipped,review,Kadayirippu
+386,skipped,review,Kadungamangalam
+388,skipped,review,Kaitharam S.O
+389,skipped,review,Kakkad
+391,skipped,review,Kakkanad West
+392,skipped,review,Kakkoor
+393,skipped,review,Kalady Plantation
+394,skipped,review,Kalady S.O
+396,skipped,review,Kalamassery S.O
+398,skipped,review,Kalloorkkad S.O
+399,skipped,review,Kaloor
+400,skipped,review,Kaloor S.O
+401,skipped,review,Kanayannoor
+402,skipped,review,Kandanad
+403,skipped,review,Kaninad
+404,skipped,review,Kanjiramattom S.O
+406,skipped,review,Kannamali S.O
+407,skipped,review,Karamala
+408,skipped,review,Karimpana
+409,skipped,review,Karimugal
+410,skipped,review,Karukadom
+411,skipped,review,Karukappilli
+413,skipped,review,Karumalloor
+414,skipped,review,Kavakkad
+415,skipped,review,Keerampara
+416,skipped,review,Keezhillam S.O
+418,skipped,review,Kinginimattom
+420,skipped,review,Kizhakompu
+422,skipped,review,Kochi Airport S.O
+423,skipped,review,Kochi H.O
+424,skipped,review,Kochi M.G.Road S.O
+425,skipped,review,Kochi Naval Base S.O
+426,skipped,review,Kochi Palace
+427,skipped,review,Kochi University S.O
+428,skipped,review,Kodanad
+429,skipped,review,Kokkappilly
+431,skipped,review,Kombanad
+432,skipped,review,Kongorpilly
+433,skipped,review,Koonammavu S.O
+434,skipped,review,Koothattukulam S.O
+435,skipped,review,Koovalloor
+436,skipped,review,Koovappady S.O
+437,skipped,review,Koovappara
+438,skipped,review,Kothad
+439,skipped,review,Kothamangalam Bazar
+440,skipped,review,Kothamangalam College S.O
+441,skipped,review,Kothamangalam S.O (Ernakulam)
+443,skipped,review,Kottuvally
+444,skipped,review,Kozhipilly
+445,skipped,review,Kulayettikara
+446,skipped,review,Kumarapuram S.O (Ernakulam)
+448,skipped,review,Kumbalangi S.O
+449,skipped,review,Kumbalangi South
+450,skipped,review,Kunjithai
+451,skipped,review,Kunnackal S.O
+452,skipped,review,Kunnukara
+453,skipped,review,Kureekad
+454,skipped,review,Kurumassery S.O
+455,skipped,review,Kuruppampady S.O
+456,skipped,review,Kusumagiri
+457,skipped,review,Kuthiathode(EKM)
+458,skipped,review,Kuthukuzhy
+459,skipped,review,Kuttampuzha
+460,skipped,review,Kuttikkattukara
+461,skipped,review,Kuzhiyara
+463,skipped,review,Malayattoor S.O
+464,skipped,review,Malayidumthuruth
+465,skipped,review,Maliankara
+466,skipped,review,Malipara
+467,skipped,review,Malipuram S.O
+470,skipped,review,Mamalassery
+471,skipped,review,Manary
+472,skipped,review,Manickamangalam
+473,skipped,review,Manidu
+474,skipped,review,Manikinar
+475,skipped,review,Manjapra S.O
+476,skipped,review,Manjummel
+478,skipped,review,Mannathur
+479,skipped,review,Maradu S.O
+480,skipped,review,Marady East
+481,skipped,review,Marampally
+482,skipped,review,Marika
+483,skipped,review,Marithazham
+484,skipped,review,Matsyapuri S.O
+485,skipped,review,Mattancherry Jetty S.O
+486,skipped,review,Mattancherry S.O
+487,skipped,review,Mattancherry Town S.O
+488,skipped,review,Mattoor
+489,skipped,review,Mazhuvannoor
+490,skipped,review,Mazhuvannoor South
+491,skipped,review,Meempara
+492,skipped,review,Meenkunnam
+494,skipped,review,Mekkadambu
+495,skipped,review,Memadangu
+496,skipped,review,Methala
+497,skipped,review,Mookkannur S.O
+498,skipped,review,Moothakunnam S.O
+499,skipped,review,Mudakuzha
+500,skipped,review,Mudavoor S.O
+503,skipped,review,Mulanthuruthy S.O
+504,skipped,review,Mulavoor
+506,skipped,review,Mullapuzhachal
+507,skipped,review,Mundamveli S.O
+508,skipped,review,Muppathadam S.O
+509,skipped,review,Mutholapuram
+512,skipped,review,Muvattupuzha Market S.O
+513,skipped,review,Nadakkavu
+514,skipped,review,Nadukani
+515,skipped,review,Naduvattam
+516,skipped,review,Nagapuzha
+517,skipped,review,Nanthiattukunnam
+519,skipped,review,Naval Armament Depot - Aluva S.O
+520,skipped,review,Nayarambalam S.O
+521,skipped,review,Nayathode
+522,skipped,review,Nazreth
+523,skipped,review,Nechoor
+524,skipped,review,Nedumbassery
+525,skipped,review,Nedungad
+526,skipped,review,Nedungapra
+528,skipped,review,Neendapara
+530,skipped,review,Nellad
+531,skipped,review,Nellikuzhy
+532,skipped,review,Nellimattam S.O
+533,skipped,review,Neriamangalam
+534,skipped,review,Nettoor S.O
+535,skipped,review,Nirmala
+536,skipped,review,Njayapalli
+537,skipped,review,North END S.O
+538,skipped,review,North Piramadom
+539,skipped,review,Ochanthuruth S.O
+540,skipped,review,Okkal S.O
+542,skipped,review,Onakkoor
+544,skipped,review,Ooramana
+546,skipped,review,Paduvapuram
+547,skipped,review,Paingarapilly
+549,skipped,review,Palakuzha
+552,skipped,review,Palliport S.O
+553,skipped,review,Palluruthy S.O
+554,skipped,review,Palluruthy South
+556,skipped,review,Panaikulam
+557,skipped,review,Panampilly Nagar S.O
+558,skipped,review,Panangad S.O (Ernakulam)
+559,skipped,review,Panayappilly S.O
+560,skipped,review,Pancode
+561,skipped,review,Pandappily
+563,skipped,review,Panipra
+564,skipped,review,Parakkadavu
+566,skipped,review,Paravur Market S.O
+567,skipped,review,Paravur S.O (Ernakulam)
+568,skipped,review,Paravur Town S.O
+569,skipped,review,Pareekanni
+570,skipped,review,Pattimattam
+571,skipped,review,Pazhamthottam
+572,skipped,review,Pazhoor
+573,skipped,review,Periapuram
+574,skipped,review,Peringala
+577,skipped,review,Perumbadavam
+578,skipped,review,Perumballoor
+579,skipped,review,Perumbavoor H.O
+580,skipped,review,Perumbavoor South S.O
+581,skipped,review,Perumpilly
+582,skipped,review,Pezhakkappilly
+583,skipped,review,Pindimana
+584,skipped,review,Piraroor
+585,skipped,review,Piravom S.O
+586,skipped,review,Pizhala
+587,skipped,review,Plamudi
+588,skipped,review,Ponjassery
+589,skipped,review,Poonithura S.O
+590,skipped,review,Poothotta
+591,skipped,review,Poothrikka
+592,skipped,review,Pooyamkutty
+594,skipped,review,Pulickamaly
+595,skipped,review,Pulinthanam
+596,skipped,review,Puliyanam
+597,skipped,review,Pulluvazhi
+599,skipped,review,Puthenvelikkara S.O
+601,skipped,review,Puthuvype
+602,skipped,review,Rajagiri
+603,skipped,review,Rajagiri Valley S.O
+604,skipped,review,Ramamangalam S.O
+605,skipped,review,Randar
+606,skipped,review,Rayamangalam
+607,skipped,review,Rayonpuram S.O
+608,skipped,review,S.Aduvassery
+609,skipped,review,S.Chellanam
+610,skipped,review,Shanmugham Road S.O
+612,skipped,review,South Vazhakulam
+613,skipped,review,Sreemoolanagaram S.O
+614,skipped,review,Thabore
+615,skipped,review,Thaikkattukara S.O
+617,skipped,review,Thalakode
+618,skipped,review,Thammanam S.O
+619,skipped,review,Thathappilly
+620,skipped,review,Thattekkad
+621,skipped,review,Thazhvankunnam
+622,skipped,review,Thekkenmarady
+624,skipped,review,Thengod
+625,skipped,review,Thevara S.O
+626,skipped,review,Thirumarady
+627,skipped,review,Thirumarayoor
+628,skipped,review,Thiruvamkulam S.O
+629,skipped,review,Thiruvaniyoor
+630,skipped,review,Thoppumpady S.O
+631,skipped,review,Thottakkattukara S.O
+632,skipped,review,Thottumughom S.O
+634,skipped,review,Thrikkalathoor
+635,skipped,review,Thrikkariyoor S.O
+636,skipped,review,Thuravoor
+637,skipped,review,Thuravumkara
+638,skipped,review,Thuruthippuram
+639,skipped,review,Thuruthy
+640,skipped,review,Tripunithura Fort S.O
+641,skipped,review,Tripunithura S.O
+642,skipped,review,Udayamperoor S.O
+643,skipped,review,Udyogamandal S.O
+644,skipped,review,Uliyannoor
+645,skipped,review,Union Christian College S.O
+647,skipped,review,Vadacode
+648,skipped,review,Vadacode Kailas Colony
+649,skipped,review,Vadakkekara S.O
+650,skipped,review,Vadakkumpuram S.O
+651,skipped,review,Vadakode-Vazhakulam
+652,skipped,review,Vadattupara
+653,skipped,review,Vadavucode S.O
+654,skipped,review,Vadayampadi
+656,skipped,review,Vaikkara
+657,skipped,review,Valayanchirangara S.O
+658,skipped,review,Vallarpadam
+659,skipped,review,Vappalassery
+660,skipped,review,Varapetty
+661,skipped,review,Varapuzha Landing
+662,skipped,review,Varapuzha S.O
+663,skipped,review,Varikoli
+664,skipped,review,Vattaparambu
+667,skipped,review,Veli Kochi S.O
+669,skipped,review,Vellarappilly South
+670,skipped,review,Vempilly
+672,skipped,review,Vengola West
+673,skipped,review,Vengoor S.O
+674,skipped,review,Vennala S.O
+675,skipped,review,Vettampara
+677,skipped,review,Vilangu
+679,skipped,review,West Kadungalloor
+680,skipped,review,West Veliyathunad
+681,skipped,review,Willingdon Island S.O
+682,skipped,review,Yordhanapuram
+683,skipped,review,Adimali S.O
+684,skipped,review,Adoormala
+685,skipped,review,Alakode
+686,skipped,review,Alpara
+687,skipped,review,Amaravathy
+688,skipped,review,Amayapra
+690,skipped,review,Arakulam S.O
+692,skipped,review,Arnakal
+693,skipped,review,Aruvilanchal
+694,skipped,review,Attapallam
+696,skipped,review,Balagram
+698,skipped,review,Bisonvalley
+699,skipped,review,C. Kuthumkal
+700,skipped,review,Calvari Mount
+701,skipped,review,Chakkupallam
+702,skipped,review,Chathurangapara
+703,skipped,review,Chattamannar
+704,skipped,review,Cheenikuzhi
+705,skipped,review,Cheenthalar
+706,skipped,review,Chelachuvadu
+707,skipped,review,Chellarcoil
+709,skipped,review,Chemmannar
+710,skipped,review,Chempakapara
+713,skipped,review,Chilavu
+717,skipped,review,Chottupara
+718,skipped,review,Chottupara Periyar
+719,skipped,review,Combayar
+720,skipped,review,Cumbumbettu
+721,skipped,review,Devarupara
+722,skipped,review,Devikulam S.O
+725,skipped,review,Edavetty
+726,skipped,review,Elamdesom
+728,skipped,review,Ellakallu
+729,skipped,review,Ellapatti S.O
+730,skipped,review,Ellumpuram
+731,skipped,review,Erattayar North
+734,skipped,review,Ezhallur
+735,skipped,review,Ezhukunvayal
+736,skipped,review,Ezhumuttom
+737,skipped,review,Fair Field
+738,skipped,review,Glenmary
+739,skipped,review,Gramby
+740,skipped,review,Gudarle
+741,skipped,review,Haileyburia
+742,skipped,review,Idinjamala
+745,skipped,review,Ilappally
+746,skipped,review,Josegiri
+748,skipped,review,Kailasanadu
+749,skipped,review,Kalayanthani S.O
+750,skipped,review,Kaliyar
+752,skipped,review,Kallarkutty S.O
+753,skipped,review,Kaloor East
+754,skipped,review,Kalthotty
+755,skipped,review,Kamakshy
+757,skipped,review,Kanchiyar S.O
+758,skipped,review,Kanjar
+760,skipped,review,Kannickal
+761,skipped,review,Kanthallur
+762,skipped,review,Karadikuzhy
+763,skipped,review,Karimannoor S.O
+764,skipped,review,Karimkulam Chappath
+766,skipped,review,Karippalangad
+767,skipped,review,Karunapuram
+768,skipped,review,Kattappana H.O
+769,skipped,review,Kattappana South S.O
+770,skipped,review,Keerikara
+771,skipped,review,Keerithode
+772,skipped,review,Khajanapara
+773,skipped,review,Kochara
+774,skipped,review,Kochukarimtharuvi
+775,skipped,review,Kochuthovala
+776,skipped,review,Kodikulam S.O
+777,skipped,review,Koduveli
+778,skipped,review,Kolahalamedu
+779,skipped,review,Kolani
+780,skipped,review,Konnackamali
+782,skipped,review,Koompanpara
+783,skipped,review,Koottar
+784,skipped,review,Koovakandam
+785,skipped,review,Koovappally-Kudayathur
+786,skipped,review,Korangatti
+787,skipped,review,Kottakomboor
+788,skipped,review,Kottamala
+789,skipped,review,Koviloor
+791,skipped,review,Kudayathur S.O
+792,skipped,review,Kulamavu S.O
+793,skipped,review,Kulaparachal
+794,skipped,review,Kumaramangala
+796,skipped,review,Kunchithanni
+797,skipped,review,Kuninji
+798,skipped,review,Kuppakkayam
+799,skipped,review,Kuttikanam
+800,skipped,review,Kuzhithozhu
+801,skipped,review,Lakshmi Coil
+802,skipped,review,Lonetree
+804,skipped,review,Mailacombu
+805,skipped,review,Malayinchi
+806,skipped,review,Mali
+807,skipped,review,Mammattikanam
+808,skipped,review,Manakkad
+809,skipped,review,Manipara
+810,skipped,review,Maniyaramkudy
+812,skipped,review,Mankulam
+813,skipped,review,Mankuva
+814,skipped,review,Mannamkandam
+815,skipped,review,Maraiyur S.O
+816,skipped,review,Marigiri
+817,skipped,review,Mariyapuram
+819,skipped,review,Mattupatty ISP
+820,skipped,review,Mattuppatti S.O
+821,skipped,review,Mattuthavalam
+823,skipped,review,Meencut
+824,skipped,review,Melekuppachampady
+825,skipped,review,Meloram
+826,skipped,review,Michaelgiri
+827,skipped,review,Moolakad
+828,skipped,review,Moolamattom East
+829,skipped,review,Moolamattom S.O
+830,skipped,review,Moongalar
+831,skipped,review,Mount
+832,skipped,review,Mrala
+833,skipped,review,Mukkudam
+834,skipped,review,Mukkudil
+836,skipped,review,Mukkulam East
+837,skipped,review,Mulakaramedu
+839,skipped,review,Mulappuram
+840,skipped,review,Mullarikudy
+841,skipped,review,Mullaringadu
+842,skipped,review,Mundakayam East
+843,skipped,review,Mundanmudy
+844,skipped,review,Muniyara
+845,skipped,review,Munnar Colony
+846,skipped,review,Munnar S.O
+847,skipped,review,Murickassery S.O
+848,skipped,review,Murinjapuzha
+849,skipped,review,Murukady S.O
+850,skipped,review,Muthalakodam S.O
+852,skipped,review,N R City
+853,skipped,review,Narakakanam
+854,skipped,review,Nariampara
+855,skipped,review,Nayarupara
+856,skipped,review,Nediyasala
+858,skipped,review,Nellipara
+859,skipped,review,Nettithozhu
+860,skipped,review,Neyyassery
+861,skipped,review,Ottalloor
+862,skipped,review,Pachady
+863,skipped,review,Pachakanam
+864,skipped,review,Padamugham
+865,skipped,review,Padicap
+866,skipped,review,Pallikunnu
+867,skipped,review,Pallivasal
+868,skipped,review,Pallivasal Estate
+869,skipped,review,Paloorkavu
+870,skipped,review,Paloorkavu Central
+871,skipped,review,Pambanar
+872,skipped,review,Pampa DAM
+873,skipped,review,Pampadumpara
+874,skipped,review,Pampupara
+875,skipped,review,Panamkutty
+878,skipped,review,Panniar Estate
+880,skipped,review,Pannoor
+881,skipped,review,Parapuzha
+883,skipped,review,Pasupara
+884,skipped,review,Pathippally
+885,skipped,review,Pazhayarikandam
+887,skipped,review,Perinchankutty
+888,skipped,review,Peringassery
+889,skipped,review,Periyar Lake
+890,skipped,review,Perumpillichira
+891,skipped,review,Perumthotty
+893,skipped,review,Pethotty
+894,skipped,review,Pius Nagar
+895,skipped,review,Ponmudi
+896,skipped,review,Poopara
+897,skipped,review,Pothamedu
+898,skipped,review,Pottenkad
+899,skipped,review,Prakash
+900,skipped,review,Pulickathotty
+901,skipped,review,Puliyanmala
+902,skipped,review,Pullikkanam
+904,skipped,review,Pushpakandam
+905,skipped,review,Puthady
+906,skipped,review,Puttady
+907,skipped,review,Rajakad S.O
+908,skipped,review,Rajakandam
+910,skipped,review,Rajakumari South
+911,skipped,review,Rajamudi
+912,skipped,review,Rajapuram
+913,skipped,review,Ramakkal Mettu
+914,skipped,review,S P Puram
+915,skipped,review,Sahayagiri
+916,skipped,review,Sanniasioda
+917,skipped,review,Santhanpara S.O
+918,skipped,review,Santhigram
+919,skipped,review,Sasthanoda
+920,skipped,review,Selliampara
+921,skipped,review,Senapathy
+922,skipped,review,Sengulam
+923,skipped,review,Sethuparvathipuram
+924,skipped,review,Sinkukandam
+925,skipped,review,South Kathipara
+926,skipped,review,Springvalley
+927,skipped,review,Surianalle S.O
+928,skipped,review,Talliar S.O
+929,skipped,review,Thadiampadu
+930,skipped,review,Thankamany S.O
+931,skipped,review,Thattakuzha
+932,skipped,review,Thattarathatta
+934,skipped,review,Thekkady
+935,skipped,review,Thekkumbhagam
+936,skipped,review,Thengakal
+938,skipped,review,Thodupuzha East S.O
+940,skipped,review,Thokkupara
+941,skipped,review,Thommankuthu
+942,skipped,review,Thoppipala
+943,skipped,review,Thopramkduy
+944,skipped,review,Thovarayar
+945,skipped,review,Thudanganad
+946,skipped,review,Udumbanchola S.O
+947,skipped,review,Udumbannur S.O
+948,skipped,review,Uppukandam
+950,skipped,review,Upputhode
+952,skipped,review,Vagamon S.O
+953,skipped,review,Valara
+954,skipped,review,Valiyathovala
+955,skipped,review,Vallakadavu Periyar
+956,skipped,review,Vandamattom
+957,skipped,review,Vandanmettu S.O
+960,skipped,review,Vattappara (UBC)
+962,skipped,review,Vazhavara
+964,skipped,review,Vellaramkunnu
+965,skipped,review,Vellathooval S.O
+966,skipped,review,Vellayamkudy
+967,skipped,review,Velliyamattom
+968,skipped,review,Vengallur S.O
+970,skipped,review,Vimalagiri
+971,skipped,review,Wallardie
+974,skipped,review,Alacherry
+975,skipped,review,Alakode S.O
+976,skipped,review,Alakode-Kuttaramba
+978,skipped,review,Anjarakandy S.O
+979,skipped,review,Annur
+980,skipped,review,Arabi
+981,skipped,review,Aralam
+982,skipped,review,Aralam Farm
+983,skipped,review,Arang
+984,skipped,review,Areekamala
+985,skipped,review,Aril
+986,skipped,review,Arivilanjapoyil
+988,skipped,review,Atakkathode
+989,skipped,review,Attadappa
+990,skipped,review,Ayithara Mambram
+991,skipped,review,Azhikkal
+992,skipped,review,Azhikode S.O
+993,skipped,review,Azhikode South
+994,skipped,review,Bavode
+995,skipped,review,Burnacherry S.O
+996,skipped,review,Chala East
+998,skipped,review,Chalakkode
+999,skipped,review,Chalil S.O
+1000,skipped,review,Chamathachal
+1001,skipped,review,Champad S.O
+1002,skipped,review,Chandanakampara
+1003,skipped,review,Charal
+1004,skipped,review,Chattuvapara
+1005,skipped,review,Chavasseri
+1006,skipped,review,Chekkikulam
+1007,skipped,review,Cheleri
+1008,skipped,review,Chempanthotty
+1010,skipped,review,Chendayad
+1011,skipped,review,Chengalayi
+1012,skipped,review,Chepparapadava S.O
+1013,skipped,review,Cherakkara S.O
+1014,skipped,review,Cherikode
+1015,skipped,review,Cherukun R.S
+1016,skipped,review,Cherukunnu S.O
+1017,skipped,review,Cheruparamba
+1018,skipped,review,Cherupazhassi
+1020,skipped,review,Cheruvancheri
+1021,skipped,review,Chettiamparamba
+1022,skipped,review,Chirakk R.S
+1023,skipped,review,Chirakkal S.O
+1024,skipped,review,Chithapilapoyil
+1025,skipped,review,Chittariparamba S.O
+1026,skipped,review,Chittodi
+1027,skipped,review,Chokli S.O
+1028,skipped,review,Chovva S.O
+1029,skipped,review,Chunda
+1030,skipped,review,Chundakunnu
+1031,skipped,review,Chunkakunnu
+1032,skipped,review,Chuzhali
+1033,skipped,review,Civil Station Kannur S.O
+1034,skipped,review,CRPF Camp Aravanchal S.O
+1035,skipped,review,Dharmadam S.O
+1036,skipped,review,Eachur S.O
+1037,skipped,review,Edakkom
+1038,skipped,review,Edapuzha
+1039,skipped,review,Edat S.O
+1040,skipped,review,Edavaramba
+1041,skipped,review,Edayannur S.O
+1042,skipped,review,Elampara
+1043,skipped,review,Elangot
+1044,skipped,review,Eramam Desom
+1046,skipped,review,Eriam
+1047,skipped,review,Eruvassi
+1048,skipped,review,Eruvatty
+1049,skipped,review,Eruvatty-Chapparapadava
+1050,skipped,review,Etakkad S.O
+1051,skipped,review,Ettikulam
+1052,skipped,review,Ettukudukka
+1053,skipped,review,Ezhilode
+1054,skipped,review,Ezhimala Naval Academy S.O
+1055,skipped,review,Ezhome S.O
+1056,skipped,review,Irinavu
+1058,skipped,review,Iriveri
+1059,skipped,review,Irukkur S.O
+1061,skipped,review,Kacherikadavu
+1062,skipped,review,Kadachira S.O
+1063,skipped,review,Kadambur-Kannur
+1064,skipped,review,Kadannapally
+1066,skipped,review,Kadirur-TLY S.O
+1067,skipped,review,Kaithapram
+1068,skipped,review,Kakkara
+1069,skipped,review,Kakkat S.O
+1070,skipped,review,Kakkengad
+1071,skipped,review,Kalanki
+1072,skipped,review,Kalliad
+1073,skipped,review,Kalliasseri S.O
+1074,skipped,review,Kallikandy
+1075,skipped,review,Kalluvayal
+1076,skipped,review,Kanamvayal
+1077,skipped,review,Kanayi
+1078,skipped,review,Kandakai
+1079,skipped,review,Kandankali
+1081,skipped,review,Kanhileri
+1082,skipped,review,Kanhirangad
+1083,skipped,review,Kanhirode
+1084,skipped,review,Kanichar
+1085,skipped,review,Kanjirakolly
+1086,skipped,review,Kankol
+1087,skipped,review,Kannadiparamba S.O
+1088,skipped,review,Kannavam Colony
+1089,skipped,review,Kannookara
+1090,skipped,review,Kannoth
+1092,skipped,review,Kannur District Hospital S.O
+1094,skipped,review,Kannur Railway Station S.O
+1095,skipped,review,Kannur Thana S.O
+1096,skipped,review,Kannur University Campus S.O
+1097,skipped,review,Kanul
+1098,skipped,review,Kappad
+1099,skipped,review,Kara- Peravoor
+1100,skipped,review,Karanthat
+1101,skipped,review,Karimbam S.O
+1102,skipped,review,Karippal
+1103,skipped,review,Karivellur S.O
+1104,skipped,review,Kariyad South S.O
+1105,skipped,review,Karthikapuram
+1106,skipped,review,Karuvanchal
+1107,skipped,review,Katalayi
+1108,skipped,review,Kattampally
+1109,skipped,review,Kavumbhagam
+1110,skipped,review,Kavvayi
+1111,skipped,review,Kayalampara
+1112,skipped,review,Kayani
+1113,skipped,review,Kayaralam
+1115,skipped,review,Keezhara
+1116,skipped,review,Keezhpalli
+1117,skipped,review,Keezhur-Iritty
+1118,skipped,review,Kelakam S.O
+1119,skipped,review,Kezhallur
+1120,skipped,review,Kidanhi
+1121,skipped,review,Kiliyanthara S.O
+1122,skipped,review,Kizhakke Kadirur
+1123,skipped,review,Kizhunna
+1124,skipped,review,Kokkanisseri S.O
+1126,skipped,review,Kolakkad
+1127,skipped,review,Kolari
+1128,skipped,review,Kolayad
+1129,skipped,review,Kolithattu
+1130,skipped,review,Koodali S.O
+1131,skipped,review,Koomanthode
+1132,skipped,review,Koorara
+1133,skipped,review,Koottupuzha
+1134,skipped,review,Kootumugham
+1135,skipped,review,Kooveri
+1136,skipped,review,Korom
+1137,skipped,review,Kottali
+1138,skipped,review,Kottayad
+1139,skipped,review,Kottayam Malabar
+1140,skipped,review,Kottayampoil
+1141,skipped,review,Kottila
+1142,skipped,review,Kottiyur S.O
+1143,skipped,review,Kovvapuram
+1144,skipped,review,Koyyam
+1145,skipped,review,Koyyode
+1146,skipped,review,Kozhichal
+1147,skipped,review,Kozhummal
+1148,skipped,review,Kudiyanmala
+1149,skipped,review,Kunhimangalam S.O
+1150,skipped,review,Kuniyampuzha
+1151,skipped,review,Kuppam-Taliparamba
+1152,skipped,review,Kurichiyil
+1153,skipped,review,Kurumathur
+1154,skipped,review,Kusavanvayal
+1155,skipped,review,Kuthuparamba S.O
+1156,skipped,review,Kuttikkakam
+1157,skipped,review,Kuttikol
+1158,skipped,review,Kuttiyattur
+1159,skipped,review,Kuttiyeri
+1161,skipped,review,Madathil
+1162,skipped,review,Madayi S.O
+1163,skipped,review,Makreri
+1165,skipped,review,Malayampadi
+1166,skipped,review,Mallannur
+1167,skipped,review,Malur
+1168,skipped,review,Mamba S.O
+1169,skipped,review,Mambram
+1170,skipped,review,Manakadavu
+1171,skipped,review,Manantheri
+1172,skipped,review,Manathana
+1174,skipped,review,Mandur-Kannur S.O
+1175,skipped,review,Mangattidam
+1176,skipped,review,Manikkadavu
+1177,skipped,review,Manippara
+1178,skipped,review,Mathamangalam
+1179,skipped,review,Mathamangalam Bazar S.O
+1180,skipped,review,Mathil
+1181,skipped,review,Mattanur College
+1182,skipped,review,Mattanur S.O
+1183,skipped,review,Mattul North S.O
+1184,skipped,review,Mattul S.O
+1185,skipped,review,Mavilayi
+1186,skipped,review,Mayyil S.O
+1187,skipped,review,Mekkunnu
+1188,skipped,review,Melmuringodi
+1189,skipped,review,Melur-TLY
+1190,skipped,review,Mokeri
+1191,skipped,review,Mooriyad
+1192,skipped,review,Moozhikkara
+1193,skipped,review,Morazha
+1194,skipped,review,Mottammal S.O
+1195,skipped,review,Mowancheri S.O
+1196,skipped,review,Mudiyanga
+1197,skipped,review,Mullakodi
+1198,skipped,review,Mundalur S.O
+1199,skipped,review,Mundayad
+1200,skipped,review,Mundayamparamba
+1201,skipped,review,Munderi
+1202,skipped,review,Muringeri
+1203,skipped,review,Muyyam
+1204,skipped,review,Muzhakunnu
+1205,skipped,review,Muzhappala
+1206,skipped,review,Muzhappilangad S.O
+1207,skipped,review,Naduvanad
+1209,skipped,review,Nanichery
+1210,skipped,review,Narath
+1211,skipped,review,Nareekamvally
+1212,skipped,review,Narikkodmala
+1213,skipped,review,Nediyenga
+1214,skipped,review,Nedumpoil
+1215,skipped,review,Nedungome
+1216,skipped,review,Neerveli
+1217,skipped,review,Nellikutty
+1219,skipped,review,Nettur S.O (Kannur)
+1220,skipped,review,New Mahe S.O
+1221,skipped,review,Nhekly
+1222,skipped,review,Nirmalagiri S.O
+1223,skipped,review,Nuchiyad
+1224,skipped,review,Olavilam S.O
+1225,skipped,review,Olayampadi
+1226,skipped,review,Othayammadam
+1227,skipped,review,Ottathai
+1228,skipped,review,Pachapoika
+1229,skipped,review,Padappangad
+1230,skipped,review,Padiotchal
+1231,skipped,review,Padiyur-Kannur
+1232,skipped,review,Palakkode
+1233,skipped,review,Palaparamba
+1234,skipped,review,Palayad S.O
+1235,skipped,review,Pallikunnu S.O
+1236,skipped,review,Pallivayal
+1237,skipped,review,Panapuzha
+1238,skipped,review,Panniyannur
+1239,skipped,review,Panniyur
+1240,skipped,review,Panoor S.O
+1241,skipped,review,Pappinisseri S.O
+1242,skipped,review,Pappinisseri West
+1243,skipped,review,Paral S.O
+1244,skipped,review,Parapram
+1245,skipped,review,Parassinikadavu S.O
+1246,skipped,review,Parikkalam
+1247,skipped,review,Pariyaram Medical College S.O
+1248,skipped,review,Pariyaram-Kannur S.O
+1249,skipped,review,Pathampara
+1250,skipped,review,Pathayakunnu S.O
+1251,skipped,review,Pathiriyad
+1252,skipped,review,Pattanur
+1253,skipped,review,Pattuvam S.O
+1254,skipped,review,Pavanoormotta
+1255,skipped,review,Payam East
+1256,skipped,review,Payam S.O
+1257,skipped,review,Payangadi R S S.O
+1258,skipped,review,Payangadi S.O
+1259,skipped,review,Payyambalam S.O
+1260,skipped,review,Payyan R.S
+1261,skipped,review,Payyanur S.O
+1262,skipped,review,Payyavur S.O
+1263,skipped,review,Pazhassikari
+1264,skipped,review,Pazhassiraja Nagar
+1265,skipped,review,Peravoor S.O
+1266,skipped,review,Peringadi S.O
+1267,skipped,review,Peringathur S.O
+1268,skipped,review,Peringome
+1269,skipped,review,Perinkeri
+1270,skipped,review,Perumpunna
+1271,skipped,review,Perundattil
+1272,skipped,review,Peruva
+1273,skipped,review,Peruvalathuparamba
+1274,skipped,review,Pilathara
+1275,skipped,review,Pinarayi S.O
+1276,skipped,review,Poduvachery
+1277,skipped,review,Ponniam
+1278,skipped,review,Ponniam West S.O
+1279,skipped,review,Poolakutty
+1280,skipped,review,Porakunnu
+1281,skipped,review,Porora
+1282,skipped,review,Pottampilavu
+1283,skipped,review,Poyilur
+1284,skipped,review,Prapoyil
+1285,skipped,review,Pukkot-KBA
+1286,skipped,review,Pulikurumba
+1287,skipped,review,Puliyanambram
+1288,skipped,review,Pullookkara
+1289,skipped,review,Punnad
+1290,skipped,review,Punnol
+1291,skipped,review,Puthur-Panoor
+1292,skipped,review,Ramanthali S.O
+1293,skipped,review,Randamkadavu
+1294,skipped,review,Rayarom
+1295,skipped,review,Sankaranellur
+1296,skipped,review,Santhigiri
+1297,skipped,review,Sivapuram
+1298,skipped,review,Sreekandapuram S.O
+1299,skipped,review,Sreestha
+1300,skipped,review,Talap S.O (Kannur)
+1302,skipped,review,Temple Gate S.O
+1304,skipped,review,Thadikadavu
+1305,skipped,review,Thalassery Bazar S.O
+1306,skipped,review,Thalassery Courts S.O
+1307,skipped,review,Thalassery H.O
+1308,skipped,review,Thattummal
+1309,skipped,review,Thavam
+1310,skipped,review,Thayyil
+1311,skipped,review,Thazhe Chovva S.O
+1312,skipped,review,Thekkumbad
+1313,skipped,review,Therthally
+1314,skipped,review,Thillenkeri
+1315,skipped,review,Thimiri-Chepparapadava
+1316,skipped,review,Thirumeni
+1317,skipped,review,Thiruvattoor
+1318,skipped,review,Tholambra
+1319,skipped,review,Thondiyil
+1320,skipped,review,Thottada S.O
+1321,skipped,review,Thrichambaram
+1322,skipped,review,Thuvakunnu S.O
+1323,skipped,review,Tiruvangad S.O
+1324,skipped,review,Udayagiri
+1325,skipped,review,Ulikkal S.O
+1326,skipped,review,Uliyil
+1327,skipped,review,Ummenchira S.O
+1328,skipped,review,Uruvachal
+1330,skipped,review,Vadakkumbad-Ramanthali
+1331,skipped,review,Valapattanam S.O
+1332,skipped,review,Varam S.O
+1333,skipped,review,Vattiamthode
+1334,skipped,review,Vayalalam
+1335,skipped,review,Vayannur
+1336,skipped,review,Vayattuparamba
+1337,skipped,review,Veerpad
+1338,skipped,review,Velimanam
+1340,skipped,review,Vellarvelly
+1341,skipped,review,Vellora
+1342,skipped,review,Vellunni
+1343,skipped,review,Vellur
+1344,skipped,review,Vengad
+1345,skipped,review,Vengara-Kannur S.O
+1346,skipped,review,Vijayagiri
+1347,skipped,review,Vilakkode
+1348,skipped,review,Vilakkottur
+1349,skipped,review,Vilayancode
+1350,skipped,review,Achanthuruthi
+1351,skipped,review,Achikanam
+1352,skipped,review,Adkathbail
+1354,skipped,review,Ajanur
+1356,skipped,review,Arikady
+1357,skipped,review,Ariyapady
+1358,skipped,review,Attenganam
+1359,skipped,review,Badaje
+1360,skipped,review,Badur
+1362,skipped,review,Balemoole
+1364,skipped,review,Bandadka
+1365,skipped,review,Bangramanjeshwar
+1366,skipped,review,Bare
+1367,skipped,review,Bayar
+1368,skipped,review,Bedadka
+1369,skipped,review,Bedradka
+1370,skipped,review,Bekal Fort S.O
+1371,skipped,review,Bekal S.O
+1372,skipped,review,Bekur
+1373,skipped,review,Bela
+1374,skipped,review,Belluru
+1375,skipped,review,Bengalam
+1376,skipped,review,Beripadavu
+1377,skipped,review,Bheemanady
+1378,skipped,review,Bombrana
+1379,skipped,review,Chamnad
+1380,skipped,review,Chamundikunnu
+1381,skipped,review,Chandragiri
+1382,skipped,review,Charla
+1383,skipped,review,Chathamath
+1384,skipped,review,Chayoth
+1385,skipped,review,Chengala S.O
+1386,skipped,review,Cheroor
+1387,skipped,review,Chervathur S.O
+1388,skipped,review,Chimeni
+1389,skipped,review,Chippar
+1390,skipped,review,Chittari
+1391,skipped,review,Chittarikkal S.O
+1393,skipped,review,Darkas
+1394,skipped,review,Delampady
+1395,skipped,review,Dharmathadka
+1396,skipped,review,Edachakai
+1397,skipped,review,Ednad
+1398,skipped,review,Edneer
+1399,skipped,review,Elambachi S.O
+1400,skipped,review,Elerithattu
+1401,skipped,review,Erikulam
+1402,skipped,review,Haripuram
+1403,skipped,review,Heroor
+1404,skipped,review,Hidayathnagar
+1405,skipped,review,Hosabettu
+1406,skipped,review,Ichlampady
+1407,skipped,review,Ichlangodu
+1408,skipped,review,Iriya
+1409,skipped,review,Iriyanni
+1410,skipped,review,Kadambar
+1411,skipped,review,Kadumeni
+1412,skipped,review,Kaithakkad
+1413,skipped,review,Kakkebettu
+1414,skipped,review,Kalichanadukam
+1415,skipped,review,Kallakatta
+1416,skipped,review,Kallappally
+1417,skipped,review,Kalnad S.O
+1418,skipped,review,Kamballur
+1419,skipped,review,Kanakappally
+1420,skipped,review,Kanathur
+1421,skipped,review,Kanhangad H.O
+1422,skipped,review,Kanhangad South
+1423,skipped,review,Kanhiradkam
+1424,skipped,review,Kanhirapoil
+1425,skipped,review,Kannivayal
+1427,skipped,review,Karadka
+1428,skipped,review,Karindala
+1429,skipped,review,Karivedakam
+1431,skipped,review,Kasaragod R S S.O
+1432,skipped,review,Kattipoil
+1433,skipped,review,Kattukukke
+1434,skipped,review,Kayyaru
+1435,skipped,review,Kayyur
+1436,skipped,review,Keekan
+1437,skipped,review,Kidoor
+1438,skipped,review,Kilaikote
+1439,skipped,review,Kinanur
+1440,skipped,review,Kinningar
+1441,skipped,review,Kodiamme
+1442,skipped,review,Kodlamogaru
+1443,skipped,review,Kodoth
+1444,skipped,review,Kolathuri
+1445,skipped,review,Kolavayal
+1446,skipped,review,Kolichal
+1447,skipped,review,Koliyur
+1448,skipped,review,Kollampara
+1449,skipped,review,Konnakad
+1450,skipped,review,Kotakkat
+1451,skipped,review,Kotoor
+1452,skipped,review,Kottacherry S.O
+1453,skipped,review,Kottamala Estate
+1454,skipped,review,Kottapuram
+1455,skipped,review,Kottody
+1456,skipped,review,Kudalmerkala
+1457,skipped,review,Kudlu S.O
+1458,skipped,review,Kumbdaje
+1459,skipped,review,Kumbla S.O
+1460,skipped,review,Kundankuzhy
+1461,skipped,review,Kunjathur
+1462,skipped,review,Kuntar
+1463,skipped,review,Kuntikana
+1464,skipped,review,Kurudapadavu
+1465,skipped,review,Kuttikolu
+1467,skipped,review,Madikai
+1468,skipped,review,Maire
+1469,skipped,review,Majibail
+1470,skipped,review,Malakallu
+1471,skipped,review,Malla
+1472,skipped,review,Manadka
+1473,skipped,review,Mandapam
+1474,skipped,review,Mangalpady S.O
+1475,skipped,review,Manikoth
+1476,skipped,review,Manimoole
+1477,skipped,review,Maniyat
+1478,skipped,review,Manjeshwar S.O
+1479,skipped,review,Mavilakadapuram
+1480,skipped,review,Mayipady
+1481,skipped,review,Miyapadavu
+1482,skipped,review,Mogral
+1483,skipped,review,Mogral Puthur
+1484,skipped,review,Moodambail
+1485,skipped,review,Movval
+1486,skipped,review,Movvar
+1487,skipped,review,Mugu
+1488,skipped,review,Muliyar S.O
+1489,skipped,review,Mulleria S.O
+1490,skipped,review,Munnad
+1491,skipped,review,Muttathody
+1492,skipped,review,Muttomkadavil
+1493,skipped,review,Mylatti
+1494,skipped,review,Natakkal
+1495,skipped,review,Nekraje
+1496,skipped,review,Nettanige
+1497,skipped,review,Nileshwar S.O
+1498,skipped,review,Nirchal
+1499,skipped,review,Olat
+1500,skipped,review,Ozhinhavalappu
+1501,skipped,review,Padimaruth
+1502,skipped,review,Padne S.O
+1503,skipped,review,Padnekadapuram
+1504,skipped,review,Padnekkad
+1505,skipped,review,Padre
+1506,skipped,review,Paivalike S.O
+1507,skipped,review,Pakkom
+1508,skipped,review,Palavayal
+1509,skipped,review,Pallathadka
+1510,skipped,review,Panathady
+1511,skipped,review,Panathur
+1512,skipped,review,Pandi
+1513,skipped,review,Paniyal
+1514,skipped,review,Panjikkal
+1515,skipped,review,Paraklayi
+1516,skipped,review,Paramba
+1517,skipped,review,Parappa - Delampady
+1518,skipped,review,Parappa S.O
+1519,skipped,review,Paravanadkam
+1520,skipped,review,Pathoor
+1521,skipped,review,Patla
+1522,skipped,review,Pavoor
+1523,skipped,review,Perdala S.O
+1524,skipped,review,Periyanganam
+1525,skipped,review,Periye
+1526,skipped,review,Perla S.O
+1527,skipped,review,Permude
+1528,skipped,review,Perumbala
+1529,skipped,review,Perumbatta
+1530,skipped,review,Pettikundu
+1531,skipped,review,Pilicode
+1532,skipped,review,Plachikara
+1533,skipped,review,Podavur
+1534,skipped,review,Pudukai
+1535,skipped,review,Pullur
+1536,skipped,review,Punnakkunnu
+1537,skipped,review,Puthariadukkam
+1538,skipped,review,Puthige
+1539,skipped,review,Rajapuram S.O
+1540,skipped,review,Ramdasnagar
+1541,skipped,review,Ranipuram
+1542,skipped,review,Ravaneshwaram
+1543,skipped,review,Samekochi
+1544,skipped,review,Sankarampady
+1545,skipped,review,Shiribagilu
+1546,skipped,review,Shiriya
+1547,skipped,review,Talangara S.O
+1548,skipped,review,Thaikadapuram
+1549,skipped,review,Thayanoor
+1550,skipped,review,Thayyeni
+1551,skipped,review,Thekkil
+1552,skipped,review,Thekkilferry
+1553,skipped,review,Thuruthi S.O
+1554,skipped,review,Timiri - Chervathur
+1555,skipped,review,Trikarpur Kadapuram
+1556,skipped,review,Trikarpur S.O
+1557,skipped,review,Trikarpur South
+1558,skipped,review,Udinur
+1559,skipped,review,Udma S.O
+1560,skipped,review,Udumbanthala
+1561,skipped,review,Udyavara
+1562,skipped,review,Ukkinadka
+1563,skipped,review,Ullody
+1564,skipped,review,Umda - Padinhare
+1565,skipped,review,Uppala Gate
+1566,skipped,review,Uppala S.O
+1567,skipped,review,Uppilakai
+1568,skipped,review,Urdur
+1569,skipped,review,Valiaparaba
+1570,skipped,review,Valiapoil
+1571,skipped,review,Vallikadavu
+1572,skipped,review,Vaninagar
+1573,skipped,review,Vattamthatta
+1574,skipped,review,Vellap
+1575,skipped,review,Vellarikundu
+1576,skipped,review,Vidyanagar S.O (Kasargod)
+1577,skipped,review,Vorkadi
+1578,skipped,review,West Eleri
+1579,skipped,review,Yethadka
+1591,skipped,review,Arinallur South
+1598,skipped,review,Avaneeswaram RS
+1618,skipped,review,Chembanaruvi
+1629,skipped,review,Chirakkarathazham
+1633,skipped,review,Dally
+1641,skipped,review,Edapalayam
+1643,skipped,review,Edathara
+1644,skipped,review,Edayam
+1647,skipped,review,Elampazhannur
+1648,skipped,review,Elicode
+1649,skipped,review,Elikattoor
+1653,skipped,review,Ezhiyam Vattathra Mala Mukku
+1660,skipped,review,Kadakkode
+1661,skipped,review,Kadamancode
+1671,skipped,review,Kallada Irrigation Project
+1675,skipped,review,Kalthuruthy S.O
+1676,skipped,review,Kamukumcherry
+1683,skipped,review,Karavoor
+1700,skipped,review,Koduvila
+1712,skipped,review,Koovakkad
+1721,skipped,review,Kulakkadathazham
+1724,skipped,review,Kumarankudy
+1735,skipped,review,Kuriyode
+1736,skipped,review,Kuthirapanthy
+1739,skipped,review,Kuzhithura
+1743,skipped,review,Mailom
+1745,skipped,review,Maloor College
+1746,skipped,review,Mampazhathara
+1750,skipped,review,Manchallur Pathanapuram S.O
+1751,skipped,review,Mancode-Kadakkal
+1753,skipped,review,Maniyaru-Punalur
+1754,skipped,review,Manjakala
+1756,skipped,review,Mannur-Anchal
+1761,skipped,review,Mathira
+1765,skipped,review,Meeyana
+1780,skipped,review,Narikal
+1791,skipped,review,Nellipally
+1796,skipped,review,Ottackal
+1805,skipped,review,Panavely
+1810,skipped,review,Parakadavu
+1814,skipped,review,Patharam
+1822,skipped,review,Perumannur
+1824,skipped,review,Perumon
+1826,skipped,review,Perungalam
+1832,skipped,review,Podiyattuvila
+1834,skipped,review,Ponmana
+1835,skipped,review,Poonkulanji
+1843,skipped,review,Pullupana
+1850,skipped,review,Puthukkadukara
+1852,skipped,review,Rosemala
+1857,skipped,review,Samnagar
+1859,skipped,review,Shaliacarry Estate
+1875,skipped,review,Thekkumbhagom S.O
+1886,skipped,review,Thottumugham
+1896,skipped,review,Vadakkumbhagom
+1898,skipped,review,Vadamon
+1906,skipped,review,Vattathamara
+1917,skipped,review,Venchempu
+1920,skipped,review,Vengoor
+1922,skipped,review,Venture
+1928,skipped,review,Vilanthara JN
+1930,skipped,review,Villumala
+1932,skipped,review,Adivaram
+1933,skipped,review,Adukkam
+1934,skipped,review,Akkarapadom
+1935,skipped,review,Alanad
+1938,skipped,review,Amanakara
+1941,skipped,review,Anjoottimangalam
+1943,skipped,review,Apporkara
+1947,skipped,review,Arunapuram S.O
+1950,skipped,review,Aruvithura S.O
+1952,skipped,review,Ayamkudy
+1954,skipped,review,Aymanam S.O
+1955,skipped,review,Ayyarkulangara
+1957,skipped,review,Brahmamangalam
+1959,skipped,review,Chakompathal S.O
+1961,skipped,review,Champakara
+1965,skipped,review,Changanacherry Market S.O
+1966,skipped,review,Channanikadu
+1967,skipped,review,Cheepunkal
+1970,skipped,review,Chemmalamattom
+1971,skipped,review,Chemmanathukara
+1972,skipped,review,Chempilavu
+1973,skipped,review,Chempu
+1975,skipped,review,Chengalam S.O
+1977,skipped,review,Chennad
+1978,skipped,review,Chennakunnu
+1980,skipped,review,Cheruvally
+1981,skipped,review,Chettuthode
+1983,skipped,review,Chirakadavu Centre
+1984,skipped,review,Chirakadavu East
+1987,skipped,review,Cholathadom
+1988,skipped,review,Choondacherry
+1989,skipped,review,Chovvur
+1993,skipped,review,Edakkunnam
+1996,skipped,review,Edappady
+1999,skipped,review,Elakad
+2000,skipped,review,Elamkadu
+2001,skipped,review,Elampally
+2002,skipped,review,Elikulam
+2004,skipped,review,Erathuvadakara
+2005,skipped,review,Erattupetta S.O
+2006,skipped,review,Eravimangalam
+2008,skipped,review,Eravuchira
+2009,skipped,review,Erumapramattom
+2013,skipped,review,Ezhacherry
+2014,skipped,review,Ezhumanthuruth
+2018,skipped,review,Idiyanal
+2019,skipped,review,Inchiyani
+2020,skipped,review,Irumpayam
+2024,skipped,review,Kadappattoor
+2025,skipped,review,Kadayanickad
+2027,skipped,review,Kaipally
+2029,skipped,review,Kalaketty S.O
+2030,skipped,review,Kalathoor
+2034,skipped,review,Kalloorkulam
+2035,skipped,review,Kanakapalam
+2040,skipped,review,Kanjiram
+2041,skipped,review,Kanjiramattom
+2043,skipped,review,Kanjirapally West
+2046,skipped,review,Kannimala
+2047,skipped,review,Kappadu
+2048,skipped,review,Kappumthala
+2049,skipped,review,Karikkattoor Centre
+2052,skipped,review,Karimpani
+2054,skipped,review,Karipadom
+2056,skipped,review,Kattachira
+2058,skipped,review,Kavumbhagom
+2059,skipped,review,Kayyoor
+2060,skipped,review,Keezhoor
+2061,skipped,review,Kezhuvankulam
+2064,skipped,review,Kiliroor North S.O
+2065,skipped,review,Kizhakkenmattom
+2066,skipped,review,Kizhaparayar
+2067,skipped,review,Kizhathadiyur
+2068,skipped,review,Kizhathiri
+2069,skipped,review,Kodumpidi
+2070,skipped,review,Kollad
+2071,skipped,review,Kongandoor
+2072,skipped,review,Konipad
+2073,skipped,review,Koodapalam
+2074,skipped,review,Koorali S.O
+2076,skipped,review,Koothrappally
+2078,skipped,review,Koovapally S.O
+2079,skipped,review,Koruthode
+2082,skipped,review,Kothavara
+2083,skipped,review,Kottakkapuram
+2085,skipped,review,Kottayam Collectorate S.O
+2090,skipped,review,Kozha
+2092,skipped,review,Kudakkachira
+2093,skipped,review,Kudalloor
+2098,skipped,review,Kumarakom East
+2099,skipped,review,Kumarakom North
+2101,skipped,review,Kumarakom South
+2104,skipped,review,Kummannoor
+2105,skipped,review,Kunnam
+2108,skipped,review,Kurichithanam
+2110,skipped,review,Kurinji
+2112,skipped,review,Kurumannu
+2115,skipped,review,Kuruppamthara
+2116,skipped,review,Kuruvammoozhy
+2118,skipped,review,Lakkattoor
+2121,skipped,review,Madukkakunuu
+2123,skipped,review,Malam
+2124,skipped,review,Mallikasery
+2126,skipped,review,Mammoodu
+2132,skipped,review,Manjoor South
+2133,skipped,review,Mannackanad
+2134,skipped,review,Mannanam S.O
+2135,skipped,review,Mannarakayam
+2136,skipped,review,Manthuruthy
+2137,skipped,review,Marangattupally S.O
+2139,skipped,review,Maravanthuruthu
+2140,skipped,review,Mariappally
+2141,skipped,review,Mariathuruthu
+2142,skipped,review,Mary Land
+2143,skipped,review,Mattakkara
+2144,skipped,review,Mattathipara
+2145,skipped,review,Mechal
+2146,skipped,review,Mediri
+2150,skipped,review,Melukavu
+2151,skipped,review,Melukavumattom S.O
+2152,skipped,review,Memuri
+2153,skipped,review,Mevada
+2154,skipped,review,Mevelloor S.O
+2155,skipped,review,Midayikunnu
+2157,skipped,review,Moolavattom
+2158,skipped,review,Moonnilavu S.O
+2163,skipped,review,Mulakulam South
+2168,skipped,review,Muttambalam S.O
+2171,skipped,review,Nadackal
+2172,skipped,review,Nalukody S.O
+2174,skipped,review,Nariayanganam
+2175,skipped,review,Nariyanani
+2178,skipped,review,Nazreth Hill
+2179,skipped,review,Nechipuzhoor
+2182,skipped,review,Nedungadappally S.O
+2183,skipped,review,Neeloor
+2185,skipped,review,Neerikkad
+2186,skipped,review,Newsprint Nagar S.O
+2187,skipped,review,Njandupara
+2188,skipped,review,Njizhoor S.O
+2189,skipped,review,Olessa S.O
+2190,skipped,review,Onamthuruthu
+2191,skipped,review,Ozhavur East
+2192,skipped,review,Ozhavur S.O
+2193,skipped,review,Padinjarekkara S.O
+2195,skipped,review,Paduva
+2196,skipped,review,Pakalomattom
+2199,skipped,review,Palai H.O
+2200,skipped,review,Palai Market Junction S.O
+2201,skipped,review,Palakkattumala
+2202,skipped,review,Palampra
+2204,skipped,review,Pallippurathussery
+2205,skipped,review,Pallom S.O
+2208,skipped,review,Pampavally North
+2209,skipped,review,Panachepally
+2211,skipped,review,Panamattom
+2212,skipped,review,Pangada
+2213,skipped,review,Parampuzha
+2215,skipped,review,Parathode S.O (Kottayam)
+2216,skipped,review,Parippu
+2219,skipped,review,Pathamuttom
+2220,skipped,review,Pattithanam
+2221,skipped,review,Payyappady
+2222,skipped,review,Payyappar
+2223,skipped,review,Pazhayidom
+2224,skipped,review,Peringalam
+2226,skipped,review,Perumbaikkad
+2228,skipped,review,Perumthuruth
+2230,skipped,review,Peruva S.O
+2231,skipped,review,Pious Mount
+2232,skipped,review,Pizhaku
+2234,skipped,review,Ponand-Karur
+2235,skipped,review,Ponganthanam
+2236,skipped,review,Ponkunnam Court
+2237,skipped,review,Ponkunnam S.O
+2238,skipped,review,Ponthenpuzha
+2239,skipped,review,Poonjar S.O
+2240,skipped,review,Poonjar Thekkekara S.O
+2241,skipped,review,Poothakuzhy
+2243,skipped,review,Poovarani S.O
+2244,skipped,review,Poovathode
+2245,skipped,review,Poovatholi
+2246,skipped,review,Poozhikole
+2247,skipped,review,Pothenpuram
+2248,skipped,review,Pravithanam
+2249,skipped,review,Priyadarsini Hills S.O
+2252,skipped,review,Pulikkallu
+2253,skipped,review,Pulikkuttissery
+2254,skipped,review,Puliyannoor S.O
+2256,skipped,review,Punnathura
+2257,skipped,review,Punnathura West
+2260,skipped,review,Puthuvely
+2261,skipped,review,Rajendraprasad Colony
+2262,skipped,review,Ramapuram
+2263,skipped,review,Ramapuram Bazar S.O
+2265,skipped,review,Ruby Nagar
+2267,skipped,review,Santhipuram
+2270,skipped,review,Teekoy S.O
+2271,skipped,review,Thalanad
+2272,skipped,review,Thalayazham S.O
+2274,skipped,review,Thalumkal
+2275,skipped,review,Thampalakkad
+2276,skipped,review,Thazhathangady S.O
+2278,skipped,review,Theerthapadapuram S.O
+2279,skipped,review,Thekkethukavala S.O
+2281,skipped,review,Thidanad S.O
+2282,skipped,review,Thirumani Venkita Puram S.O
+2283,skipped,review,Thirunakkara S.O
+2285,skipped,review,Thiruvanpady
+2287,skipped,review,Thodanal
+2288,skipped,review,Thottackad West
+2292,skipped,review,Thrikothamangalam
+2293,skipped,review,Thuruthy S.O
+2295,skipped,review,Ullanad
+2296,skipped,review,Umbidi
+2298,skipped,review,Vadakara - Thalayolaparabu
+2302,skipped,review,Vaikaprayar
+2304,skipped,review,Vaikom Thekkenada
+2305,skipped,review,Vakad
+2306,skipped,review,Vakathanam S.O
+2307,skipped,review,Vakathanam South
+2308,skipped,review,Valavoor
+2310,skipped,review,Vanchimala
+2311,skipped,review,Vattakunnu
+2312,skipped,review,Vattukulam
+2317,skipped,review,Vechoor
+2318,skipped,review,Velanilam
+2319,skipped,review,Velathusseri
+2321,skipped,review,Vellavoor
+2322,skipped,review,Velliappally
+2323,skipped,review,Vellikulam
+2325,skipped,review,Veloor
+2326,skipped,review,Vempally
+2327,skipped,review,Vengathanam
+2328,skipped,review,Venkurinji
+2330,skipped,review,Vettimukal
+2332,skipped,review,Vizhikithode
+2334,skipped,review,Abhayagiri
+2335,skipped,review,Adivaram Pudupadi
+2336,skipped,review,Adukkath
+2338,skipped,review,Alli
+2339,skipped,review,Annasseri
+2340,skipped,review,Arakinar S.O
+2341,skipped,review,Arikulam
+2342,skipped,review,Arur
+2343,skipped,review,Atholi S.O
+2344,skipped,review,Avadukka
+2345,skipped,review,Avala
+2346,skipped,review,Avilora
+2347,skipped,review,Avitanallur
+2348,skipped,review,Ayancheri
+2349,skipped,review,Ayanikkad
+2350,skipped,review,Azhiyur S.O
+2351,skipped,review,Balusseri S.O
+2352,skipped,review,Beypore North
+2353,skipped,review,Beypore S.O
+2354,skipped,review,Bhumivathukkal
+2355,skipped,review,Calicut Arts & Science College S.O
+2356,skipped,review,Calicut Beach S.O
+2357,skipped,review,Calicut City S.O
+2358,skipped,review,Calicut Civil Station H.O
+2359,skipped,review,Calicut Collectorate S.O
+2360,skipped,review,Calicut Courts S.O
+2361,skipped,review,Calicut H.O
+2362,skipped,review,Calicut Medical College S.O
+2363,skipped,review,Calicut R.S. S.O
+2364,skipped,review,Chakkittapara
+2365,skipped,review,Chalapuram S.O
+2366,skipped,review,Chaliyam S.O
+2367,skipped,review,Chamal
+2368,skipped,review,Chaniyankadavu
+2369,skipped,review,Chappanthottam
+2370,skipped,review,Chathamangalam
+2371,skipped,review,Chathangottunada
+2372,skipped,review,Cheekilode
+2373,skipped,review,Cheekkonnummal
+2374,skipped,review,Cheekonnummal West
+2375,skipped,review,Chekkiyad
+2377,skipped,review,Chelannur S.O
+2378,skipped,review,Chelavur
+2379,skipped,review,Cheliya
+2380,skipped,review,Chemancheri S.O
+2381,skipped,review,Chembu Kadavu
+2382,skipped,review,Chemmarathur
+2383,skipped,review,Chempanoda
+2384,skipped,review,Chengaroth
+2387,skipped,review,Cherandathur
+2388,skipped,review,Cherapuram
+2389,skipped,review,Cherooppa
+2390,skipped,review,Cherukad
+2391,skipped,review,Cherukulathur
+2392,skipped,review,Cherumoth
+2393,skipped,review,Cheruvadi
+2394,skipped,review,Cheruvannur Meladi
+2395,skipped,review,Cheruvannur S.O
+2396,skipped,review,Chevarambalam
+2398,skipped,review,Chingapuram
+2399,skipped,review,Chombala S.O
+2400,skipped,review,Chorode East
+2401,skipped,review,Chorode S.O
+2402,skipped,review,Chulur
+2404,skipped,review,Devagiri College
+2405,skipped,review,East Hill S.O
+2406,skipped,review,Edacheri North
+2407,skipped,review,Edacheri S.O
+2408,skipped,review,Edakkad - West Hill
+2409,skipped,review,Edakkara - Quilandy
+2410,skipped,review,Edakulam Koyilandi S.O
+2411,skipped,review,Edavarad
+2412,skipped,review,Ekarool
+2413,skipped,review,Elathur S.O (Kozhikode)
+2414,skipped,review,Elettil
+2415,skipped,review,Emmamparamba
+2416,skipped,review,Eramala
+2418,skipped,review,Eranhikkal
+2419,skipped,review,Eranhipalam S.O
+2420,skipped,review,Eravannur
+2421,skipped,review,Eravattur
+2422,skipped,review,Farook College S.O
+2423,skipped,review,Feroke Pettah S.O
+2424,skipped,review,Feroke S.O
+2426,skipped,review,Guruvayurappan College S.O
+2428,skipped,review,Indira Nagar
+2429,skipped,review,Iringal S.O
+2430,skipped,review,Iringallur
+2431,skipped,review,Iringannur
+2432,skipped,review,Iringath
+2433,skipped,review,Irivallur
+2434,skipped,review,Iyyad
+2435,skipped,review,Iyyangode
+2436,skipped,review,Kadalundi S.O
+2437,skipped,review,Kadiyangad
+2438,skipped,review,Kakkad Pudupadi
+2439,skipped,review,Kakkancheri
+2440,skipped,review,Kakkatampoyil
+2441,skipped,review,Kakkattil S.O
+2442,skipped,review,Kakkayam S.O
+2443,skipped,review,Kakkoti S.O
+2445,skipped,review,Kallachi S.O
+2447,skipped,review,Kallanode
+2448,skipped,review,Kallunira
+2449,skipped,review,Kallurutty
+2450,skipped,review,Kalpathur
+2451,skipped,review,Kannadipoil
+2452,skipped,review,Kannan Kara
+2453,skipped,review,Kannancheri
+2454,skipped,review,Kanni Paramba
+2455,skipped,review,Kannookkara
+2458,skipped,review,Karandode
+2459,skipped,review,Karanthur
+2460,skipped,review,Karaparamba S.O
+2461,skipped,review,Karasseri
+2462,skipped,review,Karayad
+2463,skipped,review,Karingad
+2464,skipped,review,Kariyathankavu
+2466,skipped,review,Karumala
+2467,skipped,review,Karuvampoyil
+2468,skipped,review,Karuvannur
+2469,skipped,review,Karuvanthuruthy
+2470,skipped,review,Karuvasseri
+2471,skipped,review,Katalur
+2472,skipped,review,Katameri
+2473,skipped,review,Katcheri
+2474,skipped,review,Kattippara
+2475,skipped,review,Kavil
+2476,skipped,review,Kavilampara S.O
+2477,skipped,review,Kayakodi
+2478,skipped,review,Kayal
+2479,skipped,review,Kayanna Bazar
+2480,skipped,review,Kayanna S.O
+2481,skipped,review,Kayappanichi
+2482,skipped,review,Keezhariyur
+2483,skipped,review,Keezhil
+2484,skipped,review,Kilakkoth
+2485,skipped,review,Kilinnanyam
+2486,skipped,review,Kilur Meladi
+2487,skipped,review,Kinalur
+2488,skipped,review,Kizhakkumuri
+2489,skipped,review,Kizhpayur
+2490,skipped,review,Kodiyathur
+2491,skipped,review,Kodiyura
+2492,skipped,review,Kokkallur
+2494,skipped,review,Kolathara S.O
+2497,skipped,review,Kommeri
+2498,skipped,review,Kongannur
+2499,skipped,review,Konott
+2500,skipped,review,Koombara
+2501,skipped,review,Koombara Bazar
+2502,skipped,review,Koorachundu S.O
+2503,skipped,review,Koothali
+2504,skipped,review,Korothroad
+2505,skipped,review,Kotancheri
+2506,skipped,review,Kotancheri-Tamaracheri S.O
+2507,skipped,review,Kottakkal-IGL
+2508,skipped,review,Kottamparamba
+2509,skipped,review,Kottappalli
+2510,skipped,review,Kottuli
+2511,skipped,review,Kottur
+2512,skipped,review,Kotuvalli S.O
+2513,skipped,review,Koyilandi H.O
+2514,skipped,review,Kozhukkallur
+2515,skipped,review,Kudathai
+2516,skipped,review,Kudathai Bazar
+2517,skipped,review,Kuliramutty
+2518,skipped,review,Kumaranellur
+2519,skipped,review,Kundungal S.O
+2520,skipped,review,Kunduthode
+2521,skipped,review,Kuningad
+2522,skipped,review,Kunnamangalam Mini Industrial
+2523,skipped,review,Kunnamangalam S.O
+2524,skipped,review,Kunnathara
+2525,skipped,review,Kunnummakkara
+2526,skipped,review,Kuppayakode
+2527,skipped,review,Kurichagam
+2528,skipped,review,Kurikkilad
+2529,skipped,review,Kurinhaliyode
+2530,skipped,review,Kuruvangad
+2531,skipped,review,Kuruvattur
+2532,skipped,review,Kutaranni S.O
+2534,skipped,review,Kuttiadi S.O
+2535,skipped,review,Kuttikkattur
+2536,skipped,review,Kuttoth
+2537,skipped,review,Kythapoyil
+2538,skipped,review,Madappalli College S.O
+2541,skipped,review,Maikavu
+2542,skipped,review,Mailellampara
+2543,skipped,review,Makkada
+2544,skipped,review,Malaparamba S.O
+2545,skipped,review,Malayamma
+2546,skipped,review,Manasseri
+2547,skipped,review,Mandarathur
+2549,skipped,review,Manha Kadavu
+2550,skipped,review,Manipuram
+2551,skipped,review,Maniyur
+2552,skipped,review,Mankavu S.O
+2553,skipped,review,Mannankavu
+2556,skipped,review,Marudonkara
+2557,skipped,review,Mattanode
+2558,skipped,review,Mavoor S.O (Kozhikode)
+2559,skipped,review,Mayanad
+2560,skipped,review,Mayyannur
+2561,skipped,review,Meemutty
+2562,skipped,review,Melur
+2563,skipped,review,Memunda
+2564,skipped,review,Mennaniam
+2565,skipped,review,Meppayil
+2567,skipped,review,Modakkallur
+2568,skipped,review,Moilothara
+2569,skipped,review,Mokeri Nadapuram
+2570,skipped,review,Mokkam S.O
+2571,skipped,review,Moolad
+2572,skipped,review,Morikkara
+2573,skipped,review,Muchukunnu
+2574,skipped,review,Mudadi
+2575,skipped,review,Mudadi North
+2577,skipped,review,Mullambath
+2579,skipped,review,Murampathy
+2580,skipped,review,Muthappan Puzha
+2581,skipped,review,Muthukad
+2582,skipped,review,Muthuuvana
+2583,skipped,review,Muthuvadathur
+2584,skipped,review,Muthuvannacha
+2585,skipped,review,Muttancheri
+2586,skipped,review,Muttungal
+2587,skipped,review,Muttungal West
+2588,skipped,review,Muyipoth
+2590,skipped,review,Nadakavu S.O
+2591,skipped,review,Nadakkuthala
+2592,skipped,review,Nadapuram S.O
+2593,skipped,review,Naderi
+2594,skipped,review,Naduvannur S.O
+2595,skipped,review,Naduvathur
+2596,skipped,review,Nallalam S.O
+2597,skipped,review,Nanminda S.O
+2598,skipped,review,Narikkuni S.O
+2599,skipped,review,Naripetta
+2600,skipped,review,Nayar Kuzhi
+2601,skipped,review,Nedumparamba
+2602,skipped,review,Nedungottur
+2604,skipped,review,Nellicode
+2605,skipped,review,Nellika Paramba
+2607,skipped,review,Nittur
+2608,skipped,review,Nitumannur
+2609,skipped,review,Nochat
+2610,skipped,review,Nooramthode
+2611,skipped,review,NUT Street S.O
+2613,skipped,review,Omasseri
+2614,skipped,review,Omasseri S.O
+2615,skipped,review,Onchiyam
+2616,skipped,review,Oravil
+2617,skipped,review,Orkatteri S.O
+2618,skipped,review,Padanilam
+2619,skipped,review,Padiripetta
+2620,skipped,review,Palath
+2621,skipped,review,Palayad Nada
+2622,skipped,review,Paleri
+2623,skipped,review,Paleri Town
+2624,skipped,review,Pallikara
+2625,skipped,review,Panangad QDI
+2626,skipped,review,Pannicode
+2627,skipped,review,Pannikkottur
+2628,skipped,review,Pantheerankavu S.O
+2629,skipped,review,Parakkadavu S.O
+2630,skipped,review,Parambil
+2631,skipped,review,Parannur
+2632,skipped,review,Parappanpoyil
+2634,skipped,review,Paropadi
+2635,skipped,review,Pasukkadavu
+2636,skipped,review,Pathiyarakkara
+2637,skipped,review,Pavandur
+2638,skipped,review,Payimbra
+2639,skipped,review,Payyoli Angadi S.O
+2641,skipped,review,Pazhur
+2644,skipped,review,Perode
+2645,skipped,review,Perumanna
+2646,skipped,review,Perumpally
+2647,skipped,review,Perumukham
+2648,skipped,review,Peruvannamuzhi S.O
+2649,skipped,review,Peruvattur
+2650,skipped,review,Peruvayal
+2651,skipped,review,Pilasseri
+2652,skipped,review,Pokkunnu
+2653,skipped,review,Ponmeri Parambil
+2654,skipped,review,Ponnamkayam
+2655,skipped,review,Poolakkul
+2656,skipped,review,Poothampara
+2657,skipped,review,Poovaranthod
+2658,skipped,review,Poovattu Paramba
+2659,skipped,review,Poozhithode
+2660,skipped,review,Puduppadi S.O
+2661,skipped,review,Puduppanam S.O
+2662,skipped,review,Puliyavil
+2663,skipped,review,Pulluram Para
+2664,skipped,review,Punath
+2665,skipped,review,Punnakkal
+2666,skipped,review,Punnasseri
+2667,skipped,review,Punnur - Cherupalam
+2668,skipped,review,Purakkad
+2669,skipped,review,Purameri S.O
+2670,skipped,review,Puthiya Nirathu
+2671,skipped,review,Puthiyangadi S.O
+2674,skipped,review,Puthur- Kotuvalli
+2675,skipped,review,Quilandibazar S.O
+2677,skipped,review,Rayarangoth
+2678,skipped,review,Santhi Nagar
+2679,skipped,review,Siddhasamaj
+2680,skipped,review,Sreerama Krishna Mission
+2681,skipped,review,ST.Vincent Colony
+2682,skipped,review,Talayad
+2683,skipped,review,Tali S.O
+2684,skipped,review,Taliyil
+2685,skipped,review,Tamaracheri S.O
+2686,skipped,review,Thachampoyil
+2687,skipped,review,Thalakolathur S.O
+2688,skipped,review,Thambalamanna
+2689,skipped,review,Thanakottur
+2690,skipped,review,Thandorapara
+2691,skipped,review,Tharopoyil
+2692,skipped,review,Theyyappara
+2693,skipped,review,Thinur
+2694,skipped,review,Thiruthiyad
+2695,skipped,review,Thiruvallur S.O
+2696,skipped,review,Thodannur
+2697,skipped,review,Thuruthiyad
+2698,skipped,review,Thuvakkode
+2699,skipped,review,Tikkoti S.O
+2700,skipped,review,Tiruvambadi S.O
+2701,skipped,review,Tiruvangoor
+2702,skipped,review,Tiruvannur
+2703,skipped,review,Tiruvannur Nada S.O
+2704,skipped,review,Tiruvode
+2705,skipped,review,Tuneri S.O
+2706,skipped,review,Ulliyeri
+2707,skipped,review,Unnikulam S.O
+2708,skipped,review,Urallur
+2709,skipped,review,Vadakara Beach S.O
+2710,skipped,review,Vadakara H.O
+2711,skipped,review,Vaidyarangadi
+2712,skipped,review,Vakayad
+2713,skipped,review,Valayam S.O
+2714,skipped,review,Valiyaparamba
+2715,skipped,review,Valliyad
+2716,skipped,review,Vanimal
+2717,skipped,review,Vannathichira
+2719,skipped,review,Vatayam
+2720,skipped,review,Vattoli
+2721,skipped,review,Vattoli Bazar
+2722,skipped,review,Vavad
+2723,skipped,review,Vayalada
+2724,skipped,review,Vayikkilassery
+2725,skipped,review,Velancode
+2726,skipped,review,Velimanna
+2727,skipped,review,Vellalasseri
+2728,skipped,review,Vellayikkode
+2729,skipped,review,Vellayil S.O
+2730,skipped,review,Velliparamba
+2731,skipped,review,Velom
+2732,skipped,review,Velom Peruvayal
+2733,skipped,review,Velur West
+2734,skipped,review,Venappara
+2735,skipped,review,Vengalam
+2737,skipped,review,Vilangad
+2738,skipped,review,Villyappalli S.O
+2739,skipped,review,Vishnumangalam
+2740,skipped,review,Vrindavan Colony
+2741,skipped,review,West Hill Beach S.O
+2742,skipped,review,West Hill Chungam
+2743,skipped,review,West Hill S.O
+2744,skipped,review,Abdurahiman Nagar S.O
+2745,skipped,review,Adakkakundu
+2746,skipped,review,Akkaparamba
+2748,skipped,review,Alathiyur
+2749,skipped,review,Aliparamba
+2751,skipped,review,Amarambalam South
+2752,skipped,review,Amayur
+2753,skipped,review,Ambalakkadavu
+2754,skipped,review,Anjapura
+2755,skipped,review,Areacode S.O
+2756,skipped,review,Arimanal
+2757,skipped,review,Arimbra
+2759,skipped,review,Ariyallur S.O
+2760,skipped,review,Arkkuparamba
+2761,skipped,review,Athalur
+2762,skipped,review,Athavanad
+2763,skipped,review,Athrisseri
+2764,skipped,review,Aurvacode
+2765,skipped,review,Ayankalam
+2766,skipped,review,Ayikkarapadi
+2767,skipped,review,Ayilakkad
+2769,skipped,review,Azhinjilam
+2770,skipped,review,Bettath Pudiangadi S.O
+2771,skipped,review,Bhoodan Colony
+2772,skipped,review,Biyyam
+2773,skipped,review,Calicut Airport S.O
+2774,skipped,review,Calicut University S.O
+2775,skipped,review,Chamravattom
+2776,skipped,review,Chandakkunnu
+2777,skipped,review,Chappanangadi
+2778,skipped,review,Chathallur
+2779,skipped,review,Chathangottupuram
+2780,skipped,review,Chattipparamba
+2782,skipped,review,Chelembra S.O
+2783,skipped,review,Chembrassei
+2784,skipped,review,Chembrasseri East
+2785,skipped,review,Chemmalasseri
+2786,skipped,review,Chemmaniyode
+2787,skipped,review,Chemmarakkattur
+2788,skipped,review,Chenakkalangadi
+2789,skipped,review,Chengottur
+2790,skipped,review,Chennara
+2791,skipped,review,Cherakkaparamba
+2792,skipped,review,Cheriyamundam
+2793,skipped,review,Cherukara S.O
+2794,skipped,review,Cherumukku
+2795,skipped,review,Cherur
+2796,skipped,review,Cherushola
+2797,skipped,review,Cheruvallur
+2798,skipped,review,Cheruvayur S.O
+2799,skipped,review,Chettipadi S.O
+2800,skipped,review,Chettippadam
+2801,skipped,review,Chikkode
+2802,skipped,review,Chirayil
+2803,skipped,review,Chokkad
+2804,skipped,review,Chullippara
+2805,skipped,review,Chulliyode
+2806,skipped,review,Chungathara S.O
+2807,skipped,review,Codacal
+2808,skipped,review,Downhill S.O
+2809,skipped,review,Edakkara-Nilambur S.O
+2810,skipped,review,Edapal S.O
+2811,skipped,review,Edapatta
+2812,skipped,review,Edarikode S.O
+2813,skipped,review,Edavanna S.O
+2814,skipped,review,Edayattur
+2815,skipped,review,Edayur
+2816,skipped,review,Edayur North
+2817,skipped,review,Edivanna
+2818,skipped,review,Elad
+2819,skipped,review,Elankur
+2820,skipped,review,Eramangalam S.O
+2821,skipped,review,Eranhikode
+2822,skipped,review,Eranhimangad
+2824,skipped,review,Erumamunda
+2825,skipped,review,Ezhupathekkar
+2826,skipped,review,Gramam
+2827,skipped,review,Hajiarpalli
+2831,skipped,review,Iringattiri
+2832,skipped,review,Iringavur
+2833,skipped,review,Irumbuzhi
+2834,skipped,review,Iruvetti
+2835,skipped,review,Iswaramangalam
+2836,skipped,review,Kadalundinagaram S.O
+2837,skipped,review,Kadambode
+2838,skipped,review,Kadampuzha S.O
+2839,skipped,review,Kadancheri
+2840,skipped,review,Kadannamanna
+2841,skipped,review,Kadavanad
+2842,skipped,review,Kadungapurm
+2844,skipped,review,Kaladi-MLP S.O
+2846,skipped,review,Kalkundu
+2847,skipped,review,Kallarmangalam
+2848,skipped,review,Kalpakancheri S.O
+2849,skipped,review,Kambalakallu
+2850,skipped,review,Kanhiramukku S.O
+2851,skipped,review,Kanmanam
+2852,skipped,review,Kanmanam-Thekkummuri
+2854,skipped,review,Kannamangalam West
+2855,skipped,review,Kannamvettikavu
+2856,skipped,review,Kannattipadi
+2857,skipped,review,Kappil
+2858,skipped,review,Karad
+2859,skipped,review,Karad Paramba
+2860,skipped,review,Karakkode
+2861,skipped,review,Karakkunnu
+2862,skipped,review,Karapuram
+2863,skipped,review,Karekkad
+2864,skipped,review,Karippol
+2865,skipped,review,Karippur
+2867,skipped,review,Karukathiruthy
+2869,skipped,review,Karumarakkad
+2870,skipped,review,Karuvambram S.O
+2871,skipped,review,Karuvambram West
+2872,skipped,review,Karuvarakundu S.O
+2873,skipped,review,Kavalamukkatta
+2874,skipped,review,Kavancheri
+2875,skipped,review,Kavanur
+2876,skipped,review,Kerala Estate
+2877,skipped,review,Keraladheeswarapuram
+2878,skipped,review,Kizhakkumpadam
+2879,skipped,review,Kizhattur
+2880,skipped,review,Kizhuparamba
+2881,skipped,review,Klari
+2882,skipped,review,Kodinhi S.O
+2883,skipped,review,Kodur-Malabar S.O
+2884,skipped,review,Kokkur S.O
+2885,skipped,review,Kolakkattuchali
+2886,skipped,review,Kolaparamba S.O
+2887,skipped,review,Kolathur-MLP S.O
+2888,skipped,review,Kololamba
+2890,skipped,review,Koomankulam
+2891,skipped,review,Koorad
+2892,skipped,review,Kooriyad
+2893,skipped,review,Koottil
+2894,skipped,review,Kotakkad
+2895,skipped,review,Kottakkal S.O
+2896,skipped,review,Kottilangadi S.O
+2897,skipped,review,Kumminiparamba
+2899,skipped,review,Kunnappally
+2900,skipped,review,Kunnummalpotti
+2901,skipped,review,Kuruga
+2902,skipped,review,Kurumbalangode
+2903,skipped,review,Kurumbathur
+2904,skipped,review,Kuruvambalam
+2905,skipped,review,Kuttathy
+2906,skipped,review,Kuttayi S.O
+2907,skipped,review,Kuttippala
+2908,skipped,review,Kuttippuram S.O
+2909,skipped,review,Kuttippuram-Kottakkal
+2910,skipped,review,Kuttur North
+2911,skipped,review,Kuzhimanna S.O
+2912,skipped,review,Maithra
+2913,skipped,review,Makkaraparamba S.O
+2914,skipped,review,Malappuram Civil Station S.O
+2916,skipped,review,Mampad College
+2917,skipped,review,Mampad S.O
+2918,skipped,review,Mampattumoola
+2919,skipped,review,Mampuram
+2920,skipped,review,Manalaya
+2921,skipped,review,Mangalam-MLP S.O
+2922,skipped,review,Mangattiri
+2923,skipped,review,Manhappatta
+2924,skipped,review,Manimooly S.O
+2925,skipped,review,Manjeri Bazar S.O
+2926,skipped,review,Manjeri College S.O
+2927,skipped,review,Manjeri-KLA H.O
+2928,skipped,review,Mankada Pallippuram
+2929,skipped,review,Mankada S.O
+2930,skipped,review,Mannarmala
+2931,skipped,review,Mannathipoyil
+2932,skipped,review,Marakkara
+2933,skipped,review,Marancheri S.O
+2934,skipped,review,Mariyad
+2935,skipped,review,Marutha
+2936,skipped,review,Mattarakkal
+2937,skipped,review,Mattathur
+2938,skipped,review,Meenadathur
+2939,skipped,review,Melangadi
+2941,skipped,review,Melmuri
+2942,skipped,review,Meppadam
+2943,skipped,review,Modapoika
+2945,skipped,review,Mookkuthala S.O
+2946,skipped,review,Mooniyur S.O
+2947,skipped,review,Moonniyur South
+2948,skipped,review,Moorkkanad
+2949,skipped,review,Moothedam
+2950,skipped,review,Morayur
+2951,skipped,review,Mudur
+2952,skipped,review,Munda
+2955,skipped,review,Munduparmba S.O
+2956,skipped,review,Muthuparamba
+2957,skipped,review,Muthuvallur
+2958,skipped,review,Muttanur
+2959,skipped,review,Naduvath
+2961,skipped,review,Nallanthanni
+2962,skipped,review,Nambooripotty
+2963,skipped,review,Nannambra
+2964,skipped,review,Nannamukku S.O
+2965,skipped,review,Nannamukku South
+2966,skipped,review,Nariparamba
+2967,skipped,review,Narukara
+2968,skipped,review,Nediyirippu
+2969,skipped,review,Neduva
+2970,skipped,review,Neelancheri
+2971,skipped,review,Nellikuth
+2972,skipped,review,Nilambur RS S.O
+2974,skipped,review,Niramaruthur S.O
+2975,skipped,review,Olakara
+2976,skipped,review,Olamathil
+2977,skipped,review,Olavattur
+2978,skipped,review,Olukur
+2979,skipped,review,Omachapuzha
+2980,skipped,review,Omanur
+2981,skipped,review,Oorakam Kizhumuri
+2982,skipped,review,Oorakam Melmuri
+2983,skipped,review,Othalur West
+2984,skipped,review,Othukkungal S.O
+2985,skipped,review,Ozhur
+2986,skipped,review,Pachattiri
+2987,skipped,review,Padinharekkara
+2988,skipped,review,Padinhattumuri
+2989,skipped,review,Padirikode
+2990,skipped,review,Padiripadam
+2991,skipped,review,Palachode
+2993,skipped,review,Palakkalvetta
+2994,skipped,review,Palapetty
+2995,skipped,review,Palathole
+2996,skipped,review,Palemad
+2997,skipped,review,Palengara
+2998,skipped,review,Pallikkal
+2999,skipped,review,Pallikuth
+3000,skipped,review,Panampilavu
+3001,skipped,review,Panangattur
+3002,skipped,review,Pandallur
+3003,skipped,review,Pandallur Hills
+3004,skipped,review,Pandamangalam
+3005,skipped,review,Pandikkad S.O
+3006,skipped,review,Panga
+3007,skipped,review,Panga Chendy
+3008,skipped,review,Panga South
+3009,skipped,review,Pannippara
+3010,skipped,review,Pantarangadi
+3011,skipped,review,Pappinippara
+3012,skipped,review,Parambilpeedika
+3013,skipped,review,Parammalangadi
+3014,skipped,review,Parappur
+3015,skipped,review,Paravanna S.O
+3016,skipped,review,Pariyapuram
+3018,skipped,review,Parpanangadi S.O
+3019,skipped,review,Pathaikara
+3020,skipped,review,Pathappiriyam
+3021,skipped,review,Pathar
+3022,skipped,review,Pathayakallu
+3023,skipped,review,Pathiriyal
+3024,skipped,review,Pattarkadavu
+3025,skipped,review,Pattikkad S.O
+3026,skipped,review,Payinkanniyur
+3027,skipped,review,Payyanad
+3029,skipped,review,Pazhanji-MLP
+3031,skipped,review,Perakamanna
+3032,skipped,review,Perasannur
+3033,skipped,review,Perimbalam
+3034,skipped,review,Perintalmanna Bazar S.O
+3035,skipped,review,Perintalmanna S.O
+3036,skipped,review,Perinthattiri
+3037,skipped,review,Perumbadappu S.O
+3038,skipped,review,Perumparamba
+3039,skipped,review,Peruparamba-Ugrapuram
+3040,skipped,review,Peruvallur
+3041,skipped,review,Pidavannur
+3042,skipped,review,Polpakara
+3043,skipped,review,Ponani H.O
+3044,skipped,review,Ponani Nagaram S.O
+3045,skipped,review,Ponani South S.O
+3046,skipped,review,Ponmala
+3047,skipped,review,Ponmundam S.O
+3048,skipped,review,Ponniyakurissi
+3050,skipped,review,Pookkottumpadam S.O
+3051,skipped,review,Pookkottur S.O
+3052,skipped,review,Pookottumanna
+3053,skipped,review,Poolamanna
+3054,skipped,review,Poongode
+3055,skipped,review,Poonthavanam
+3056,skipped,review,Poovathikkal
+3058,skipped,review,Poyilisseri
+3059,skipped,review,Puducode - Feroke
+3060,skipped,review,Puduppalli
+3062,skipped,review,Pulikkal S.O
+3063,skipped,review,Puliyakkode
+3064,skipped,review,Pullancheri
+3066,skipped,review,Pulliparamba
+3067,skipped,review,Pullippadam
+3068,skipped,review,Pulpatta
+3070,skipped,review,Punnappala
+3072,skipped,review,Puramannur
+3073,skipped,review,Puranga
+3074,skipped,review,Purathur
+3075,skipped,review,Puthanangadi
+3076,skipped,review,Puthiyakadappuram
+3078,skipped,review,Puthur -Kottakkal
+3079,skipped,review,Puthur-Pallikkal
+3080,skipped,review,Puzhakkattiri
+3081,skipped,review,Ramankuth
+3083,skipped,review,Randathani S.O
+3084,skipped,review,Sugapuram
+3085,skipped,review,T.K.Colony
+3086,skipped,review,Talekode
+3087,skipped,review,Talekode West
+3088,skipped,review,Tanalur S.O
+3089,skipped,review,Tanur Nagaram
+3090,skipped,review,Tanur-MBR S.O
+3092,skipped,review,Tavanur-Feroke
+3093,skipped,review,Tayyalingal S.O
+3094,skipped,review,Tenhipalam S.O
+3095,skipped,review,Thachinganadam
+3096,skipped,review,Thalakkadathur S.O
+3097,skipped,review,Tharis
+3098,skipped,review,Thekkankuttur
+3100,skipped,review,Thelakkad
+3101,skipped,review,Thennala
+3102,skipped,review,Theyyathumpadam
+3103,skipped,review,Thootha
+3104,skipped,review,Thottilangadi
+3105,skipped,review,Thottumukkam
+3106,skipped,review,Thurakkal
+3107,skipped,review,Tirunavaya S.O
+3108,skipped,review,Tirur East Bazar S.O
+3109,skipped,review,Tirur(Kerala) H.O
+3110,skipped,review,Tirurangadi Bazar S.O
+3111,skipped,review,Tirurangadi S.O
+3112,skipped,review,Tirurkad
+3113,skipped,review,Tiruvali
+3114,skipped,review,Tolavanur
+3115,skipped,review,Trikkalangode
+3116,skipped,review,Trikkanapuram
+3117,skipped,review,Trikkandiyur S.O
+3118,skipped,review,Trippanachi
+3119,skipped,review,Triprangode S.O
+3120,skipped,review,Tuvvur S.O
+3121,skipped,review,Ullanam
+3122,skipped,review,Ullanam North
+3123,skipped,review,Uppada
+3124,skipped,review,Urangattiri
+3126,skipped,review,Vadakkumbram
+3127,skipped,review,Vadakkumpadam
+3128,skipped,review,Vadapuram
+3129,skipped,review,Vakkad
+3130,skipped,review,Vakkethodi
+3131,skipped,review,Valakolam S.O
+3132,skipped,review,Valambur
+3133,skipped,review,Valamkulam
+3134,skipped,review,Valancheri S.O
+3136,skipped,review,Valavannur
+3137,skipped,review,Valillapuzha
+3138,skipped,review,Valiyakunnu
+3140,skipped,review,Valiyora
+3141,skipped,review,Vallikkapatta
+3142,skipped,review,Vallikkunnu
+3143,skipped,review,Vallikkunnu North
+3145,skipped,review,Valluvangad
+3146,skipped,review,Valluvangad South
+3147,skipped,review,Vaniyambalam S.O
+3148,skipped,review,Vattalur
+3149,skipped,review,Vattamkulam S.O
+3150,skipped,review,Vazhakkad S.O
+3151,skipped,review,Vazhayur
+3153,skipped,review,Vazhenkada
+3154,skipped,review,Vazhikkadavu
+3155,skipped,review,Veliankode S.O
+3157,skipped,review,Velimukku South
+3158,skipped,review,Vellachal
+3159,skipped,review,Vellayur
+3160,skipped,review,Vellila
+3161,skipped,review,Velliyanchery
+3164,skipped,review,Vengalur
+3165,skipped,review,Vengara MLP S.O
+3167,skipped,review,Venniyur
+3168,skipped,review,Vettathur
+3169,skipped,review,Vettilappara
+3170,skipped,review,Vettom
+3171,skipped,review,Vettom-Pallippuram
+3172,skipped,review,Vilayil
+3173,skipped,review,Vyrancode
+3177,skipped,review,Akalur
+3178,skipped,review,Akathethara
+3179,skipped,review,Alampallam
+3181,skipped,review,Alangad
+3182,skipped,review,Alathur MBR H.O
+3185,skipped,review,Anjumoorthy S.O
+3186,skipped,review,Ariyur
+3187,skipped,review,Athicode
+3188,skipped,review,Athipotta
+3190,skipped,review,Attempathy
+3191,skipped,review,Ayakkad
+3192,skipped,review,Ayalur S.O
+3194,skipped,review,Bhimanad
+3195,skipped,review,Chalavara S.O
+3196,skipped,review,Chalisseri S.O
+3197,skipped,review,Chaliyattiri
+3198,skipped,review,Chandramala Estate
+3199,skipped,review,Chandranagar S.O
+3200,skipped,review,Chandrapuram
+3201,skipped,review,Chandrasekharapuram
+3202,skipped,review,Changileri
+3205,skipped,review,Chavadiyur
+3206,skipped,review,Chembra
+3207,skipped,review,Chennangad
+3209,skipped,review,Cheramangalam
+3210,skipped,review,Cherambattakavu
+3211,skipped,review,Cheraya
+3212,skipped,review,Cherottur
+3214,skipped,review,Cherukattupulam
+3215,skipped,review,Cherukode
+3217,skipped,review,Cherukutangad
+3218,skipped,review,Cherumundasseri
+3219,skipped,review,Chethallur
+3220,skipped,review,Chimbukat
+3221,skipped,review,Chindaki
+3222,skipped,review,Chithali
+3224,skipped,review,Chittilancheri S.O
+3225,skipped,review,Chittur -Agali
+3226,skipped,review,Chittur College S.O
+3227,skipped,review,Chittur Courts
+3228,skipped,review,Chittur PG S.O
+3229,skipped,review,Chokkanathapuram S.O
+3231,skipped,review,Chulanur
+3234,skipped,review,Coyalmanna S.O
+3235,skipped,review,Dhoni
+3236,skipped,review,Edakode(Pavukonam)
+3237,skipped,review,Edathanttukara
+3238,skipped,review,Edathara S.O
+3239,skipped,review,Eduppukulam
+3240,skipped,review,Elakkad
+3241,skipped,review,Elambulasseri
+3242,skipped,review,Elapulli S.O
+3243,skipped,review,Elapulli South
+3245,skipped,review,Elavancheri
+3246,skipped,review,Erattakulam Alathur
+3247,skipped,review,Erattakulam
+3248,skipped,review,Eravakkad
+3249,skipped,review,Erimayur S.O
+3250,skipped,review,Eruttenpadi
+3251,skipped,review,Etapalam
+3252,skipped,review,Ettanur S.O
+3253,skipped,review,Ezhuvanthala
+3254,skipped,review,Gandhi Seva Sadan
+3255,skipped,review,Ganeshgiri S.O
+3256,skipped,review,Govindapuram
+3257,skipped,review,Irimbakachola
+3259,skipped,review,Jellipara
+3260,skipped,review,K a Samajam
+3261,skipped,review,Kacheriparamba
+3262,skipped,review,Kadambur S.O (Palakkad)
+3263,skipped,review,Kadukkamkunnu
+3264,skipped,review,Kaipuram
+3265,skipped,review,Kairady
+3266,skipped,review,Kaithachira
+3267,skipped,review,Kakkayur S.O
+3268,skipped,review,Kalapatti
+3269,skipped,review,Kalkandi
+3270,skipped,review,Kalladathur
+3271,skipped,review,Kalladikode S.O
+3272,skipped,review,Kalladipatta S.O
+3273,skipped,review,Kallamala
+3274,skipped,review,Kallekkad
+3275,skipped,review,Kallekulangara S.O
+3276,skipped,review,Kallepulli
+3277,skipped,review,Kallipadam
+3278,skipped,review,Kallur-Palakkad
+3280,skipped,review,Kalpathi S.O
+3281,skipped,review,Kanakkanthuruthy
+3282,skipped,review,Kanayam
+3283,skipped,review,Kandamangalam
+3284,skipped,review,Kanhikulam
+3285,skipped,review,Kanhirapuzha DAM
+3286,skipped,review,Kanhirapuzha S.O
+3287,skipped,review,Kanimangalam
+3288,skipped,review,Kanjikode IND. Estate
+3289,skipped,review,Kanjikode S.O
+3290,skipped,review,Kanjikode West S.O
+3291,skipped,review,Kannadi S.O
+3292,skipped,review,Kannambra S.O
+3293,skipped,review,Kannanur
+3294,skipped,review,Kanniampuram S.O
+3295,skipped,review,Kannimari
+3296,skipped,review,Kappur
+3297,skipped,review,Karakurissi S.O
+3299,skipped,review,Karambathur
+3300,skipped,review,Karara
+3301,skipped,review,Karattukurissi
+3302,skipped,review,Karimba S.O
+3304,skipped,review,Karingarapully
+3305,skipped,review,Karinkayam
+3306,skipped,review,Karippali
+3307,skipped,review,Karippode
+3308,skipped,review,Kariyamkode
+3309,skipped,review,Karkitamkunnu
+3311,skipped,review,Katambazhipuram S.O
+3312,skipped,review,Kattukulam
+3313,skipped,review,Kattukulam South
+3314,skipped,review,Kattusseri
+3315,skipped,review,Kavalappara S.O
+3316,skipped,review,Kavalpad
+3317,skipped,review,Kavasseri S.O
+3318,skipped,review,Kavundikkal
+3319,skipped,review,Kayiliad
+3320,skipped,review,Kazhani
+3321,skipped,review,Keralasseri S.O
+3322,skipped,review,Kilakkancheri S.O
+3323,skipped,review,Kilakkumbram
+3324,skipped,review,Kilmuri
+3325,skipped,review,Kinasseri
+3326,skipped,review,Kinavallur
+3328,skipped,review,Kizhayur
+3329,skipped,review,Kizhur
+3331,skipped,review,Kodumunda
+3332,skipped,review,Koduntharapully
+3333,skipped,review,Koduvayur Agraharam
+3334,skipped,review,Koduvayur S.O
+3335,skipped,review,Kolikkottusseri
+3336,skipped,review,Kollengode R.S
+3337,skipped,review,Kollengode S.O
+3338,skipped,review,Kollengode West
+3339,skipped,review,Kondurkara
+3340,skipped,review,Kongad S.O
+3341,skipped,review,Konikazhi
+3342,skipped,review,Koonathara
+3343,skipped,review,Koottala
+3344,skipped,review,Koranchira
+3345,skipped,review,Kotambu S.O
+3346,skipped,review,Kothachira
+3347,skipped,review,Kottapadam(TTL)
+3349,skipped,review,Kottathara
+3350,skipped,review,Kottayi S.O
+3351,skipped,review,Kottekkad S.O
+3352,skipped,review,Kottopadam
+3353,skipped,review,Kozhalmannam Agraharam
+3355,skipped,review,Kozhipara S.O
+3356,skipped,review,Kudallur
+3357,skipped,review,Kudallur S.O
+3359,skipped,review,Kulakkattukurissi
+3360,skipped,review,Kulappulli
+3361,skipped,review,Kulukkallur S.O
+3362,skipped,review,Kumaramputhur
+3363,skipped,review,Kumaranellur S.O
+3364,skipped,review,Kumbidi S.O
+3365,skipped,review,Kundalasseri
+3366,skipped,review,Kundurkunnu
+3367,skipped,review,Kunduvampadam
+3368,skipped,review,Kunisseri S.O
+3369,skipped,review,Kunnamkattupathy
+3370,skipped,review,Kunnathurmedu S.O
+3373,skipped,review,Kuttanasseri
+3374,skipped,review,Kuttanur S.O
+3375,skipped,review,Kuttipallam
+3376,skipped,review,Lakkidi S.O
+3377,skipped,review,Mala
+3378,skipped,review,Malamalkkavu
+3379,skipped,review,Malampuzha DAM S.O
+3380,skipped,review,Manappadam
+3381,skipped,review,Mangalam DAM
+3382,skipped,review,Mangalam(OPM)
+3384,skipped,review,Manikkasseri
+3385,skipped,review,Manisseri S.O
+3386,skipped,review,Mankarai R.S
+3387,skipped,review,Mankarai S.O
+3388,skipped,review,Mankurussi
+3389,skipped,review,Mannalur
+3390,skipped,review,Mannampatta
+3391,skipped,review,Mannanur
+3392,skipped,review,Mannapra S.O
+3393,skipped,review,Mannarkad College S.O
+3394,skipped,review,Mannarkkad S.O
+3395,skipped,review,Mannengode
+3396,skipped,review,Mannur S.O (Palakkad)
+3397,skipped,review,Mannur West
+3399,skipped,review,Marayamangalam South
+3400,skipped,review,Marudarode
+3402,skipped,review,Mathur Agraharam
+3403,skipped,review,Mathur PG S.O
+3404,skipped,review,Mattathukad
+3405,skipped,review,Meenakshipuram S.O
+3406,skipped,review,Meenkara DAM
+3407,skipped,review,Melarcode S.O
+3408,skipped,review,Melepattambi S.O
+3411,skipped,review,Menonpara S.O
+3412,skipped,review,MET IND Nagar
+3413,skipped,review,Mezhathur
+3414,skipped,review,Moonnekkar
+3415,skipped,review,Moothanthara
+3416,skipped,review,Mucheeri
+3417,skipped,review,Mudappallur S.O
+3418,skipped,review,Mudukurissi
+3419,skipped,review,Muduthala
+3420,skipped,review,Mukkali
+3421,skipped,review,Mulangot
+3422,skipped,review,Mulanhur
+3423,skipped,review,Mulayankavu
+3424,skipped,review,Mundakkottukurissi
+3425,skipped,review,Mundur Palakkad S.O
+3427,skipped,review,Muthalamada S.O
+3428,skipped,review,Muttikulangara S.O
+3429,skipped,review,Naduvathupara
+3430,skipped,review,Naduvattom S.O
+3431,skipped,review,Nagalassery
+3432,skipped,review,Nagaripuram
+3433,skipped,review,Nallepilly S.O
+3434,skipped,review,Nambullipura
+3435,skipped,review,Nanniode
+3437,skipped,review,Nattukal S.O
+3438,skipped,review,Nechur
+3441,skipped,review,Nelliampathy
+3442,skipped,review,Nellikattiri
+3444,skipped,review,Nemmara Old Village
+3446,skipped,review,Nenmeni
+3447,skipped,review,Newkalpathy
+3448,skipped,review,Nhangattiri
+3449,skipped,review,Nochulli
+3450,skipped,review,Nochupulli
+3451,skipped,review,Nurani Agraharam
+3452,skipped,review,Nurani S.O
+3453,skipped,review,Olalapadi
+3454,skipped,review,Olasseri
+3455,skipped,review,Olavakkot H.O
+3456,skipped,review,Olinkadavu
+3457,skipped,review,Olivemount
+3458,skipped,review,Othalur - TTL
+3460,skipped,review,Padagiri
+3461,skipped,review,Padur-Kavasseri
+3462,skipped,review,Palakayam
+3463,skipped,review,Palakkad City S.O
+3464,skipped,review,Palakkad Collectorate S.O
+3465,skipped,review,Palakkad College S.O
+3466,skipped,review,Palakkad Engineering College S.O
+3467,skipped,review,Palakkad Fort S.O
+3469,skipped,review,Palakkad Industrial Estate
+3470,skipped,review,Palakuzhy
+3471,skipped,review,Palampalakode S.O
+3472,skipped,review,Palaniyarpalayam
+3473,skipped,review,Palappuram S.O
+3474,skipped,review,Pallanchathanur
+3475,skipped,review,Pallassana S.O
+3476,skipped,review,Pallatheri
+3477,skipped,review,Pallavur S.O
+3479,skipped,review,Pallikurup
+3480,skipped,review,Pallipuram PG S.O
+3481,skipped,review,Pallipuram S.O (Palakkad)
+3482,skipped,review,Palode
+3483,skipped,review,Paloor
+3484,skipped,review,Pampampallam
+3486,skipped,review,Panamanna South
+3487,skipped,review,Panangattiri
+3488,skipped,review,Panayur
+3490,skipped,review,Panniankara
+3491,skipped,review,Panniyamkurissi
+3492,skipped,review,Parambikulam S.O
+3493,skipped,review,Parasseri
+3494,skipped,review,Parassikkal
+3495,skipped,review,Parli PG S.O
+3496,skipped,review,Parudur
+3497,skipped,review,Paruthipra
+3498,skipped,review,Paruthipulli S.O
+3499,skipped,review,Paruvasseri
+3501,skipped,review,Pattambi S.O
+3502,skipped,review,Pattancheri S.O
+3504,skipped,review,Payyalur
+3505,skipped,review,Payyanadam
+3506,skipped,review,Perimbadari S.O
+3507,skipped,review,Peringannur
+3508,skipped,review,Peringode S.O
+3509,skipped,review,Peringottukurussi S.O
+3510,skipped,review,Perinkulam S.O
+3511,skipped,review,Perinkunnu
+3513,skipped,review,Perumudiyur
+3514,skipped,review,Perur-OPM S.O
+3515,skipped,review,Peruvemba S.O
+3516,skipped,review,Pirayiri
+3517,skipped,review,Polpulli S.O
+3518,skipped,review,Pombilaya
+3519,skipped,review,Pombra
+3520,skipped,review,Poonchola
+3521,skipped,review,Pothundy DAM
+3523,skipped,review,Pudanur
+3524,skipped,review,Pudiyankam S.O
+3525,skipped,review,Pudunagaram S.O
+3526,skipped,review,Puduppariyaram S.O
+3527,skipped,review,Pudur
+3528,skipped,review,Pudusseri
+3529,skipped,review,Pulappatta S.O
+3530,skipped,review,Pulasseri S.O
+3531,skipped,review,Pulinelly
+3532,skipped,review,Puliyanamkunnu
+3533,skipped,review,Pullisseri
+3534,skipped,review,Pullode
+3536,skipped,review,Puthucode S.O
+3538,skipped,review,Ramasseri
+3539,skipped,review,RVP Pudur
+3540,skipped,review,S G Press S.O
+3541,skipped,review,Sankaramangalam
+3542,skipped,review,Sekharipuram S.O
+3543,skipped,review,Sholayur-PKD
+3545,skipped,review,Sitharkunda
+3546,skipped,review,Sreeramakrishnanagar
+3548,skipped,review,Tachampara S.O
+3549,skipped,review,Tadukkasseri
+3550,skipped,review,Tarur
+3551,skipped,review,Taruvakonam
+3552,skipped,review,Tattamangalam S.O
+3553,skipped,review,Tattamangalam South S.O
+3554,skipped,review,Tenari
+3555,skipped,review,Tenkara
+3556,skipped,review,Tenur
+3557,skipped,review,Thachangad
+3558,skipped,review,Thakke Vavannur
+3559,skipped,review,Thalakkasseri
+3560,skipped,review,Thanneercode
+3561,skipped,review,Thannilapuram
+3562,skipped,review,Thannisseri
+3563,skipped,review,Thathanampully
+3564,skipped,review,Thavalam
+3565,skipped,review,Thekkedesam
+3566,skipped,review,Thekkegramam S.O
+3567,skipped,review,Thekkepotta
+3568,skipped,review,Thekkumuri (CPL)
+3569,skipped,review,Thenkurussi S.O
+3570,skipped,review,Thirumittakode
+3571,skipped,review,Thirunayanapuram
+3572,skipped,review,Thiruvalathur
+3573,skipped,review,Thiruvaliad
+3575,skipped,review,Thiruvegapura S.O
+3576,skipped,review,Thottakkara S.O
+3577,skipped,review,Thrikallur
+3578,skipped,review,Tirunilayi
+3579,skipped,review,Tiruvalamkunnu
+3580,skipped,review,Tolanur S.O
+3581,skipped,review,Trikkatiri S.O
+3582,skipped,review,Trithala S.O
+3583,skipped,review,Tunacadavu
+3584,skipped,review,Ummanazhi
+3585,skipped,review,Uppukulam
+3586,skipped,review,Vadakanthara S.O
+3588,skipped,review,Vadanamkurussi
+3589,skipped,review,Vadasseri
+3590,skipped,review,Vadavannur S.O
+3591,skipped,review,Vakkadapuram
+3592,skipped,review,Valambillimangalam
+3593,skipped,review,Vallanghy
+3594,skipped,review,Vallapuzha S.O
+3595,skipped,review,Vallikkode
+3596,skipped,review,Vandali S.O
+3597,skipped,review,Vandithavalam S.O
+3598,skipped,review,Vaniamkulam S.O
+3599,skipped,review,Vannamada
+3600,skipped,review,Varode
+3601,skipped,review,Varode-Kottayi
+3602,skipped,review,Vattamannapuram
+3603,skipped,review,Vattekkad
+3604,skipped,review,Vavulliapuram
+3605,skipped,review,Vazhumbram
+3607,skipped,review,Veetampara
+3608,skipped,review,Velanthavalam
+3609,skipped,review,Velikkad
+3611,skipped,review,Vemballur
+3612,skipped,review,Vengasseri S.O
+3613,skipped,review,Vengodi
+3614,skipped,review,Verkoli
+3616,skipped,review,Vilathur
+3617,skipped,review,Vilayannur
+3618,skipped,review,Vilayodi
+3619,skipped,review,Vilayur S.O
+3621,skipped,review,Viyyakurissi
+3622,skipped,review,Walayar DAM S.O
+3623,skipped,review,Yakkara
+3627,skipped,review,Alumthuruthy
+3629,skipped,review,Anthiyalankavu
+3630,skipped,review,Aranmula S.O
+3636,skipped,review,Ayroor North S.O
+3637,skipped,review,Ayroor South S.O
+3638,skipped,review,Azhiyadathuchira S.O
+3640,skipped,review,Chandanapally
+3642,skipped,review,Chathenthara
+3643,skipped,review,Chayalode
+3644,skipped,review,Chelikuzhy
+3646,skipped,review,Chengalthadom
+3648,skipped,review,Chengaroor S.O
+3650,skipped,review,Cherukole Kozhencherri S.O
+3653,skipped,review,Chirayirambu
+3656,skipped,review,Chumathra
+3658,skipped,review,Churulicode S.O
+3659,skipped,review,Edakulam
+3660,skipped,review,Edapariyaram
+3661,skipped,review,Edappavoor
+3668,skipped,review,Elanthur East
+3669,skipped,review,Elanthur Pariyaram
+3670,skipped,review,Elanthur S.O
+3671,skipped,review,Elappupara
+3672,skipped,review,Elavanthitta S.O
+3673,skipped,review,Ellimullumplackal
+3680,skipped,review,Gavi
+3683,skipped,review,Kadamankulam
+3686,skipped,review,Kadammanitta S.O
+3688,skipped,review,Kadapra Mannar
+3689,skipped,review,Kaipattur S.O
+3690,skipped,review,Kaipuzha North
+3691,skipped,review,Kaithakody
+3692,skipped,review,Kaithaparambu
+3695,skipped,review,Kallely
+3696,skipped,review,Kallely Thottam
+3698,skipped,review,Kallumkal
+3700,skipped,review,Karakkal
+3701,skipped,review,Karamvely
+3703,skipped,review,Karikayam
+3705,skipped,review,Karithotta
+3706,skipped,review,Kattode
+3707,skipped,review,Kattoor Kozhencherry
+3709,skipped,review,Kavumbhagom S.O
+3713,skipped,review,Keezhvaipur S.O
+3716,skipped,review,Kizhakkupuram
+3721,skipped,review,Kokkathode
+3722,skipped,review,Kolabhagom
+3723,skipped,review,Konny S.O
+3725,skipped,review,Koonamkara
+3726,skipped,review,Kottamonpara
+3727,skipped,review,Kottanad S.O
+3729,skipped,review,Kottathoor S.O
+3730,skipped,review,Kottoor
+3731,skipped,review,Kozhencherry Thekkemala S.O
+3733,skipped,review,Kozhencherry East
+3736,skipped,review,Kudamurutty
+3740,skipped,review,Kumaramperoor Thekkekkara
+3741,skipped,review,Kumbanadu S.O
+3745,skipped,review,Kunnam Vechoochira S.O
+3746,skipped,review,Kunnamthanam S.O
+3747,skipped,review,Kunnathukara HSC
+3749,skipped,review,Kuravankuzhy
+3751,skipped,review,Kurichimuttom
+3752,skipped,review,Kurumbakara
+3756,skipped,review,Kuzhikala S.O
+3757,skipped,review,Lahai
+3759,skipped,review,Madathumbhagom North
+3761,skipped,review,Makkapuzha S.O
+3762,skipped,review,Malakara
+3763,skipped,review,Malayalapuzha Eram S.O
+3764,skipped,review,Malayalapuzha Thazham S.O
+3766,skipped,review,Mallappally North
+3768,skipped,review,Mallappuzhassery
+3769,skipped,review,Mallasseri S.O
+3771,skipped,review,Mampara
+3774,skipped,review,Mandiram JN
+3775,skipped,review,Mangadu Elamannur
+3776,skipped,review,Maniyar
+3779,skipped,review,Mannady S.O (Pathanamthitta)
+3780,skipped,review,Mannam Nagar
+3781,skipped,review,Mannam Sugar Mills
+3782,skipped,review,Mannarakulanji
+3784,skipped,review,Manthanam
+3786,skipped,review,Maramon S.O
+3788,skipped,review,Mathur
+3789,skipped,review,Mekozhur
+3790,skipped,review,Melood
+3791,skipped,review,Melukara
+3793,skipped,review,Mezhuveli S.O
+3794,skipped,review,Moozhiar
+3795,skipped,review,Mudiyoorkonam
+3796,skipped,review,Mundamala
+3797,skipped,review,Mundiappally
+3799,skipped,review,Murinjakal
+3800,skipped,review,Musaliar College
+3803,skipped,review,Muttathukonam
+3804,skipped,review,Muttom Thumpamon
+3805,skipped,review,Muttumon
+3806,skipped,review,Mylapra S.O
+3808,skipped,review,Nalkallikkal
+3811,skipped,review,Naranganam North
+3812,skipped,review,Naranganam S.O
+3813,skipped,review,Naranganam West
+3818,skipped,review,Neeliplavu
+3820,skipped,review,Nellikala
+3825,skipped,review,Niranam Central
+3827,skipped,review,Nirathupara
+3828,skipped,review,Njakkunilam
+3829,skipped,review,Nooromavu
+3831,skipped,review,Oonnakavu
+3833,skipped,review,Oottupara
+3836,skipped,review,Padam
+3838,skipped,review,Paduthode
+3840,skipped,review,Pallickal -Nooranad
+3841,skipped,review,Pamba-Triv
+3842,skipped,review,Pampa Triveni
+3843,skipped,review,Pampini
+3844,skipped,review,Panangad
+3849,skipped,review,Parakoottam
+3852,skipped,review,Parumala S.O
+3861,skipped,review,Perumthuruthy
+3862,skipped,review,Pezhumpara
+3863,skipped,review,Podiyadi S.O
+3864,skipped,review,Poovathoor
+3867,skipped,review,Pulloopram
+3868,skipped,review,Punnakkad S.O
+3870,skipped,review,Puramattom S.O
+3871,skipped,review,Pushpagiri Tiruvalla
+3874,skipped,review,Puthusserry South S.O
+3876,skipped,review,Ranny Perinad S.O
+3879,skipped,review,Sabarimala S.O
+3882,skipped,review,Thalachira Eram
+3885,skipped,review,Thekkumkal
+3889,skipped,review,Thengeli
+3890,skipped,review,Thengumcavu
+3896,skipped,review,Thottabhagom
+3898,skipped,review,Thumpamon North
+3900,skipped,review,Thumpamon Thazham
+3902,skipped,review,Thuvayur South
+3904,skipped,review,Tiruvalla Market JN S.O
+3905,skipped,review,Tiruvalla RS S.O
+3906,skipped,review,Ulanad
+3907,skipped,review,Ullannur
+3910,skipped,review,Vadakkupuram
+3917,skipped,review,Valiyakavu
+3918,skipped,review,Vallamkulam East
+3919,skipped,review,Vallamkulam S.O
+3921,skipped,review,Vallicode Kottayam S.O
+3922,skipped,review,Varayannur
+3923,skipped,review,Vayala Parakode
+3924,skipped,review,Vayalathala
+3925,skipped,review,Vayyattupuzha
+3926,skipped,review,Vazhamuttom
+3927,skipped,review,Vazhamuttom East
+3928,skipped,review,Vdakkumbhagom
+3930,skipped,review,Vellayil
+3933,skipped,review,Venpala
+3934,skipped,review,Vettur Kumbazha
+3939,skipped,review,Amachal
+3940,skipped,review,Amaravila S.O
+3944,skipped,review,Aramada S.O
+3945,skipped,review,Arayur
+3947,skipped,review,Aruvikara
+3948,skipped,review,Aruvipuram
+3950,skipped,review,Attakulangara S.O
+3952,skipped,review,Attukal
+3955,skipped,review,Ayira
+3960,skipped,review,Bhagavathinada
+3962,skipped,review,Bonaccord
+3963,skipped,review,CGO Complex Poonkulam S.O
+3964,skipped,review,Chaikkottukonam
+3967,skipped,review,Channamkara
+3970,skipped,review,Chekkakonam
+3971,skipped,review,Chempazhanthy S.O
+3975,skipped,review,Cherunniyur S.O
+3976,skipped,review,Cheruvarakonam
+3982,skipped,review,Chowara
+3983,skipped,review,Chullimanoor
+3984,skipped,review,Cotton Hill S.O
+3985,skipped,review,Daivapura
+3986,skipped,review,Dalmughom
+3994,skipped,review,EX-Servicemen's Colony
+3996,skipped,review,Hariharapuram
+3997,skipped,review,Idinjar
+3998,skipped,review,Ilamba
+3999,skipped,review,Ilanchiyam
+4000,skipped,review,Industrial Estate S.O (Thiruvananthapuram)
+4003,skipped,review,Jagathy S.O
+4004,skipped,review,Janardhanapuram
+4008,skipped,review,Kaithamukku S.O
+4009,skipped,review,Kakkavila
+4010,skipped,review,Kalamachal
+4012,skipped,review,Kallar TVM
+4015,skipped,review,Kalliyal
+4016,skipped,review,Kalliyoor S.O
+4017,skipped,review,Kanchinada
+4018,skipped,review,Kandala
+4020,skipped,review,Kanjampazhanji
+4021,skipped,review,Kanjiramkulam S.O
+4022,skipped,review,Kanjirampara S.O
+4024,skipped,review,Karakonam S.O
+4028,skipped,review,Karikuzhi
+4030,skipped,review,Karimancode
+4032,skipped,review,Karipur
+4034,skipped,review,Karumom
+4036,skipped,review,Katakam
+4037,skipped,review,Kattachalkuzhy
+4038,skipped,review,Kattacode
+4039,skipped,review,Kattaikonam
+4041,skipped,review,Kattumpuram
+4043,skipped,review,Kaudiar Square S.O
+4046,skipped,review,Kazhavur
+4047,skipped,review,Keezharur
+4049,skipped,review,Kerala Governor's Camp S.O
+4050,skipped,review,Kidarakuzhy
+4054,skipped,review,Kochuvila
+4055,skipped,review,Kodithookiyakunnu
+4056,skipped,review,Kodunganur
+4057,skipped,review,Kodungavila
+4061,skipped,review,Kokkottukonam
+4062,skipped,review,Koliakode
+4064,skipped,review,Konchira
+4065,skipped,review,Koonanvenga
+4067,skipped,review,Koothali(TVM)
+4068,skipped,review,Kottackal (TVM)
+4069,skipped,review,Kottakkakom
+4071,skipped,review,Kottoor(TVM)
+4073,skipped,review,Kottukunnam
+4074,skipped,review,Kovalam Beach
+4075,skipped,review,Kovalam S.O (Thiruvananthapuram)
+4077,skipped,review,Kudappanamoodu
+4082,skipped,review,Kulathur S.O (Thiruvananthapuram)
+4084,skipped,review,Kurakkada
+4087,skipped,review,Kuruthamcode
+4090,skipped,review,Kuttamala
+4091,skipped,review,Kuttichal S.O
+4092,skipped,review,Kuvalassery S.O
+4093,skipped,review,Lourdepuram
+4094,skipped,review,Machel
+4096,skipped,review,Malakkal
+4097,skipped,review,Malayam
+4100,skipped,review,Manali
+4102,skipped,review,Mancha
+4103,skipped,review,Manchamcode
+4104,skipped,review,Manchavilakom
+4106,skipped,review,Manjamala
+4109,skipped,review,Mannurkonam
+4110,skipped,review,Marangad
+4113,skipped,review,Maruthamala
+4116,skipped,review,Meenankal
+4117,skipped,review,Meenmutty
+4118,skipped,review,Melkadakkavur
+4120,skipped,review,Memala
+4121,skipped,review,MG College
+4123,skipped,review,Mithraniketan
+4125,skipped,review,Moongode S.O
+4126,skipped,review,Moonnanakuzhy
+4127,skipped,review,Moonnumukku
+4129,skipped,review,Mudakkal
+4131,skipped,review,Mukkolackal
+4133,skipped,review,Mulakkalathukavu
+4134,skipped,review,Mulayara
+4135,skipped,review,Mullur
+4136,skipped,review,Mulluvila
+4138,skipped,review,Murukumpuzhaa S.O
+4142,skipped,review,Muttakadu
+4143,skipped,review,Muttappalam
+4144,skipped,review,Mylakkara
+4145,skipped,review,Mylamoodu
+4146,skipped,review,Nagaroor
+4148,skipped,review,Narimanmoodu S.O
+4152,skipped,review,Nedunganda S.O
+4153,skipped,review,Neeramankadavuu
+4155,skipped,review,Nellimoodu
+4156,skipped,review,Nellivila
+4158,skipped,review,Nethajipuram
+4160,skipped,review,Neyyar DAM
+4162,skipped,review,Neyyattinkara Town S.O
+4163,skipped,review,Nilakkamukku
+4165,skipped,review,Odayam
+4166,skipped,review,Olathanni
+4167,skipped,review,Ookode
+4168,skipped,review,Oorupoika
+4170,skipped,review,Ottasekharamangalam S.O
+4171,skipped,review,Pacha S.O
+4172,skipped,review,Pachallur
+4175,skipped,review,Palamkonam
+4177,skipped,review,Palkulangara S.O
+4180,skipped,review,Pallipuram S.O (Thiruvananthapuram)
+4182,skipped,review,Paluvally
+4183,skipped,review,Panachamoodu
+4184,skipped,review,Panacode
+4185,skipped,review,Panangode
+4188,skipped,review,Panayamuttom
+4194,skipped,review,Pantha
+4197,skipped,review,Parandode
+4202,skipped,review,Paruthikuzhy
+4203,skipped,review,Paruthipally
+4205,skipped,review,Pattom Palace S.O
+4206,skipped,review,Payattuvila
+4209,skipped,review,Peppara DAM
+4213,skipped,review,Perukavu
+4215,skipped,review,Perumkadavila S.O
+4222,skipped,review,Plamootukada
+4224,skipped,review,Poikamukku
+4227,skipped,review,Poojapura Junction S.O
+4231,skipped,review,Poovachal S.O
+4235,skipped,review,Powdikonam
+4237,skipped,review,Prasanth Nagar S.O (Thiruvananthapuram)
+4238,skipped,review,Pravachambalam
+4239,skipped,review,PTP JN
+4241,skipped,review,Public Office S.O (Thiruvananthapuram)
+4246,skipped,review,Pullanicode
+4247,skipped,review,Pullayil
+4249,skipped,review,Punalal
+4250,skipped,review,Puthencurichy S.O
+4251,skipped,review,Puthenthope
+4255,skipped,review,Puvar S.O
+4256,skipped,review,Russelpuram
+4257,skipped,review,Sainik School S.O (Thiruvananthapuram)
+4258,skipped,review,Santhigiri S.O
+4264,skipped,review,Thalikuzhi
+4265,skipped,review,Thamalam
+4266,skipped,review,Thannimoodu
+4268,skipped,review,Thekkupara
+4269,skipped,review,Thennur
+4274,skipped,review,Thiruvananthapuram Engg College S.O
+4283,skipped,review,Tholicode
+4285,skipped,review,Thope
+4287,skipped,review,Thundathil
+4288,skipped,review,Thuruvikkal
+4289,skipped,review,Thycaud H.O
+4293,skipped,review,TVM R.K Mission
+4294,skipped,review,Uchakada S.O
+4296,skipped,review,Uriakode
+4299,skipped,review,Valiamala S.O
+4300,skipped,review,Valiathura
+4302,skipped,review,Valiavila
+4303,skipped,review,Vallakkadavoo S.O
+4304,skipped,review,Vamanapuram S.O
+4312,skipped,review,Vattavila
+4315,skipped,review,Vedivachankoil
+4317,skipped,review,Veliyamcode
+4318,skipped,review,Veliyannur
+4322,skipped,review,Vellayani S.O
+4323,skipped,review,Vellumannady
+4325,skipped,review,Venganur S.O
+4327,skipped,review,Venkadambu
+4328,skipped,review,Venkode
+4329,skipped,review,Venkulam
+4331,skipped,review,Venpakal
+4334,skipped,review,Vikas Bhavan S.O
+4335,skipped,review,Vilappilsala
+4336,skipped,review,Vilayilmoola
+4339,skipped,review,Vizhinjam S.O
+4340,skipped,review,Vlathankara
+4341,skipped,review,Vlathankara S.O
+4342,skipped,review,Adat
+4343,skipped,review,Agalad S.O
+4344,skipped,review,Akathiyur
+4345,skipped,review,Akkikavu
+4346,skipped,review,Alagappanagar S.O
+4347,skipped,review,Alapad
+4348,skipped,review,Alathur(Thrissur)
+4349,skipped,review,Alur
+4350,skipped,review,Alur Mattom
+4351,skipped,review,Amalanagar S.O
+4352,skipped,review,Anjur Mundur
+4353,skipped,review,Anjur-Kunnamkulam
+4354,skipped,review,Annakara
+4355,skipped,review,Annallur
+4356,skipped,review,Annamanada S.O
+4357,skipped,review,Annanad
+4360,skipped,review,Arangottukara
+4362,skipped,review,Arimpur S.O
+4363,skipped,review,Aripalam S.O
+4364,skipped,review,Ariyannur S.O
+4365,skipped,review,Arthat S.O
+4366,skipped,review,Asarikkad
+4368,skipped,review,Athani Thrissur
+4369,skipped,review,Attur
+4370,skipped,review,Avanisseri
+4371,skipped,review,Avanur
+4372,skipped,review,Avittathur
+4373,skipped,review,Ayyanthole North
+4375,skipped,review,Ayyappankavu
+4376,skipped,review,Azhikode Jetty
+4377,skipped,review,Azhikode-Thrissur
+4378,skipped,review,Blangad
+4379,skipped,review,Brahmakulam
+4380,skipped,review,Chaipankuzhi
+4381,skipped,review,Chakkarappadam
+4382,skipped,review,Chakkumkandam
+4383,skipped,review,Chalakudi H.O
+4384,skipped,review,Chalakudi R S
+4385,skipped,review,Chalakudi South S.O
+4386,skipped,review,Chalakudi Town S.O
+4387,skipped,review,Chalingad
+4388,skipped,review,Chamakkala
+4389,skipped,review,Chammannur
+4390,skipped,review,Chattikulam
+4391,skipped,review,Chavakkad S.O
+4392,skipped,review,Chazhur
+4393,skipped,review,Chelakkara S.O
+4394,skipped,review,Chelakode
+4395,skipped,review,Chelur
+4397,skipped,review,Chemmannur
+4398,skipped,review,Chemmanthatta
+4399,skipped,review,Chengallur S.O
+4400,skipped,review,Chennaipara
+4401,skipped,review,Chentrappinni East
+4402,skipped,review,Chentrappinni S.O
+4403,skipped,review,Cherpu Padinjattumuri
+4404,skipped,review,Cherpu S.O
+4405,skipped,review,Cherur S.O
+4408,skipped,review,Chettupuzha
+4409,skipped,review,Chimoni DAM
+4410,skipped,review,Chiramanangad
+4411,skipped,review,Chiranellur
+4412,skipped,review,Chittanda
+4413,skipped,review,Chittanjur
+4414,skipped,review,Chittattukara S.O
+4415,skipped,review,Chittilapilly
+4416,skipped,review,Chittissery
+4417,skipped,review,Chiyyaram S.O
+4418,skipped,review,Chokkana
+4419,skipped,review,Choolissery
+4420,skipped,review,Choondal S.O
+4423,skipped,review,Chowannur
+4425,skipped,review,Chuvannamannu
+4426,skipped,review,Desamangalam S.O
+4428,skipped,review,Edakkaliyur S.O
+4429,skipped,review,Edakkara-Thrissur
+4431,skipped,review,Edamuttam S.O
+4432,skipped,review,Edassery
+4433,skipped,review,Edathirinji S.O
+4434,skipped,review,Edathuruthy S.O
+4435,skipped,review,Edavilangu S.O
+4437,skipped,review,Elavally
+4438,skipped,review,Elavally South
+4440,skipped,review,Elthuruth S.O
+4441,skipped,review,Enamakkal
+4442,skipped,review,Engandiyur S.O
+4443,skipped,review,Enkakad S.O
+4444,skipped,review,Eranellur
+4445,skipped,review,Eravathur
+4447,skipped,review,Eravu
+4448,skipped,review,Erayamkudi
+4449,skipped,review,Eriyad S.O
+4450,skipped,review,Erumapetty S.O
+4451,skipped,review,Eyyal
+4452,skipped,review,Guruvayur S.O
+4453,skipped,review,Guruvayur Temple S.O
+4454,skipped,review,Inchakundu
+4455,skipped,review,Inchamudy
+4456,skipped,review,Iranikulam
+4457,skipped,review,Iringapuram
+4458,skipped,review,Irinjalakuda H.O
+4459,skipped,review,Irinjalakuda MKT S.O
+4460,skipped,review,Irinjalakuda North S.O
+4461,skipped,review,Irunilamcode
+4462,skipped,review,Kadappuram S.O
+4463,skipped,review,Kadavallur S.O
+4464,skipped,review,Kadukutty
+4465,skipped,review,Kaduppassery South
+4466,skipped,review,Kainoor
+4467,skipped,review,Kaipamangalam Beach
+4468,skipped,review,Kaipamangalam S.O
+4469,skipped,review,Kaiparamba S.O
+4470,skipped,review,Kakkassery
+4471,skipped,review,Kalimbram
+4472,skipped,review,Kaliyarode
+4473,skipped,review,Kallepadam
+4474,skipped,review,Kallettumkara S.O
+4475,skipped,review,Kallur S.O (Thrissur)
+4476,skipped,review,Kallur-Vadakkekkad
+4477,skipped,review,Kalparamba
+4478,skipped,review,Kanakamala
+4479,skipped,review,Kanattukara S.O
+4480,skipped,review,Kandamkulam
+4481,skipped,review,Kandanassery
+4482,skipped,review,Kandassankadavu S.O
+4483,skipped,review,Kanimangalam S.O
+4485,skipped,review,Kaniyarkod S.O
+4486,skipped,review,Kanjani S.O
+4487,skipped,review,Kanjirakode
+4488,skipped,review,Kanjirappilly
+4489,skipped,review,Kannampallipuram
+4490,skipped,review,Kannara
+4491,skipped,review,Kannikulangara
+4493,skipped,review,Kara
+4494,skipped,review,Karalam
+4495,skipped,review,Karanchira
+4496,skipped,review,Karayamvattam
+4497,skipped,review,Karikkad S.O
+4498,skipped,review,Karumathra
+4500,skipped,review,Karupadanna S.O
+4501,skipped,review,Karur
+4502,skipped,review,Karuvannur S.O
+4503,skipped,review,Kathikkudam
+4504,skipped,review,Kattakampal S.O
+4505,skipped,review,Kattilapoovam
+4506,skipped,review,Kattoor S.O
+4507,skipped,review,Katungode
+4508,skipped,review,Kavida
+4509,skipped,review,Kecheri S.O
+4510,skipped,review,Kerala Agri-University S.O
+4511,skipped,review,Kilakkummuri S.O
+4512,skipped,review,Killimangalam S.O
+4513,skipped,review,Kinfra Park Koratti S.O
+4514,skipped,review,Kiralur
+4515,skipped,review,Kizhupillikkara
+4517,skipped,review,Kochannur
+4518,skipped,review,Kodakara S.O
+4519,skipped,review,Kodannur
+4520,skipped,review,Kodassery
+4521,skipped,review,Kodungallur S.O
+4522,skipped,review,Kolazhi RM
+4523,skipped,review,Kombathukadavu
+4524,skipped,review,Konathukunnu S.O
+4525,skipped,review,Kondazhi S.O
+4526,skipped,review,Konikara
+4527,skipped,review,Konnakuzhy
+4528,skipped,review,Koolimuttam S.O
+4529,skipped,review,Koonamoochi S.O
+4530,skipped,review,Koorikuzhi
+4531,skipped,review,Kootala-Thrissur
+4532,skipped,review,Koovakkattukunnu
+4533,skipped,review,Koratti Kizhakkumuri
+4534,skipped,review,Koratti S.O
+4535,skipped,review,Koratti South
+4536,skipped,review,Korattikkara
+4537,skipped,review,Kothaparamba S.O
+4538,skipped,review,Kottamuri
+4539,skipped,review,Kottanallur
+4540,skipped,review,Kottappadi S.O
+4541,skipped,review,Kottappuram S.O
+4542,skipped,review,Kottappuram WRI
+4543,skipped,review,Kottat
+4544,skipped,review,Kozhukully
+4545,skipped,review,Krishnankotta
+4546,skipped,review,Kumaranellur TC S.O
+4547,skipped,review,Kumarappanal
+4548,skipped,review,Kumbalacode
+4549,skipped,review,Kundaliyur S.O
+4550,skipped,review,Kundannur
+4551,skipped,review,Kundukad
+4552,skipped,review,Kundur
+4553,skipped,review,Kunnamkulam City
+4555,skipped,review,Kunnappilly
+4556,skipped,review,Kuranniyur
+4557,skipped,review,Kuriachira S.O
+4558,skipped,review,Kurkancheri S.O
+4559,skipped,review,Kuruchikkara S.O
+4560,skipped,review,Kurumal
+4561,skipped,review,Kurumala
+4562,skipped,review,Kurumbilavu
+4563,skipped,review,Kuruvilassery
+4564,skipped,review,Kuthampilly
+4566,skipped,review,Kuttanchery
+4567,skipped,review,Kuttanellur
+4570,skipped,review,Kuttur S.O (Thrissur)
+4571,skipped,review,Kuzhikkattussery
+4573,skipped,review,Lokamaleswaram North
+4574,skipped,review,Madakkathara
+4575,skipped,review,Madathumpady
+4576,skipped,review,Madavana
+4577,skipped,review,Madayikonam S.O
+4578,skipped,review,Madu
+4580,skipped,review,Malakkapara
+4581,skipped,review,Malavattom
+4582,skipped,review,Malesamangalam
+4583,skipped,review,Mambra
+4584,skipped,review,Manakkodi
+4585,skipped,review,Manakulangara
+4587,skipped,review,Manalur HS
+4588,skipped,review,Manalur S.O
+4590,skipped,review,Mannalamkunnu
+4591,skipped,review,Mannamangalam
+4592,skipped,review,Mannuthy S.O
+4593,skipped,review,Marathakkara
+4594,skipped,review,Marottichal
+4595,skipped,review,Maruthancode S.O
+4596,skipped,review,Maruthayur
+4597,skipped,review,Mathilakam S.O
+4599,skipped,review,Mattathurkkunnu
+4600,skipped,review,Mattom S.O
+4602,skipped,review,Melur S.O (Thrissur)
+4603,skipped,review,Methala S.O
+4604,skipped,review,Minalur
+4606,skipped,review,Mothirakkanni
+4607,skipped,review,Mulagunnathukavu S.O
+4608,skipped,review,Mulayam
+4609,skipped,review,Mullassery S.O
+4610,skipped,review,Mullurkkara S.O
+4612,skipped,review,Mundathicode West
+4613,skipped,review,Mundur-TC S.O
+4614,skipped,review,Mupliyam
+4615,skipped,review,Murikkungal
+4616,skipped,review,Muringoor Vadakkummuri
+4618,skipped,review,Muriyad
+4619,skipped,review,Muttithadi
+4620,skipped,review,Nadathara S.O
+4621,skipped,review,Nadavaramba S.O
+4622,skipped,review,Naduvilkkara
+4623,skipped,review,Nalukettu
+4624,skipped,review,Nambazhikad
+4625,skipped,review,Nandikkara
+4626,skipped,review,Nandipulam
+4627,skipped,review,Nattika S.O
+4628,skipped,review,Nattikabeach
+4629,skipped,review,Nedupuzha
+4630,skipped,review,Nehrunagar
+4631,skipped,review,Nellayi-Thrissur S.O
+4632,skipped,review,Nellikunnu
+4633,skipped,review,Nelluvaya
+4634,skipped,review,Nemmini
+4635,skipped,review,Nenmenikkara
+4636,skipped,review,Nettissery
+4637,skipped,review,Netumpura
+4638,skipped,review,Nhamanghat S.O
+4639,skipped,review,Ollukkara S.O
+4640,skipped,review,Ollur North
+4641,skipped,review,Ollur S.O
+4642,skipped,review,Ollur Thaikkattussery
+4643,skipped,review,Orumanayur S.O
+4644,skipped,review,Padinjare Vemballur
+4645,skipped,review,Padiyam
+4646,skipped,review,Padiyur
+4647,skipped,review,Padoor S.O
+4648,skipped,review,Pady S.O
+4650,skipped,review,Palappilly S.O
+4651,skipped,review,Palayamparambu
+4652,skipped,review,Palayur
+4653,skipped,review,Palissery
+4654,skipped,review,Pallam Kottambathur
+4655,skipped,review,Pallipuram
+4656,skipped,review,Pallur
+4657,skipped,review,Paluvai S.O
+4658,skipped,review,Pampady East
+4659,skipped,review,Pampady West
+4660,skipped,review,Panamkulam
+4661,skipped,review,Panangad S.O (Thrissur)
+4662,skipped,review,Panangattukara
+4663,skipped,review,Pangarappally
+4664,skipped,review,Panjal
+4666,skipped,review,Parappukkara S.O
+4667,skipped,review,Parappur S.O
+4668,skipped,review,Pariyaram S.O (Thrissur)
+4669,skipped,review,Parlikkad
+4670,skipped,review,Pathazhakkad
+4671,skipped,review,Pathiyarkulangara
+4672,skipped,review,Pattikkad TC S.O
+4673,skipped,review,Pattiparambu
+4674,skipped,review,Pavaratty S.O
+4675,skipped,review,Pazhanji S.O
+4676,skipped,review,Pazhayannur S.O
+4677,skipped,review,Pazhayi
+4678,skipped,review,Pazhuvil S.O
+4679,skipped,review,Pazhuvil West
+4680,skipped,review,Peechi S.O
+4681,skipped,review,Pengamuck
+4682,skipped,review,Perakam
+4683,skipped,review,Peramangalam S.O
+4684,skipped,review,Perambra-Thrissur S.O
+4685,skipped,review,Perinchery
+4686,skipped,review,Peringandur
+4687,skipped,review,Peringavu
+4688,skipped,review,Peringottukara S.O
+4689,skipped,review,Perinjanam S.O
+4690,skipped,review,Perinjanam West
+4691,skipped,review,Perumpilavu
+4694,skipped,review,Ponjanam
+4695,skipped,review,Ponnore
+4696,skipped,review,Ponnukkara
+4697,skipped,review,Pookode
+4699,skipped,review,Pooppathy
+4700,skipped,review,Pootharakkal
+4701,skipped,review,Poothole S.O
+4702,skipped,review,Poovanchira
+4703,skipped,review,Poovathussery
+4704,skipped,review,Porathissery
+4705,skipped,review,Poringalkuthu
+4706,skipped,review,Porkolangad
+4707,skipped,review,Porkulam
+4708,skipped,review,Potta S.O
+4709,skipped,review,Pottore
+4710,skipped,review,Poyya S.O
+4711,skipped,review,Pudukad S.O
+4712,skipped,review,Puduruthy
+4713,skipped,review,Pulakkad
+4714,skipped,review,Pulakode
+4715,skipped,review,Pullazhi S.O
+4716,skipped,review,Pullu
+4718,skipped,review,Pullut North
+4719,skipped,review,Pullut S.O
+4720,skipped,review,Punkunnu S.O
+4721,skipped,review,Punnayur
+4722,skipped,review,Punnayurkulam S.O
+4723,skipped,review,Puranattukara S.O
+4724,skipped,review,Puthanpalli S.O
+4725,skipped,review,Puthenchira Kizhakkummuri
+4727,skipped,review,Puthenchira Thekkummuri
+4729,skipped,review,Puthur-Thrissur S.O
+4730,skipped,review,Puvathur S.O
+4731,skipped,review,Puzhakkal S.O
+4734,skipped,review,South Kondazhi
+4735,skipped,review,Srinngapuram S.O
+4736,skipped,review,Tali
+4737,skipped,review,Talikulam S.O
+4738,skipped,review,Thaikkad S.O
+4739,skipped,review,Thalakkottukara
+4740,skipped,review,Thalassery
+4741,skipped,review,Thalore
+4742,skipped,review,Thamarayur
+4743,skipped,review,Thampankadavu
+4744,skipped,review,Thangalur
+4745,skipped,review,Thanissery S.O
+4746,skipped,review,Thayyur
+4747,skipped,review,Thazhekkad S.O
+4748,skipped,review,Thekkumkara
+4749,skipped,review,Thichur
+4750,skipped,review,Thippilissery
+4751,skipped,review,Thirunellur
+4752,skipped,review,Thiruvambady TSR S.O
+4753,skipped,review,Thiruvanchikulam
+4754,skipped,review,Thiruvenkitam
+4755,skipped,review,Thiruvilwamala S.O
+4756,skipped,review,Thonnurkkara
+4757,skipped,review,Thottippal
+4758,skipped,review,Thozhiyur S.O
+4759,skipped,review,Thozhupadam
+4760,skipped,review,Thrissur Central S.O
+4761,skipped,review,Thrissur City S.O
+4762,skipped,review,Thrissur East S.O
+4763,skipped,review,Thrissur Engg College S.O
+4765,skipped,review,Thrissur Medical College S.O
+4766,skipped,review,Thrissur R S S.O
+4767,skipped,review,Thumbur
+4768,skipped,review,Tirur
+4770,skipped,review,Tolur-Parappur
+4771,skipped,review,Toyakkavu S.O
+4772,skipped,review,Trikkur
+4773,skipped,review,Triprayar
+4774,skipped,review,Trithallur S.O
+4775,skipped,review,Trithallur West
+4776,skipped,review,Urakam S.O
+4778,skipped,review,Vadakkethara
+4779,skipped,review,Vadakkummuri S.O
+4780,skipped,review,Vadama
+4781,skipped,review,Vadookkara
+4782,skipped,review,Vaka
+4783,skipped,review,Valapad Beach
+4784,skipped,review,Valapad S.O
+4785,skipped,review,Vallachira
+4786,skipped,review,Vallivattam
+4787,skipped,review,Vaniampara
+4788,skipped,review,Varakara
+4789,skipped,review,Varandarappilly S.O
+4790,skipped,review,Varavur S.O
+4791,skipped,review,Vatanapally Beach
+4792,skipped,review,Vatanappally S.O
+4793,skipped,review,Vattanathara
+4795,skipped,review,Vayilathur
+4796,skipped,review,Vazhani
+4797,skipped,review,Vellanchira
+4798,skipped,review,Vellangallur S.O
+4799,skipped,review,Vellani
+4800,skipped,review,Vellanikkara S.O
+4801,skipped,review,Vellarakad
+4802,skipped,review,Vellattanjur
+4804,skipped,review,Velupadam
+4805,skipped,review,Velur Bazar
+4806,skipped,review,Velur Thrissur S.O
+4807,skipped,review,Veluthur
+4808,skipped,review,Vemmanad
+4809,skipped,review,Venganellur
+4810,skipped,review,Venkitangu S.O
+4811,skipped,review,Vennur
+4812,skipped,review,Vettikkattiri R.S
+4814,skipped,review,Vettukad
+4815,skipped,review,Vijayaraghavapuram
+4817,skipped,review,Vyasagiri
+4818,skipped,review,Wadakanchery-TC H.O
+4820,skipped,review,West Fort
+4821,skipped,review,Achooranam
+4822,skipped,review,Alattil
+4823,skipped,review,Amara Kuni
+4824,skipped,review,Anjukunnu
+4825,skipped,review,Arambatta Kunnu
+4826,skipped,review,Arattuthara
+4827,skipped,review,Arinjerummal
+4828,skipped,review,Athirattu Kunnu
+4829,skipped,review,Bavali
+4830,skipped,review,Beenachi
+4831,skipped,review,Bhoodanam Colony
+4832,skipped,review,Bibleland
+4833,skipped,review,Chedalath
+4834,skipped,review,Cheengeri
+4835,skipped,review,Cheeral S.O
+4836,skipped,review,Cheeyambam
+4837,skipped,review,Chellangode
+4839,skipped,review,Chennalode
+4840,skipped,review,Cherakkara(Wayanad)
+4841,skipped,review,Cherukattoor
+4842,skipped,review,Chettapalam
+4843,skipped,review,Choothupara
+4844,skipped,review,Chulliote
+4845,skipped,review,Chundale S.O
+4846,skipped,review,Cottanad
+4847,skipped,review,Echchome
+4848,skipped,review,Edavaka
+4849,skipped,review,Ellumannam
+4850,skipped,review,Kabanigiri
+4851,skipped,review,Kadalmat
+4852,skipped,review,Kakka Vayal
+4853,skipped,review,Kalanadi Kolli
+4854,skipped,review,Kalathu Vayal
+4855,skipped,review,Kalpetta H.O
+4856,skipped,review,Kalpetta North S.O
+4857,skipped,review,Kambalakkad
+4858,skipped,review,Kammana
+4859,skipped,review,Kampatti
+4860,skipped,review,Kaniyambetta
+4862,skipped,review,Kappattumala
+4863,skipped,review,Karachal
+4864,skipped,review,Karadipara
+4865,skipped,review,Karakkamala
+4866,skipped,review,Karani
+4867,skipped,review,Karinkutty
+4868,skipped,review,Kariyambadi
+4869,skipped,review,Kartikulam S.O
+4870,skipped,review,Kattayad
+4871,skipped,review,Kavumannam
+4872,skipped,review,Kayakunnu
+4873,skipped,review,Kellur
+4874,skipped,review,Kenichira S.O
+4875,skipped,review,Kidanganad
+4876,skipped,review,Kolagapara
+4877,skipped,review,Koleri
+4878,skipped,review,Kottarakunnu
+4880,skipped,review,Krishna Giri
+4881,skipped,review,Kumbaleri
+4882,skipped,review,Kunhome
+4883,skipped,review,Kunnamangalam Wayanad
+4884,skipped,review,Kunnambetta
+4885,skipped,review,Kuppadi
+4886,skipped,review,Lakkidi
+4887,skipped,review,Madakkimala
+4888,skipped,review,Madakunnu
+4889,skipped,review,Makkiad
+4890,skipped,review,Manal Vayal
+4892,skipped,review,Mandad
+4893,skipped,review,Maniyangode
+4894,skipped,review,Manjoora
+4895,skipped,review,Marakadavu
+4896,skipped,review,Mattilayam
+4898,skipped,review,Meppadi S.O
+4899,skipped,review,Moodakolli
+4900,skipped,review,Mookuthi Kunnu
+4901,skipped,review,Moolan Kavu
+4902,skipped,review,Mullankolli
+4903,skipped,review,Mundakai
+4904,skipped,review,Mundakutty
+4905,skipped,review,Muthanga
+4906,skipped,review,Muttil
+4907,skipped,review,Mylambadi
+4908,skipped,review,Nadavayal
+4909,skipped,review,Naiketty
+4910,skipped,review,Nallara Chal
+4912,skipped,review,Nambiar Kunnu
+4913,skipped,review,Narikkundu
+4914,skipped,review,Nathamkuni
+4916,skipped,review,Nenmeni Kunnu
+4917,skipped,review,Nirvaram
+4918,skipped,review,Nulpuzha
+4919,skipped,review,Padichira
+4920,skipped,review,Padinhara Thara
+4922,skipped,review,Palakolli
+4923,skipped,review,Pallikunnu Wynad
+4924,skipped,review,Pambra
+4925,skipped,review,Panamaram S.O
+4927,skipped,review,Pariyaram - Wynad
+4928,skipped,review,Payyampalli
+4929,skipped,review,Pazhupathur
+4930,skipped,review,Perikallur
+4931,skipped,review,Periya
+4932,skipped,review,Pilakavu
+4933,skipped,review,Pinangode
+4934,skipped,review,Poomulla
+4936,skipped,review,Porur(Wayanad)
+4937,skipped,review,Pozhuthana S.O
+4939,skipped,review,Pudusserikadavu
+4940,skipped,review,Pulpalli S.O
+4941,skipped,review,Puthan Kunnu
+4943,skipped,review,Puthur Vayal
+4944,skipped,review,Puzhamutti
+4945,skipped,review,Ripon Wynad
+4946,skipped,review,Sasimala
+4947,skipped,review,Seetha Mount
+4948,skipped,review,Sugandhagiri
+4949,skipped,review,Sulthan Bathery East S.O
+4950,skipped,review,Sulthan Bathery S.O
+4951,skipped,review,Tavinhal
+4952,skipped,review,Thalappuzha S.O
+4953,skipped,review,Thariote
+4954,skipped,review,Thariote North
+4955,skipped,review,Tharuvana
+4956,skipped,review,Thazha Munda
+4957,skipped,review,Thazhathur
+4958,skipped,review,Thekkumthara
+4959,skipped,review,Thettamala
+4960,skipped,review,Tholpetty
+4962,skipped,review,Thovari Mala
+4963,skipped,review,Thrissileri
+4965,skipped,review,Tirunelli Temple
+4966,skipped,review,Trikai Petta
+4967,skipped,review,Vakeri
+4968,skipped,review,Vala Vayal
+4969,skipped,review,Valery
+4970,skipped,review,Vallarmala
+4971,skipped,review,Vallat
+4972,skipped,review,Valluvadi
+4973,skipped,review,Vanhode
+4974,skipped,review,Varadoor
+4975,skipped,review,Varambetta
+4976,skipped,review,Varayal
+4977,skipped,review,Vatuvanchal S.O
+4978,skipped,review,Vazhu Vatta
+4979,skipped,review,Veliyambam
+4980,skipped,review,Vellamunda S.O
+4981,skipped,review,Vemom
+4982,skipped,review,Vimalanagar
+4983,skipped,review,Vythiri S.O
+4985,skipped,review,Bhatkal
+4990,skipped,review,Choorakode
+4995,skipped,merged into 1639,Edamulackal
