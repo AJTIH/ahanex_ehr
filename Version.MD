@@ -7,6 +7,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 
 
+
+## [1.1.11] - 2026-11-28 (build 22)
+
+- Remove root screenshots from repo
+- Initial commit: Ahanex unified healthcare & campus platform
+
 ## [1.1.10] - 2026-11-28 (build 21)
 
 - No commit messages captured for this build.
