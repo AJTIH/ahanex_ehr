@@ -8,6 +8,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 
 
+
+## [1.1.12] - 2026-11-29 (build 23)
+
+- feat(clinic): patient registration with first consultation booking
+
 ## [Unreleased]
 
 - Clinic module registered (hub tile, `/clinic`, Patients menu placeholder), patient permissions and the Receptionist / Doctor default roles. Re-run `npm run db:seed`.
