@@ -9,9 +9,9 @@ This document defines the high-level system architecture shared by every applica
 (Next.js web app, Node.js server-side logic, the later React Native/Expo mobile app). It exists so a
 new contributor — human or AI — can understand *where things belong* before writing code.
 
-Ahanex (code name CHAMS) is the **Unified Healthcare & Campus Platform**: a centralized platform for the
-**non-clinical** operations of a hospital campus — people, departments, work, assets, facilities,
-records and management reporting. It integrates with the hospital's EHR/HIMS **read-only**; it never
+Ahanex (code name CHAMS) is the **Unified Healthcare & Clinic Solution**: a centralized platform for the
+**non-clinical** operations of a clinic — people, departments, work, assets, facilities,
+records and management reporting. It integrates with the clinic's EHR/HIMS **read-only**; it never
 writes to it.
 
 Coding style lives in [`../development/coding-standard.md`](../development/coding-standard.md). This

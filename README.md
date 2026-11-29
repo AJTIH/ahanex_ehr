@@ -1,6 +1,6 @@
-# Ahanex — Unified Healthcare & Campus Platform
+# Ahanex — Unified Healthcare & Clinic Solution
 
-Ahanex is the unified healthcare & campus platform (internal code name CHAMS) (Next.js 16, MySQL 8, Tailwind v4, shadcn/ui).
+Ahanex is the unified healthcare & clinic solution (internal code name CHAMS) (Next.js 16, MySQL 8, Tailwind v4, shadcn/ui).
 
 Start with [`CLAUDE.md`](CLAUDE.md) and `doc/`. The active plan is [`doc/plan/phase-1-platform-foundation.md`](doc/plan/phase-1-platform-foundation.md).
 

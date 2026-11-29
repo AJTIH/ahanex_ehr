@@ -32,7 +32,7 @@ test.describe("version and build number (from Version.MD)", () => {
     await signIn(page, ADMIN);
     await expect(page).toHaveURL(/\/modules$/);
     const bar = page.locator("header");
-    await expect(bar.getByText("Unified Healthcare & Campus Platform")).toBeVisible();
+    await expect(bar.getByText("Unified Healthcare & Clinic Solution")).toBeVisible();
     await expect(bar.locator("[data-app-version]")).toHaveText(LABEL);
   });
 

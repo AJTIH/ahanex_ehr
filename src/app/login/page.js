@@ -75,7 +75,7 @@ export default async function LoginPage({ searchParams }) {
             Welcome to Ahanex !!
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Unified Healthcare &amp; Campus Platform
+            Unified Healthcare &amp; Clinic Solution
           </p>
 
           {reset && (

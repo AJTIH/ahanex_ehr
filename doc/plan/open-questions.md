@@ -19,6 +19,23 @@ assumption here under "Working assumptions" and flag it to the user — never en
 | Q8 | Expected file volume, report volume, peak traffic, availability/recovery targets | M9 sizing | Open — concept suggests ~200 concurrent users, to be confirmed by load tests |
 | Q9 | Acceptance criteria and pilot department for the first release | M10 | Open |
 
+## Clinic (patient registration)
+
+Source: `design_templates/basic_clinic_management_system_requirements.md` and `plan-patient-registration.md`. The build went ahead with the
+default shown for each; tell me if you want any of them different.
+
+| # | Question | Default used in the build |
+| --- | --- | --- |
+| D1 | Single clinic or multi-branch (requirements §8.1)? | One campus; every patient row carries `campus_id`, UHID series per campus. More branches later = more campus rows. |
+| D2 | Is this repo the stripped Clinic app, or is the CHAMS strip done first? | The strip (`plan-clinic-rest-bootstrap.md`) is separate; patient registration does not depend on it. |
+| D3 | The clinic's real UHID format | **Answered 2026-11-28 (owner): the prefix is a master setting, 1 or 2 letters** (Clinic -> Masters -> Numbering, migration `0088`). Default `UH` + 7 digits (`UH0000001`). A new prefix applies only to numbers issued afterwards; the counter keeps going, so nothing collides or is renumbered. |
+| D4 | Age entered or computed? | Computed from `date_of_birth`. Only an age known = estimated date (1 January of the birth year), flagged. |
+| D5 | Patient categories | General, Senior citizen, Staff, Insured (editable master). |
+| D6 | Government ID (Aadhaar etc.) | Not collected. Add only on request, with its own permission. |
+| D7 | Who may see / edit allergies and medical history | Anyone who can view the patient sees them; only `PATIENT.CLINICAL.EDIT` (Doctor, Administrator) edits. |
+| D8 | Patient photo (requirements §3.1 "optional") | **Built 2026-11-28 as a plain upload (owner: no file engine)**, kept like profile pictures: a generated file name in protected storage, served by an authorized route. This is an owner-approved exception to "files go through the file engine" (rule 12): photos are small (under 1 MB), not documents. |
+| D9 | Clinic business decisions (requirements §8): billing style, pharmacy operation, consultation workflow | Not decided; they do not affect patient registration. Needed before the next clinic modules are designed. |
+
 ## Added during scaffolding
 
 | # | Question | Notes |

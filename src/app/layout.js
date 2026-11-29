@@ -15,8 +15,8 @@ const nunitoSans = localFont({
 });
 
 export const metadata = {
-  title: "Ahanex — Unified Healthcare & Campus Platform",
-  description: "Ahanex — Unified Healthcare & Campus Platform",
+  title: "Ahanex — Unified Healthcare & Clinic Solution",
+  description: "Ahanex — Unified Healthcare & Clinic Solution",
 };
 
 export const viewport = {

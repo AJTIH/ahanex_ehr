@@ -16,7 +16,7 @@ extraction and dashboards start only once access controls, monitoring and operat
 > availability. All Oracle access goes through `withOracleReadOnly()` in `src/lib/bis/oracle-readonly.js` —
 > never open a raw `oracledb` connection elsewhere.
 
-- The Hospital **EHR on Oracle Database 11g is the transactional source of truth**. The BIS **never writes
+- The clinic **EHR on Oracle Database 11g is the transactional source of truth**. The BIS **never writes
   back** to it.
 - Data is extracted on a schedule into a **separate MySQL analytics store**; dashboards read only that store.
 - Business definitions (what is a sale, margin, a converted request…) are **approved by Finance, Pharmacy
@@ -65,10 +65,10 @@ read-only account and network path tightly scoped.
   nothing is rounded or shifted. Add a dataset = a definition file + an analytics migration for its target table.
 - **Web never fetches.** *Settings → Integrations → BIS data fetch* (`/settings/bis-fetch`, permissions
   `BIS.FETCH.VIEW` / `RUN` / `MANAGE`) queues a run; `worker/bis-worker.js` (`npm run bis:worker`, keep it running)
-  executes queued runs one at a time and queues the **nightly** fetch (default 01:30 hospital time, previous day +
+  executes queued runs one at a time and queues the **nightly** fetch (default 01:30 clinic time, previous day +
   3-day re-check; catches up if the worker was down). Only one worker can run (MySQL named lock); runs cut off by a
   restart are marked failed. Manual fetches and settings changes are audited in the operational audit trail.
-- Oracle `DATE` values are assumed to be hospital-local time (Asia/Kolkata) — confirm with the DBA (open question B9).
+- Oracle `DATE` values are assumed to be clinic-local time (Asia/Kolkata) — confirm with the DBA (open question B9).
 
 ## 3. Loads
 

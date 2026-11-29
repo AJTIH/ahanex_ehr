@@ -1,8 +1,8 @@
-# Ahanex — Unified Healthcare & Campus Platform
+# Ahanex — Unified Healthcare & Clinic Solution
 
-**Ahanex** (formerly CHAMS — the repo, package, database and cookie names keep the `chams` code name) is the unified healthcare & campus platform for the hospital campus: a centralized
-platform for the **non-clinical** operations of the hospital campus — people, departments, work, assets,
-facilities, records and management reporting — integrated (read-only) with the hospital EHR/HIMS.
+**Ahanex** (formerly CHAMS — the repo, package, database and cookie names keep the `chams` code name) is the unified healthcare & clinic solution: a centralized
+platform for the **non-clinical** operations of the clinic — people, departments, work, assets,
+facilities, records and management reporting — integrated (read-only) with the clinic EHR/HIMS.
 Timezone default **Asia/Kolkata** (assumption — `doc/plan/open-questions.md` P3).
 
 This file is the entry point for every human or AI contributor. Read it first, then the documents it
@@ -148,6 +148,6 @@ reads the active phase file, builds only what it lists, and updates the checklis
 Exact HR/payroll scope and statutory rules, attendance devices,
 document storage/retention/e-signature, legacy migration, volume/availability targets,
 pilot department, brand colour, and all BIS metric definitions (sale, margin, request conversion, dates).
-Decided: one campus with eight organizations inside it, `campus → organization → department` (Q1); sensitive-field access is a per-user switch only SUPER_ADMIN/ADMIN can set (Q6);
+Decided: one campus (the clinic / branch; the code keeps the `campus` name) with eight organizations inside it, `campus → organization → department` (Q1); sensitive-field access is a per-user switch only SUPER_ADMIN/ADMIN can set (Q6);
 two-factor for SUPER_ADMIN and ADMIN by default (P4).
 Full list: [`doc/plan/open-questions.md`](doc/plan/open-questions.md). Ask before designing them.

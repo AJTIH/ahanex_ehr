@@ -8,6 +8,31 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 
 
+## [Unreleased]
+
+- Clinic module registered (hub tile, `/clinic`, Patients menu placeholder), patient permissions and the Receptionist / Doctor default roles. Re-run `npm run db:seed`.
+- Clinic masters: patient categories and relationships (migration 0086, seed, screens under Clinic → Masters). Run `npm run db:migrate` then `npm run db:seed`.
+- Patient tables (migration 0087: patients, addresses, emergency contacts, allergies), repositories, name / mobile normalization and duplicate-detection rules. No screens yet.
+- Consultation booking foundation (migration 0089): tables for doctors, sessions, doctor schedules, fees (by doctor and patient category, with history), consultation settings, OP visits, token counters and visit payments; new rights `CLINIC.DOCTOR.*`, `CLINIC.FEE.*`, `CLINIC.CONSULT.*`, `VISIT.*`; Morning and Evening sessions seeded. Run `npm run db:migrate` then `npm run db:seed`.
+- Fixed: the Approvals link in the Clinic sidebar opened a "not found" page. Clinic now has its own approvals pages (inbox, my requests, request detail) like the other modules.
+- Page-wise rights (migration 0091): Register patient, Patient record, Edit patient and New visit each have their own Access right in the role editor, besides the Patients list, the Visits tab and the master pages. Buttons and links appear only for users who hold the target page's right. Run `npm run db:migrate` then `npm run db:seed`.
+- Cancelling a visit refunds only the consultation receipt: the registration fee is kept, and the patient stays registered with the same patient number. The cancel dialog says so.
+- Register patient now books the first consultation in the same step: Consultation card (doctor, date, session, token or time slot, payment cash / UPI / card) and the doctor info card on the right with the fees. Registration without a consultation is no longer possible, so the registration fee and the first visit are always recorded.
+- New visit for a registered patient (`/clinic/patients/[id]/visits/new`) and the Visits tab on the patient record (bill, token / time, payment status).
+- Cancel a visit (migration 0090): its token or time slot is free again at once in the registration and new-visit forms (the lowest free token is given next); money received is returned through a recorded refund (own right `VISIT.REFUND.ADD`, own refund number). Run `npm run db:migrate` then `npm run db:seed`.
+- Booking service: books a visit with the next token or a free time slot, fees worked out from the fee master (registration fee for a new patient only, revisit fee, free revisit within the set days), payments at the desk (cash, UPI, card; part payment, one receipt number each) and an audit row, all in one transaction. Registration can book the consultation in the same transaction, so a full session or a missing fee undoes the registration too. The OP visit and receipt number series are now in use.
+- Consultation settings (Clinic -> Masters -> Consultation settings): the sessions of the day (Morning, Evening ... with times), each doctor's weekly schedule (per day and session: Off, Token with a limit, or Time slot with minutes per appointment; copy Monday to every day) and the booking rules (free revisit days, days ahead, token beyond the limit).
+- Consultation fees master (Clinic -> Masters -> Consultation fees): registration, new-consultation and revisit fees by doctor and patient category, each from a start date; a fee is never edited, a change is a new row and the old one stays as history. The most specific fee in force on the visit date is used (doctor + category, doctor, category, default); a missing fee refuses the booking instead of charging 0.
+- Doctors master (Clinic -> Masters -> Doctors): name, qualification, speciality, registration number, mobile, optional login, photo (plain upload), active flag.
+- Numbering master (Clinic -> Masters -> Numbering): the prefix of the UHID and the other clinic number series, 1 or 2 letters; a new prefix applies only to numbers issued afterwards (migration 0088, seed). Run `npm run db:migrate` then `npm run db:seed`.
+- Patient photo: add, change and remove on the record header (plain upload, under 1 MB, kept in protected storage like profile pictures).
+- Patient record: resolved allergies can be reactivated; the edit form can remove the emergency contact and warns (without blocking) when the changed details match another patient.
+- Edit patient at `/clinic/patients/[id]/edit` (Edit button on the record): demographics, current address and the primary emergency contact. A changed address keeps the old one as history; the audit lists the changed field names only.
+- Patient record at `/clinic/patients/[id]`: header with allergy alert, Overview / Contacts & address / Allergies & history / Visits tabs, allergy and medical-history editing (clinical right), deactivate / reactivate with a reason. Names and UHIDs in the list link to it.
+- Register patient form at `/clinic/patients/new`: personal, contact, address and emergency contact, live duplicate warning (a strong match must be confirmed), UHID issued on save.
+- Patients list at `/clinic/patients`: search by UHID, mobile or name, Active / Inactive / All, paged by the server (25 per page).
+- `patientService`: register (UHID from the sequence, duplicate check with audited confirm), update, search, open record (audited), deactivate, medical history and allergies. No screens yet.
+
 ## [1.1.11] - 2026-11-28 (build 22)
 
 - Remove root screenshots from repo

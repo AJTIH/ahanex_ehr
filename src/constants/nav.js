@@ -6,6 +6,8 @@ import {
   ListChecks,
   CheckSquare,
   Users,
+  Stethoscope,
+  Hash,
   Wallet,
   GraduationCap,
   FileText,
@@ -286,6 +288,46 @@ export const modules = [
     ],
     soon: [
       {title: "Retention", icon: ClipboardCheck},
+    ],
+  },
+  {
+    key: "clinic",
+    title: "Clinic",
+    heading: "Ahanex Clinic",
+    icon: Stethoscope,
+    url: "/clinic",
+    permission: "CLINIC.ACCESS",
+    // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
+    permissionPrefixes: ["CLINIC.", "PATIENT.", "VISIT."],
+    prefixes: ["/clinic"],
+    landing: {title: "Clinic", url: "/clinic", icon: Stethoscope},
+    groups: [
+      {
+        label: "Patients",
+        icon: Users,
+        items: [
+          {title: "Patients", url: "/clinic/patients", icon: Users, access: "PATIENT.ACCESS"},
+        ],
+      },
+      {
+        label: "Masters",
+        icon: Tags,
+        items: [
+          {title: "Patient categories", url: "/clinic/masters/patient-categories", icon: Tags, access: "CLINIC.CATEGORY.ACCESS"},
+          {title: "Relationships", url: "/clinic/masters/relationships", icon: Split, access: "CLINIC.RELATION.ACCESS"},
+          {title: "Doctors", url: "/clinic/masters/doctors", icon: Stethoscope, access: "CLINIC.DOCTOR.ACCESS"},
+          {title: "Consultation fees", url: "/clinic/masters/fees", icon: Coins, access: "CLINIC.FEE.ACCESS"},
+          {title: "Consultation settings", url: "/clinic/masters/consultation", icon: CalendarClock, access: "CLINIC.CONSULT.ACCESS"},
+          {title: "Numbering", url: "/clinic/masters/numbering", icon: Hash, access: "CLINIC.NUMBERING.ACCESS"},
+        ],
+      },
+    ],
+    soon: [
+      {title: "OP visits", icon: CalendarDays},
+      {title: "Procedures & billing", icon: Coins},
+      {title: "Pharmacy", icon: Boxes},
+      {title: "Inventory", icon: ClipboardList},
+      {title: "Reports", icon: FileText},
     ],
   },
   {

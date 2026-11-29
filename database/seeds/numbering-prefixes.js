@@ -1,0 +1,15 @@
+// The starting prefix of each clinic number series (Clinic -> Masters -> Numbering changes them afterwards). Loaded by database/seed.js;
+// idempotent: a series that already has a prefix keeps it.
+export const DEFAULT_PREFIXES = [
+  ["PATIENT_UHID", "UH"],
+  ["OP_VISIT", "OP"],
+  ["INVOICE", "IN"],
+  ["PAYMENT", "RC"],
+  ["REFUND", "RF"],
+];
+
+export async function seedNumberingPrefixes(conn, campusId) {
+  for (const [documentType, prefix] of DEFAULT_PREFIXES) {
+    await conn.execute("INSERT IGNORE INTO numbering_prefixes (campus_id, document_type, prefix) VALUES (?, ?, ?)", [campusId, documentType, prefix]);
+  }
+}

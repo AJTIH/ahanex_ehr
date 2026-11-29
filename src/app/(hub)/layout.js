@@ -36,7 +36,7 @@ export default async function HubLayout({ children }) {
           <span className="flex flex-col leading-tight md:border-l md:border-border md:pl-3">
             <span className="hidden text-base font-bold tracking-tight md:block">Ahanex</span>
             <span className="flex items-baseline gap-2">
-              <span className="hidden text-xs font-medium text-muted-foreground md:inline">Unified Healthcare &amp; Campus Platform</span>
+              <span className="hidden text-xs font-medium text-muted-foreground md:inline">Unified Healthcare &amp; Clinic Solution</span>
               <AppVersion />
             </span>
           </span>
