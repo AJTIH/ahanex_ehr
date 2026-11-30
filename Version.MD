@@ -9,6 +9,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 
 
+
+## [1.1.13] - 2026-11-30 (build 24)
+
+- feat(visit): implement visit registration and management features
+
 ## [1.1.12] - 2026-11-29 (build 23)
 
 - feat(clinic): patient registration with first consultation booking
