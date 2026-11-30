@@ -18,6 +18,7 @@ vi.mock("@/features/consultation-setting/repositories/settingRepository", () => 
 }));
 vi.mock("@/features/visit/repositories/visitRepository", () => ({
   lockSessionDay: vi.fn(),
+  lockVisit: vi.fn(),
   liveTokens: vi.fn(),
   liveTokensByDay: vi.fn(),
   markCancelled: vi.fn(),
@@ -69,6 +70,7 @@ beforeEach(() => {
   settings.listSchedules.mockResolvedValue([schedule()]);
   visits.priorVisits.mockResolvedValue({ any: false, lastWithDoctor: null });
   visits.lockSessionDay.mockResolvedValue(undefined);
+  visits.lockVisit.mockResolvedValue(undefined);
   visits.liveTokens.mockResolvedValue([1, 2, 3, 4]); // tokens 1 to 4 are held, so the next free one is 5
   visits.liveTokensByDay.mockResolvedValue({});
   visits.listRefunds.mockResolvedValue([]);
@@ -324,6 +326,7 @@ describe("addPayment", () => {
   it("takes the balance in two steps and says what is left", async () => {
     visits.getVisit.mockResolvedValue(visit());
     const first = await visitService.addPayment(reception, 21, { mode: "CASH", amount: "100" });
+    expect(visits.lockVisit).toHaveBeenCalledWith(21, TX); // the balance is read only after the visit is locked
     expect(first.balance).toBe("150.00");
     expect(first.receipt).toMatchObject({ mode: "CASH", amount: "100.00" });
     const rest = await visitService.addPayment(reception, 21, { mode: "CARD", amount: "250", reference: "AP9" });
@@ -378,6 +381,7 @@ describe("cancel", () => {
     visits.getVisit.mockResolvedValue(booked());
     const result = await visitService.cancel(canceller, 21, { reason: "Patient called to cancel" });
     expect(visits.markCancelled).toHaveBeenCalledWith({ id: 21, userId: canceller.id, reason: "Patient called to cancel" }, TX);
+    expect(visits.lockVisit).toHaveBeenCalledWith(21, TX); // payments and a cancellation of one visit run one after another
     expect(visits.insertRefund).not.toHaveBeenCalled();
     expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "VISIT_CANCELLED", entityId: 21 }), TX);
     expect(result).toEqual({ visitId: 21, visitNo: "OP0000001", refund: null });

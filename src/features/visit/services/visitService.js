@@ -109,6 +109,11 @@ async function takePayments(conn, actor, visit, payments) {
 }
 
 export const visitService = {
+  // For the consultation service, inside its own transaction: the doctor finished the visit. Returns false when it was no longer booked.
+  async markCompleted(conn, visitId) {
+    return visitRepository.markCompleted(visitId, conn);
+  },
+
   // The choices and limits for the booking forms: the active doctors, the latest day a visit can be booked, and whether this user can take money.
   async formOptions(actor) {
     await requirePermission(actor, "VISIT.ADD");
@@ -289,6 +294,7 @@ export const visitService = {
     await requirePermission(actor, "VISIT.PAYMENT.ADD");
     const payment = paymentSchema.parse(input);
     return withTransaction(async (conn) => {
+      await visitRepository.lockVisit(visitId, conn); // payments and a cancellation of one visit queue up here
       const visit = await visitRepository.getVisit(visitId, conn);
       if (!visit || visit.campusId !== Number(actor.activeCampusId)) throw visitNotFound();
       if (visit.status !== "BOOKED") throw errors.validation("Payments can only be taken for a booked visit.");
@@ -307,6 +313,7 @@ export const visitService = {
     await requirePermission(actor, "VISIT.CANCEL.ADD");
     const data = cancelVisitSchema.parse(input);
     return withTransaction(async (conn) => {
+      await visitRepository.lockVisit(visitId, conn); // payments and a cancellation of one visit queue up here
       const visit = await visitRepository.getVisit(visitId, conn);
       if (!visit || visit.campusId !== Number(actor.activeCampusId)) throw visitNotFound();
       if (visit.status !== "BOOKED") throw errors.validation(visit.status === "CANCELLED" ? "This visit is already cancelled." : "Only a booked visit can be cancelled.");
@@ -348,6 +355,13 @@ export const visitService = {
     if (!visit || visit.campusId !== Number(actor.activeCampusId)) throw visitNotFound();
     const [payments, refunds] = await Promise.all([visitRepository.listPayments(visit.id), visitRepository.listRefunds(visit.id)]);
     return summary(visit, payments, refunds);
+  },
+
+  // Today's visits of the campus (the lists on the registration and visit registration pages), newest first.
+  async listToday(actor) {
+    await requirePermission(actor, "VISIT.VIEW");
+    const visits = await visitRepository.listVisitsOn(actor.activeCampusId, todayInClinic());
+    return visits.map((v) => ({ ...summary(v, []), patientUhid: v.patientUhid, patientName: v.patientName, patientMobile: v.patientMobile }));
   },
 
   // The visits of one patient, newest first, with how much of each bill is paid.

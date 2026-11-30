@@ -111,6 +111,12 @@ export const updatePatientSchema = z
   .object({ ...demographics, removeEmergencyContact: z.boolean().optional().default(false) })
   .refine(needsBirthInfo, BIRTH_MESSAGE);
 
+// Which district's cities / towns the address boxes ask for (the names the form holds).
+export const addressDistrictSchema = z.object({ state: z.string().trim().min(1).max(150), district: z.string().trim().min(1).max(150) });
+
+// A pincode typed in the address box (the same rule as the address itself: 6 digits, not starting with 0).
+export const addressPincodeSchema = z.object({ pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a 6 digit pincode.") });
+
 // The live duplicate panel only needs these.
 export const duplicateCheckSchema = z
   .object({

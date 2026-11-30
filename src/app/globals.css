@@ -196,6 +196,16 @@
   background-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
 }
 
+/* Hidden scrollbar; the element still scrolls (wheel, touch, keyboard). */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Theme-switch color transitions only — never fights layout/scroll or other motion. */
 @media (prefers-reduced-motion: reduce) {
   * {

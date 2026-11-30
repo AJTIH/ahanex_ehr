@@ -3,8 +3,8 @@
 // The key is the URL segment: /settings/hrm/masters/<key>. `table`, `parent.column` and `extra.column` are fixed here and never come from a request.
 // Same idea as src/features/doc-master/constants/doc-masters.js.
 
-// Most rows one list screen loads (rule 16). The localities list is the long one (about 1,250 rows today).
-export const HR_MASTER_LIST_LIMIT = 5000;
+// Most rows one list screen loads (rule 16). The localities list is the long one: the Kerala post-office localities alone are about 5,100 rows.
+export const HR_MASTER_LIST_LIMIT = 10000;
 
 const PIN_PATTERN = /^[1-9][0-9]{5}$/;
 

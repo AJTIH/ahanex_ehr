@@ -9,6 +9,8 @@ import { numberingService } from "@/features/numbering-series/services/numbering
 import { visitService } from "@/features/visit/services/visitService";
 import { CLINIC_MASTERS } from "@/features/clinic-master/constants/clinic-masters";
 import * as clinicMasterRepository from "@/features/clinic-master/repositories/clinicMasterRepository";
+import * as hrMasterRepository from "@/features/hr-master/repositories/hrMasterRepository";
+import { HR_MASTERS } from "@/features/hr-master/constants/hr-masters";
 import { CLINIC_DOCUMENT_TYPES } from "@/features/patient/constants/patient-constants";
 import * as patientRepository from "@/features/patient/repositories/patientRepository";
 import * as detailRepository from "@/features/patient/repositories/patientDetailRepository";
@@ -17,6 +19,8 @@ import { MATCH, findDuplicates } from "@/features/patient/rules/duplicate-rules"
 import { estimatedDobFromAge, normalizeName } from "@/features/patient/rules/patient-normalize";
 import { parseSearchText } from "@/features/patient/rules/search-query";
 import {
+  addressDistrictSchema,
+  addressPincodeSchema,
   duplicateCheckSchema,
   medicalHistorySchema,
   registerPatientSchema,
@@ -104,6 +108,17 @@ const duplicateView = (d) => ({
   reasons: d.reasons,
 });
 
+// The address lists the form picks from, as plain names (the patient keeps its address as text). They are the HR masters (Settings > HRM >
+// States, Districts, Localities), the one address list of the app. States and districts are small and go with the form; the localities
+// (thousands in all) are fetched for one district at a time (`localities` below).
+async function addressPlaces(campusId) {
+  const [states, districts] = await Promise.all([
+    hrMasterRepository.listActiveRows(HR_MASTERS.states, campusId),
+    hrMasterRepository.listActiveRows(HR_MASTERS.districts, campusId),
+  ]);
+  return { states: states.map((r) => r.name), districts: districts.map((r) => ({ name: r.name, state: r.parent_name })) };
+}
+
 export const patientService = {
   // The choices on the register / edit form: active categories and relationships of this campus (plain id + name).
   async formOptions(actor) {
@@ -113,7 +128,23 @@ export const patientService = {
       clinicMasterRepository.listRows(CLINIC_MASTERS.relationships, actor.activeCampusId),
     ]);
     const pick = (rows) => rows.filter((r) => Number(r.is_active)).map((r) => ({ id: Number(r.id), name: r.name }));
-    return { categories: pick(categories), relationships: pick(relationships) };
+    return { categories: pick(categories), relationships: pick(relationships), places: await addressPlaces(actor.activeCampusId) };
+  },
+
+  // The cities / towns of one district for the address boxes: [{ name, pincode }] (pincode "" when the locality has none). Same rights as the form.
+  async localities(actor, input) {
+    if (!hasPermission(actor, "PATIENT.EDIT")) await requirePermission(actor, "PATIENT.ADD");
+    const { state, district } = addressDistrictSchema.parse(input);
+    const rows = await hrMasterRepository.listActiveLocalitiesOf(actor.activeCampusId, state, district);
+    return rows.map((r) => ({ name: r.name, pincode: r.pincode ?? "" }));
+  },
+
+  // What a pincode stands for, for the address boxes: [{ name, pincode, district, state }] (empty when the pincode is not in the lists). Same rights as the form.
+  async localitiesByPincode(actor, input) {
+    if (!hasPermission(actor, "PATIENT.EDIT")) await requirePermission(actor, "PATIENT.ADD");
+    const { pincode } = addressPincodeSchema.parse(input);
+    const rows = await hrMasterRepository.listActiveLocalitiesByPincode(actor.activeCampusId, pincode);
+    return rows.map((r) => ({ name: r.name, pincode: r.pincode, district: r.district, state: r.state }));
   },
 
   // The live duplicate panel on the register form (and, as a warning only, on the edit form). Read-only; needs the right to register or edit.

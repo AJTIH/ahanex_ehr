@@ -25,7 +25,7 @@ export default async function ModulesPage() {
   return (
     <div className="grid w-full flex-1 grid-rows-1 gap-8 min-h-[calc(100svh-8rem)] md:min-h-[calc(100svh-10rem)] md:grid-cols-2 md:gap-0 md:divide-x md:divide-border">
       <section className="flex h-full items-center justify-center md:px-10">
-        <nav aria-label="Modules" className="mx-auto flex w-full max-w-[26rem] flex-row flex-wrap justify-center gap-1">
+        <nav aria-label="Modules" className="mx-auto flex w-full max-w-[26rem] flex-row flex-wrap justify-center gap-x-1 gap-y-5">
           {available.length === 0 ? (
             <p className="rounded-lg border border-border bg-muted/50 px-4 py-6 text-sm text-muted-foreground">
               Your account has no module access yet. Contact your system administrator.

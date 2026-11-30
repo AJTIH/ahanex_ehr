@@ -9,6 +9,8 @@ export async function registerPatientAction(data) {
   return runAction(async (actor) => {
     const result = await patientService.register(actor, data);
     revalidatePath("/clinic/patients");
+    revalidatePath("/clinic/registration");
+    revalidatePath("/clinic/visits/new");
     return result;
   });
 }
@@ -25,6 +27,16 @@ export async function updatePatientAction(id, data) {
 // The live duplicate panel on the register form (read-only).
 export async function checkPatientDuplicatesAction(data) {
   return runAction((actor) => patientService.checkDuplicates(actor, data));
+}
+
+// The cities / towns of one district for the address boxes (read-only).
+export async function addressLocalitiesAction(data) {
+  return runAction((actor) => patientService.localities(actor, data));
+}
+
+// What a pincode stands for (district, state, the places that share it), for the address boxes (read-only).
+export async function addressPincodeAction(data) {
+  return runAction((actor) => patientService.localitiesByPincode(actor, data));
 }
 
 // The record page. Each revalidates the patient's own page and the list.

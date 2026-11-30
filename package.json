@@ -16,6 +16,7 @@
     "test:all": "npm run lint && npm test && npm run test:integration && npm run build && npm run test:e2e",
     "db:migrate": "node database/migrate.js",
     "db:seed": "node database/seed.js",
+    "db:seed:sample": "vitest run --config vitest.sample.config.mjs",
     "db:reset-approvals": "node database/reset-approval-workflows.js",
     "bis:oracle-test": "node worker/oracle-connection-test.js",
     "bis:migrate": "node database/analytics-migrate.js",

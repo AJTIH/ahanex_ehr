@@ -12,7 +12,7 @@ export function AuthShell({ title, description, children }) {
 
       <div className="flex w-full max-w-sm flex-col items-center">
         <Link href="/" className="mb-4 flex items-center justify-center">
-          <BrandLogo className="h-8" />
+          <BrandLogo adaptive className="h-8" />
         </Link>
 
         <div className="mb-6 text-center">

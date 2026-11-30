@@ -6,6 +6,9 @@ import { hash } from "@node-rs/argon2";
 import { PERMISSIONS, SENSITIVE_PERMISSIONS, splitPermissionCode } from "../src/constants/permission-catalogue.js";
 import { seedDocumentMasters } from "./seeds/document-masters.js";
 import { seedClinicMasters } from "./seeds/clinic-masters.js";
+import { seedAddressMasters } from "./seeds/address-masters.js";
+import { seedProcedureMasters } from "./seeds/procedure-masters.js";
+import { seedInventoryMasters } from "./seeds/inventory-masters.js";
 import { seedNumberingPrefixes } from "./seeds/numbering-prefixes.js";
 import { seedConsultationDefaults } from "./seeds/consultation-defaults.js";
 import { seedProfileCompletionFields } from "./seeds/profile-completion-fields.js";
@@ -39,7 +42,7 @@ const viewerCanView = (code) => VIEWER_VIEW.includes(code) && !SENSITIVE_PERMISS
 // Clinic roles (requirements section 7). Defaults only: permissions stay editable in the role editor. Reception registers and
 // edits patients but not clinical details; the doctor reads patients and edits allergies and medical history.
 const RECEPTIONIST_CODES = ["CLINIC.ACCESS", "PATIENT.ACCESS", "PATIENT.REGISTER.ACCESS", "PATIENT.RECORD.ACCESS", "PATIENT.UPDATE.ACCESS", "VISIT.NEW.ACCESS", "PATIENT.VIEW", "PATIENT.ADD", "PATIENT.EDIT", "PATIENT.PHOTO.EDIT", "VISIT.ACCESS", "VISIT.VIEW", "VISIT.ADD", "VISIT.PAYMENT.ADD", "VISIT.CANCEL.ADD"];
-const DOCTOR_CODES = ["CLINIC.ACCESS", "PATIENT.ACCESS", "PATIENT.RECORD.ACCESS", "PATIENT.VIEW", "PATIENT.CLINICAL.EDIT", "VISIT.ACCESS", "VISIT.VIEW"];
+const DOCTOR_CODES = ["CLINIC.ACCESS", "PATIENT.ACCESS", "PATIENT.RECORD.ACCESS", "PATIENT.VIEW", "PATIENT.CLINICAL.EDIT", "VISIT.ACCESS", "VISIT.VIEW", "OPD.QUEUE.ACCESS", "OPD.CONSULT.VIEW", "OPD.CONSULT.ADD", "OPD.ADDENDUM.ADD"];
 const ROLES = [
   ["SUPER_ADMIN", "Super Administrator", () => true],
   ["ADMIN", "Administrator", (code) => code !== "ROLE.ADD" && code !== "ROLE.EDIT"],
@@ -137,6 +140,9 @@ try {
   await seedNumberingPrefixes(conn, campus.id); // UH / OP / IN / RC (migration 0088)
   await seedConsultationDefaults(conn, campus.id); // Morning / Evening sessions and the settings row (migration 0089)
   await seedClinicMasters(conn, campus.id); // patient categories and emergency-contact relationships (migration 0086)
+  await seedAddressMasters(conn, campus.id); // India, the states, the districts of Kerala and its localities with pincodes (the HRM address masters)
+  await seedInventoryMasters(conn, campus.id); // item categories and example items (migration 0094)
+  await seedProcedureMasters(conn, campus.id); // procedure groups, categories and procedures (migration 0092)
   await seedEmploymentCategories(conn, campus.id); // HR Policy Draft 2 categories (migration 0043)
   await seedEarnTypes(conn, campus.id); // Fixed wages / Earnings / Deductions (migration 0072)
   await seedPayHeads(conn, campus.id); // the nine InteliQo pay heads, under those earn types

@@ -3,7 +3,7 @@
 import {useState} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {Bell, ChevronLeft, ChevronRight, ChevronsUpDown, Folder, Inbox, KeyRound, LayoutGrid, Settings} from "lucide-react";
+import {Bell, ChevronRight, ChevronsUpDown, Folder, Inbox, KeyRound, LayoutGrid, Settings} from "lucide-react";
 import {LogoutMenuItem} from "@/features/auth/components/logout-menu-item";
 import {approvalsPathFor, moduleForPath, modulesNavItem, settingsSectionForPath} from "@/constants/nav";
 import {SIDEBAR_ICON_ACCENTS} from "@/constants/icon-accents";
@@ -14,8 +14,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {BrandLogo, BrandMark} from "@/components/common/brand-logo";
 import {AccountAvatar} from "@/components/layout/account-avatar";
 import {Collapsible, CollapsibleContent, CollapsibleTrigger} from "@/components/ui/collapsible";
+import {HoverCard, HoverCardContent, HoverCardTrigger} from "@/components/ui/hover-card";
 import {AppVersion} from "@/components/common/app-version";
 import {
   Sidebar,
@@ -30,6 +32,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
+  SidebarSeparator,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   useSidebar,
@@ -49,7 +52,7 @@ function NavUser({user, canOpenSettings}) {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton size="lg" className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground">
+            <SidebarMenuButton size="lg" className="group-data-[collapsible=icon]:justify-center data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:p-0!">
               <AccountAvatar user={user} className="size-8 rounded-full" />
               <span className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
                 <span className="truncate text-sm font-medium">{user.displayName}</span>
@@ -135,7 +138,7 @@ const SUB_ICON_ACCENTS = [
 // A menu group is one main row (icon + label + chevron) that folds its pages away as an indented sub menu. It opens by itself
 // while the current page is inside it. In the icon-only rail the sub menu cannot show, so a click widens the sidebar first.
 function NavGroup({group, accent, pathname, landingUrl}) {
-  const {state, setOpen} = useSidebar();
+  const {state, setOpen, isMobile} = useSidebar();
   const hasActive = group.items.some((item) => isItemActive(pathname, item.url, landingUrl));
   const [open, setOpenGroup] = useState(hasActive);
   const GroupIcon = group.icon ?? Folder;
@@ -154,6 +157,40 @@ function NavGroup({group, accent, pathname, landingUrl}) {
       return;
     }
     setOpenGroup(next);
+  }
+
+  // Icon-only rail on desktop: hovering the icon opens a card listing the group's pages; a click still widens the sidebar.
+  if (state === "collapsed" && !isMobile) {
+    return (
+      <SidebarMenuItem>
+        <HoverCard openDelay={80} closeDelay={120}>
+          <HoverCardTrigger asChild>
+            <SidebarMenuButton isActive={hasActive} className={ROW} onClick={() => handleOpenChange(true)}>
+              <GroupIcon className={`${accent.rest} ${accent.hover}`} />
+              <span>{group.label}</span>
+            </SidebarMenuButton>
+          </HoverCardTrigger>
+          <HoverCardContent side="right" align="start" sideOffset={12} className="w-60">
+            <p className="px-2 py-1.5 text-xs font-medium text-muted-foreground">{group.label}</p>
+            <ul className="flex flex-col gap-0.5">
+              {group.items.map((item, index) => (
+                <li key={item.url}>
+                  <Link
+                    href={item.url}
+                    className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground ${
+                      isItemActive(pathname, item.url, landingUrl) ? "bg-accent font-medium" : ""
+                    }`}
+                  >
+                    <item.icon className={`size-4 ${accentFor(index).rest}`} />
+                    <span className="truncate">{item.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </HoverCardContent>
+        </HoverCard>
+      </SidebarMenuItem>
+    );
   }
 
   return (
@@ -182,27 +219,6 @@ function NavGroup({group, accent, pathname, landingUrl}) {
         </CollapsibleContent>
       </SidebarMenuItem>
     </Collapsible>
-  );
-}
-
-// The module identity at the top: an icon tile plus title. In the icon-only rail the tile stays visible.
-function ModuleHeader({current}) {
-  const Icon = current?.icon ?? LayoutGrid;
-  return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton size="lg" asChild tooltip={current?.heading ?? current?.title ?? "Ahanex"}>
-          <Link href={current?.url ?? modulesNavItem.url}>
-            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-              <Icon className={current?.headerIconClass ?? "size-4"} />
-            </div>
-            <div className="grid flex-1 text-left leading-tight">
-              <span className="truncate font-semibold">{current?.heading ?? current?.title ?? "Ahanex"}</span>
-            </div>
-          </Link>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
   );
 }
 
@@ -260,9 +276,19 @@ export function AppSidebar({user, modules, menuUrls = []}) {
   const approvalsAccent = accentFor(n++);
 
   return (
-    <Sidebar collapsible="icon" variant="sidebar">
+    <Sidebar collapsible="icon" variant="floating">
       <SidebarHeader>
-        <ModuleHeader current={current} />
+        <Link href={modulesNavItem.url} aria-label="Ahanex — all modules" className="flex h-9 items-center justify-start px-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+          <span className="group-data-[collapsible=icon]:hidden">
+            <BrandLogo adaptive className="h-6" />
+          </span>
+          <span className="hidden group-data-[collapsible=icon]:block">
+            <BrandMark className="h-6" />
+          </span>
+        </Link>
+        {current?.key === "clinic" && (
+          <p className="-mt-2.5 px-2 text-xs font-medium text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">Clinic Management</p>
+        )}
       </SidebarHeader>
 
       <SidebarContent>
@@ -272,10 +298,11 @@ export function AppSidebar({user, modules, menuUrls = []}) {
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip={modulesNavItem.title} className="text-sidebar-foreground/70">
                   <Link href={modulesNavItem.url}>
-                    <ChevronLeft />
+                    <LayoutGrid />
                     <span>{modulesNavItem.title}</span>
                   </Link>
                 </SidebarMenuButton>
+                <SidebarSeparator className="mx-0 mt-2 mb-3" />
               </SidebarMenuItem>
 
               {current?.sections &&

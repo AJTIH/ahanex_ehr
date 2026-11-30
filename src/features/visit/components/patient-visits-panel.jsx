@@ -57,7 +57,9 @@ export function PatientVisitsPanel({ patientId, visits, canBook, canCancel, canR
                 <TableRow key={v.id} className={v.status === "CANCELLED" ? "text-muted-foreground" : undefined}>
                   <TableCell>
                     <div className="flex flex-col">
-                      <span className="font-mono text-xs">{v.visitNo}</span>
+                      <Link href={`/clinic/visits/${v.id}/slip`} className="font-mono text-xs underline-offset-2 hover:underline" aria-label={`Open the slip of visit ${v.visitNo}`}>
+                        {v.visitNo}
+                      </Link>
                       <span className="text-xs text-muted-foreground">{v.visitType === "NEW" ? "First visit" : "Revisit"}</span>
                     </div>
                   </TableCell>

@@ -9,6 +9,7 @@ vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), rec
 vi.mock("@/features/numbering-series/services/numberingService", () => ({ numberingService: { issue: vi.fn() } }));
 vi.mock("@/features/visit/services/visitService", () => ({ visitService: { createVisit: vi.fn() } }));
 vi.mock("@/features/clinic-master/repositories/clinicMasterRepository", () => ({ getRow: vi.fn() }));
+vi.mock("@/features/hr-master/repositories/hrMasterRepository", () => ({ listActiveRows: vi.fn(async () => []), listActiveLocalitiesOf: vi.fn(async () => []), listActiveLocalitiesByPincode: vi.fn(async () => []) }));
 vi.mock("@/lib/storage/patient-photos", () => ({ savePatientPhoto: vi.fn(), readPatientPhoto: vi.fn(), removePatientPhoto: vi.fn() }));
 vi.mock("@/features/patient/repositories/patientRepository", () => ({
   insertPatient: vi.fn(),
@@ -34,6 +35,7 @@ vi.mock("@/features/patient/repositories/patientDetailRepository", () => ({
 }));
 
 const masters = await import("@/features/clinic-master/repositories/clinicMasterRepository");
+const hrMasters = await import("@/features/hr-master/repositories/hrMasterRepository");
 const patients = await import("@/features/patient/repositories/patientRepository");
 const details = await import("@/features/patient/repositories/patientDetailRepository");
 const photos = await import("@/lib/storage/patient-photos");
@@ -432,5 +434,35 @@ describe("patientService.register — with the consultation", () => {
   it("validates the consultation before touching the database", async () => {
     await expect(patientService.register(admin, { ...validRegister, consultation: { ...consultation, doctorId: "x" } })).rejects.toMatchObject({ name: "ZodError" });
     expect(patients.insertPatient).not.toHaveBeenCalled();
+  });
+});
+
+describe("patientService.localities (the address boxes)", () => {
+  it("returns the cities / towns of the district asked for, with a blank pincode when it has none", async () => {
+    hrMasters.listActiveLocalitiesOf.mockResolvedValue([{ name: "Kakkanad", pincode: "682030" }, { name: "Edanad", pincode: null }]);
+    const rows = await patientService.localities(reception, { state: " Kerala ", district: "Ernakulam" });
+    expect(hrMasters.listActiveLocalitiesOf).toHaveBeenCalledWith(reception.activeCampusId, "Kerala", "Ernakulam");
+    expect(rows).toEqual([{ name: "Kakkanad", pincode: "682030" }, { name: "Edanad", pincode: "" }]);
+  });
+
+  it("needs a state and a district, and the right to register or edit patients", async () => {
+    await expect(patientService.localities(reception, { state: "Kerala", district: "  " })).rejects.toMatchObject({ name: "ZodError" });
+    const viewer = makeActor({ permissions: ["PATIENT.ACCESS", "PATIENT.VIEW"] });
+    await expect(patientService.localities(viewer, { state: "Kerala", district: "Ernakulam" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+});
+
+describe("patientService.localitiesByPincode (the pincode box)", () => {
+  it("returns the places that have the pincode, with their district and state", async () => {
+    hrMasters.listActiveLocalitiesByPincode.mockResolvedValue([{ name: "Kakkanad", pincode: "682030", district: "Ernakulam", state: "Kerala" }]);
+    const rows = await patientService.localitiesByPincode(reception, { pincode: " 682030 " });
+    expect(hrMasters.listActiveLocalitiesByPincode).toHaveBeenCalledWith(reception.activeCampusId, "682030");
+    expect(rows).toEqual([{ name: "Kakkanad", pincode: "682030", district: "Ernakulam", state: "Kerala" }]);
+  });
+
+  it("refuses anything that is not a 6 digit pincode, and a user who cannot register or edit patients", async () => {
+    for (const pincode of ["", "12345", "0123456", "02345A", "012345"]) await expect(patientService.localitiesByPincode(reception, { pincode }), pincode).rejects.toMatchObject({ name: "ZodError" });
+    const viewer = makeActor({ permissions: ["PATIENT.ACCESS", "PATIENT.VIEW"] });
+    await expect(patientService.localitiesByPincode(viewer, { pincode: "682030" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 });

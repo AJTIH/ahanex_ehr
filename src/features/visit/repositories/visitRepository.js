@@ -117,6 +117,12 @@ export async function getVisit(id, conn = db) {
   return rows[0] ? mapVisit(rows[0]) : null;
 }
 
+// Takes the visit's row lock so payments and a cancellation of the same visit run one after another. Called before the visit is read for a
+// balance or refund; the lock is released when the transaction ends.
+export async function lockVisit(id, conn = db) {
+  await conn.execute("SELECT id FROM op_visits WHERE id = ? FOR UPDATE", [id]);
+}
+
 // A patient's visits, newest first. Bounded.
 export async function listPatientVisits(patientId, { limit = 50 } = {}, conn = db) {
   const [rows] = await conn.execute(
@@ -124,6 +130,17 @@ export async function listPatientVisits(patientId, { limit = 50 } = {}, conn = d
     [patientId],
   );
   return rows.map(mapVisit);
+}
+
+// Every visit of one campus on one day (the desk's "today" list), newest first, with who the patient is. Bounded.
+export async function listVisitsOn(campusId, visitDate, { limit = 300 } = {}, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT ${VISIT_COLUMNS}, pt.uhid AS patient_uhid, pt.full_name AS patient_name, pt.mobile_no AS patient_mobile
+       ${VISIT_FROM} JOIN patients pt ON pt.id = v.patient_id
+      WHERE v.campus_id = ? AND v.visit_date = ? ORDER BY v.id DESC LIMIT ${Math.min(Math.max(Number(limit) || 300, 1), 500)}`,
+    [campusId, visitDate],
+  );
+  return rows.map((r) => ({ ...mapVisit(r), patientUhid: r.patient_uhid, patientName: r.patient_name, patientMobile: r.patient_mobile }));
 }
 
 export async function listPayments(visitId, conn = db) {
@@ -148,6 +165,12 @@ export async function markCancelled({ id, userId, reason }, conn = db) {
     "UPDATE op_visits SET status = 'CANCELLED', cancelled_at = CURRENT_TIMESTAMP(3), cancelled_by = ?, cancel_reason = ? WHERE id = ? AND status = 'BOOKED'",
     [userId, reason, id],
   );
+  return result.affectedRows === 1;
+}
+
+// The doctor completed the consultation: BOOKED becomes COMPLETED (a completed visit can no longer be cancelled). false = it was not BOOKED.
+export async function markCompleted(id, conn = db) {
+  const [result] = await conn.execute("UPDATE op_visits SET status = 'COMPLETED' WHERE id = ? AND status = 'BOOKED'", [id]);
   return result.affectedRows === 1;
 }
 

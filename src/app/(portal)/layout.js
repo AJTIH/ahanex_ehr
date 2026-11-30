@@ -31,11 +31,11 @@ export default async function PortalLayout({ children }) {
   const menuUrls = [...listAccessibleMenuUrls(current), ...(isHead ? headMenuUrls() : [])];
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
+    <SidebarProvider defaultOpen={false} className="h-svh overflow-hidden bg-sidebar">
       <AppSidebar user={user} modules={modules} menuUrls={menuUrls} />
-      <SidebarInset className="overflow-hidden">
+      <SidebarInset className="overflow-hidden md:my-2 md:mr-2 md:rounded-xl md:shadow-sm md:ring-1 md:ring-sidebar-border">
         <DashboardTopbar user={user} campus={current.activeCampusName} modules={modules} menuUrls={menuUrls} notifications={notifications} approvalCount={approvalCount} />
-        <main className="flex-1 overflow-x-hidden overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 md:p-6">{children}</main>
+        <main className="no-scrollbar flex-1 overflow-x-hidden overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 md:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );

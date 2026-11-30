@@ -60,12 +60,23 @@ import {
   Hourglass,
   FileSpreadsheet,
   CalendarPlus,
+  UserPlus,
   CalendarCheck,
   UserRoundCheck,
   UsersRound,
   FileBarChart,
   FingerprintPattern,
   TimerReset,
+  Receipt,
+  Syringe,
+  Pill,
+  Truck,
+  PackagePlus,
+  Warehouse,
+  BookText,
+  ClipboardPlus,
+  Store,
+  FileBarChart2,
 } from "lucide-react";
 import {CrmIcon} from "@/components/icons/crm-icon";
 import {HrmIcon} from "@/components/icons/hrm-icon";
@@ -215,7 +226,6 @@ export const modules = [
     groups: [],
     soon: [
       {title: "Dashboards", icon: LayoutDashboard},
-      {title: "Reports", icon: FileText},
     ],
   },
   {
@@ -276,6 +286,19 @@ export const modules = [
         ],
       },
       {
+        label: "Reports",
+        icon: FileBarChart2,
+        items: [
+          {title: "Dashboard", url: "/clinic/reports", icon: LayoutDashboard, access: "RPT.ACCESS"},
+          {title: "Daily collection", url: "/clinic/reports/collection", icon: FileBarChart2, access: "RPT.ACCESS"},
+          {title: "Doctor-wise visits", url: "/clinic/reports/doctors", icon: FileBarChart2, access: "RPT.ACCESS"},
+          {title: "Procedure billing", url: "/clinic/reports/procedures", icon: FileBarChart2, access: "RPT.ACCESS"},
+          {title: "Pharmacy sales", url: "/clinic/reports/pharmacy", icon: FileBarChart2, access: "RPT.ACCESS"},
+          {title: "Outstanding balances", url: "/clinic/reports/outstanding", icon: FileBarChart2, access: "RPT.ACCESS"},
+          {title: "Stock valuation", url: "/clinic/reports/stock-value", icon: FileBarChart2, access: "RPT.ACCESS"},
+        ],
+      },
+      {
         label: "Masters",
         icon: Tags,
         items: [
@@ -298,7 +321,7 @@ export const modules = [
     url: "/clinic",
     permission: "CLINIC.ACCESS",
     // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
-    permissionPrefixes: ["CLINIC.", "PATIENT.", "VISIT."],
+    permissionPrefixes: ["CLINIC.", "PATIENT.", "VISIT.", "BILL.", "INV.", "OPD.", "PHARM.", "RPT."],
     prefixes: ["/clinic"],
     landing: {title: "Clinic", url: "/clinic", icon: Stethoscope},
     groups: [
@@ -306,7 +329,27 @@ export const modules = [
         label: "Patients",
         icon: Users,
         items: [
-          {title: "Patients", url: "/clinic/patients", icon: Users, access: "PATIENT.ACCESS"},
+          {title: "New registration", url: "/clinic/registration", icon: UserPlus, access: "PATIENT.REGISTER.ACCESS"},
+          {title: "Visit registration", url: "/clinic/visits/new", icon: CalendarPlus, access: "VISIT.NEW.ACCESS"},
+          {title: "Pharmacy sales", url: "/clinic/pharmacy/sales", icon: Store, access: "PHARM.ACCESS"},
+          {title: "Procedure billing", url: "/clinic/billing", icon: Receipt, access: "BILL.ACCESS"},
+        ],
+      },
+      {
+        label: "Emr",
+        icon: ClipboardPlus,
+        items: [
+          {title: "Consultations", url: "/clinic/consultations", icon: ClipboardPlus, access: "OPD.QUEUE.ACCESS"},
+          {title: "Patient file", url: "/clinic/patients", icon: Users, access: "PATIENT.ACCESS"},
+        ],
+      },
+      {
+        label: "Inventory",
+        icon: Warehouse,
+        items: [
+          {title: "Stock", url: "/clinic/inventory/stock", icon: Warehouse, access: "INV.STOCK.ACCESS"},
+          {title: "Purchase receipts", url: "/clinic/inventory/receipts", icon: PackagePlus, access: "INV.RECEIPT.ACCESS"},
+          {title: "Stock ledger", url: "/clinic/inventory/ledger", icon: BookText, access: "INV.STOCK.ACCESS"},
         ],
       },
       {
@@ -317,6 +360,12 @@ export const modules = [
           {title: "Relationships", url: "/clinic/masters/relationships", icon: Split, access: "CLINIC.RELATION.ACCESS"},
           {title: "Doctors", url: "/clinic/masters/doctors", icon: Stethoscope, access: "CLINIC.DOCTOR.ACCESS"},
           {title: "Consultation fees", url: "/clinic/masters/fees", icon: Coins, access: "CLINIC.FEE.ACCESS"},
+          {title: "Procedure groups", url: "/clinic/masters/procedure-groups", icon: Layers, access: "CLINIC.PROCGROUP.ACCESS"},
+          {title: "Procedure categories", url: "/clinic/masters/procedure-categories", icon: Split, access: "CLINIC.PROCCAT.ACCESS"},
+          {title: "Procedures", url: "/clinic/masters/procedures", icon: Syringe, access: "CLINIC.PROCEDURE.ACCESS"},
+          {title: "Item categories", url: "/clinic/masters/item-categories", icon: Tags, access: "INV.CATEGORY.ACCESS"},
+          {title: "Items", url: "/clinic/masters/items", icon: Pill, access: "INV.ITEM.ACCESS"},
+          {title: "Suppliers", url: "/clinic/masters/suppliers", icon: Truck, access: "INV.SUPPLIER.ACCESS"},
           {title: "Consultation settings", url: "/clinic/masters/consultation", icon: CalendarClock, access: "CLINIC.CONSULT.ACCESS"},
           {title: "Numbering", url: "/clinic/masters/numbering", icon: Hash, access: "CLINIC.NUMBERING.ACCESS"},
         ],
@@ -324,9 +373,6 @@ export const modules = [
     ],
     soon: [
       {title: "OP visits", icon: CalendarDays},
-      {title: "Procedures & billing", icon: Coins},
-      {title: "Pharmacy", icon: Boxes},
-      {title: "Inventory", icon: ClipboardList},
       {title: "Reports", icon: FileText},
     ],
   },

@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }) {
       </div>
 
       {/* Brand panel — deliberately theme-independent so the logo's dark wordmark stays legible in both light and dark mode */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-linear-to-br from-[#fdf2f9] via-[#f4f1fc] to-[#eef8fc] px-12 py-10 lg:flex">
+      <div className="relative hidden w-1/2 flex-col lg:-mr-12 lg:w-[calc(50%+3rem)] xl:-mr-18 xl:w-[calc(50%+4.5rem)] justify-between overflow-hidden bg-linear-to-br from-[#fdf2f9] via-[#f4f1fc] to-[#eef8fc] px-12 py-10 lg:flex">
         <div
           className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-[#d8478f]/20 blur-3xl"
           aria-hidden="true"
@@ -42,6 +42,16 @@ export default async function LoginPage({ searchParams }) {
           className="pointer-events-none absolute -right-12 -bottom-14 h-72 w-auto opacity-[0.07]"
         />
 
+        {/* Slanted (~75°) S-curved divider: the form side's background is painted over the panel's right edge */}
+        <svg
+          className="pointer-events-none absolute inset-y-0 right-0 z-[1] h-full w-24 fill-background xl:w-36"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path d="M100 0 C100 30 0 70 0 100 L100 100 Z" />
+        </svg>
+
         <div className="relative z-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/tmc-logo-name.svg" alt="Ahanex" className="h-9 w-auto drop-shadow-sm" />
@@ -51,7 +61,7 @@ export default async function LoginPage({ searchParams }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/illustrations/login-hero.svg"
-            alt="Illustration of a person signing in to Ahanex at a desk"
+            alt="Illustration of an online doctor consultation"
             className="w-full max-w-lg drop-shadow-2xl"
           />
         </div>
@@ -62,7 +72,7 @@ export default async function LoginPage({ searchParams }) {
         </p>
       </div>
 
-      <div className="flex w-full flex-col items-center justify-center bg-background px-6 py-16 lg:w-1/2">
+      <div className="relative z-10 flex w-full flex-col items-center justify-center px-6 py-16 lg:w-1/2">
         <div className="w-full max-w-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

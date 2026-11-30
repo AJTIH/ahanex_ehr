@@ -26,18 +26,14 @@ export function DashboardTopbar({user, campus, modules, menuUrls = [], notificat
     <header className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background pr-3 pl-3 sm:gap-2 sm:pr-6 sm:pl-4 box-content pt-[env(safe-area-inset-top)]">
       <SidebarTrigger />
 
-
-      <div className="flex min-w-0 flex-1 justify-start px-1 sm:px-4">
-        <TopbarSearch moduleKeys={moduleKeys} menuUrls={menuUrls} />
+      <div className="flex shrink-0 items-baseline gap-1.5 px-1">
+        <span className="text-sm font-bold">{moduleForPath(pathname)?.heading ?? "Ahanex"}</span>
+        <AppVersion className="hidden text-[10px]! md:inline" />
       </div>
 
-      <AppVersion className="hidden md:inline" />
-
-      {campus && (
-        <span className="hidden items-center gap-1.5 text-xs font-medium text-muted-foreground sm:flex">
-          {campus}
-        </span>
-      )}
+      <div className="flex min-w-0 flex-1 justify-end px-1 sm:px-4">
+        <TopbarSearch moduleKeys={moduleKeys} menuUrls={menuUrls} />
+      </div>
 
       <Button asChild variant="ghost" size="icon" aria-label="All modules" title="All modules">
         <Link href="/modules">

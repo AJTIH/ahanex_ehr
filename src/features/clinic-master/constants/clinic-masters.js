@@ -38,6 +38,42 @@ export const CLINIC_MASTERS = {
       example: "SPOUSE   Spouse\nPARENT   Parent\nCHILD    Child",
     },
   },
+  "procedure-groups": {
+    key: "procedure-groups",
+    table: "procedure_groups",
+    permission: "CLINIC.PROCGROUP",
+    title: "Procedure groups",
+    singular: "procedure group",
+    plural: "procedure groups",
+    lead: "the top grouping of billable procedures.",
+    codeHelp: "Short code, 2 to 10 letters or digits.",
+    codePlaceholder: "PROC",
+    namePlaceholder: "Procedures",
+    flag: null,
+    info: {
+      whatIsIt: "The widest grouping of the services the clinic bills, for example Procedures, Laboratory or Injections.",
+      whatItsFor: "Every procedure category sits under one group, and every procedure belongs to a group and one of its categories. The billing screen lets the desk narrow the procedure list by group. A group is deactivated, not deleted, so old bills keep their history.",
+      example: "PROC  Procedures\nLAB   Laboratory\nINJ   Injections",
+    },
+  },
+  "item-categories": {
+    key: "item-categories",
+    table: "item_categories",
+    permission: "INV.CATEGORY",
+    title: "Item categories",
+    singular: "item category",
+    plural: "item categories",
+    lead: "the kind of stock an item is.",
+    codeHelp: "Short code, 2 to 10 letters or digits.",
+    codePlaceholder: "TABLET",
+    namePlaceholder: "Tablets",
+    flag: null,
+    info: {
+      whatIsIt: "The kind of stock an item is, for example Tablets, Injections, Syrups or Consumables.",
+      whatItsFor: "Every item belongs to one category, so stock lists and reports can be read by kind of stock. A category is deactivated, not deleted, so the items under it keep their history.",
+      example: "TABLET  Tablets\nINJECT  Injections\nSYRUP   Syrups\nCONSUM  Consumables",
+    },
+  },
 };
 
 export function getClinicMaster(key) {

@@ -39,7 +39,7 @@ describe("HrMastersTable", () => {
     unmount();
     const full = Array.from({ length: HR_MASTER_LIST_LIMIT }, (_, i) => locality(i + 1, `Place ${i}`));
     render(<HrMastersTable masterKey="localities" items={full} canManage />);
-    expect(screen.getByRole("status").textContent).toContain("Showing the first 5,000 rows");
+    expect(screen.getByRole("status").textContent).toContain(`Showing the first ${HR_MASTER_LIST_LIMIT.toLocaleString("en-US")} rows`);
   });
 
   it("says there are none yet", () => {

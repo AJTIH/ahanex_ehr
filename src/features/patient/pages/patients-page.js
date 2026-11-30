@@ -52,7 +52,7 @@ export default async function PatientsPage({ searchParams }) {
         </div>
         {canAdd && (
           <Button asChild>
-            <Link href="/clinic/patients/new">
+            <Link href="/clinic/registration">
               <Plus />
               <span className="max-sm:sr-only">Register patient</span>
             </Link>

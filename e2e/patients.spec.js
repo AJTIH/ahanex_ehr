@@ -1,6 +1,19 @@
 import { ADMIN } from "./support/accounts.js";
 import { expect, open, scalar, signIn, test } from "./support/test.js";
 
+// Registering asks for the payment in a dialog: pay the full bill, then save.
+async function payAndSave(page) {
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /Pay the full/ }).click();
+  await dialog.getByRole("button", { name: "Save and register" }).click();
+}
+
+// The registration page opens on today's visited patients; the form opens with "Add new registration".
+async function openRegistration(page) {
+  await open(page, "/clinic/registration");
+  await page.getByRole("button", { name: "Add new registration" }).click();
+}
+
 // Patient registration end to end (plan-patient-registration.md and design-clinic-consultation-registration.md): register together with the
 // first consultation, the duplicate warning and its confirmation, search by UHID / mobile / name, edit, allergies, cancelling a visit (its token
 // is free again), deactivate. Written, not run until the owner approves e2e runs.
@@ -25,7 +38,8 @@ async function fillRegistration(page, { name, mobile }) {
   // The first consultation: the doctor, then the session (a token is given).
   await page.getByRole("combobox", { name: /^Doctor/ }).click();
   await page.getByRole("option", { name: new RegExp(DOCTOR) }).click();
-  await page.getByRole("radio", { name: /E2E all day/ }).check();
+  await page.getByRole("combobox", { name: /^Session/ }).click();
+  await page.getByRole("option", { name: /E2E all day/ }).click();
 }
 
 // The booking needs a doctor who sits today, a fee for registration and for the first consultation, and a session that is open now.
@@ -68,19 +82,20 @@ test.describe.serial("patients (Super Administrator)", () => {
   });
 
   test("an empty registration shows the field messages and saves nothing", async ({ page }) => {
-    await open(page, "/clinic/patients/new");
+    await openRegistration(page);
     await page.getByRole("button", { name: "Register patient" }).click();
     await expect(page.getByText("Enter the address.")).toBeVisible();
     await expect(page.getByText("Enter a 10 digit mobile number.")).toBeVisible();
-    await expect(page).toHaveURL(/\/clinic\/patients\/new$/);
+    await expect(page).toHaveURL(/\/clinic\/registration$/);
   });
 
   test("registers a patient, issues the UHID and audits it", async ({ page }) => {
-    await open(page, "/clinic/patients/new");
+    await openRegistration(page);
     await fillRegistration(page, { name: NAME, mobile: MOBILE });
-    await expect(page.getByText(/\d+ of \d+ left\)/).first()).toBeVisible(); // the token the patient will get
-    await expect(page.getByText("Registration fee")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: /^Session/ })).toContainText(/token \d+/); // the token the patient will get
+    await expect(page.getByText(/400\.00/).first()).toBeVisible(); // the bill: registration 100 + consultation 300
     await page.getByRole("button", { name: "Register patient" }).click();
+    await payAndSave(page);
 
     // The record opens on its Visits tab, with the visit that was booked together with the registration.
     await expect(page).toHaveURL(/\/clinic\/patients\/\d+\?tab=visits/);
@@ -92,7 +107,7 @@ test.describe.serial("patients (Super Administrator)", () => {
   });
 
   test("a second registration with the same mobile and name is stopped until it is confirmed", async ({ page }) => {
-    await open(page, "/clinic/patients/new");
+    await openRegistration(page);
     await fillRegistration(page, { name: NAME, mobile: MOBILE });
     await expect(page.getByText("This patient may already be registered.")).toBeVisible();
     await expect(page.getByText(uhid)).toBeVisible();
@@ -103,6 +118,7 @@ test.describe.serial("patients (Super Administrator)", () => {
 
     await page.getByRole("checkbox", { name: /Register anyway/ }).click();
     await page.getByRole("button", { name: "Register patient" }).click();
+    await payAndSave(page);
     await expect(page).toHaveURL(/\/clinic\/patients\/\d+\?tab=visits/);
     expect(await scalar("SELECT COUNT(*) FROM patients WHERE full_name = ?", [NAME])).toBe(2);
     expect(await scalar("SELECT COUNT(*) FROM audit_events WHERE event_type = 'PATIENT_DUPLICATE_CONFIRMED'")).toBeGreaterThan(0);

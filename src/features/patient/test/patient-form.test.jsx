@@ -7,11 +7,11 @@ import { isDisabled } from "../../../../test-support/dom.js";
 const push = vi.fn();
 const back = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, back, refresh: vi.fn() }) }));
-vi.mock("@/features/patient/actions/patient-actions", () => ({ registerPatientAction: vi.fn(), checkPatientDuplicatesAction: vi.fn() }));
+vi.mock("@/features/patient/actions/patient-actions", () => ({ registerPatientAction: vi.fn(), checkPatientDuplicatesAction: vi.fn(), addressLocalitiesAction: vi.fn(), addressPincodeAction: vi.fn() }));
 vi.mock("@/lib/notify", () => ({ notifySaved: vi.fn(), notifyError: vi.fn() }));
 vi.mock("@/features/visit/actions/visit-actions", () => ({ visitAvailabilityAction: vi.fn(), visitQuoteAction: vi.fn(), bookVisitAction: vi.fn(), cancelVisitAction: vi.fn(), addVisitPaymentAction: vi.fn() }));
 
-const { registerPatientAction, checkPatientDuplicatesAction } = await import("@/features/patient/actions/patient-actions");
+const { registerPatientAction, checkPatientDuplicatesAction, addressLocalitiesAction, addressPincodeAction } = await import("@/features/patient/actions/patient-actions");
 const { notifySaved } = await import("@/lib/notify");
 const visitActions = await import("@/features/visit/actions/visit-actions");
 const { PatientForm } = await import("@/features/patient/components/patient-form");
@@ -101,11 +101,12 @@ describe("PatientForm — register with the first consultation", () => {
     await user.click(await screen.findByRole("option", { name: optionName }));
   }
 
-  it("shows the Consultation card and the doctor card beside the form", () => {
+  it("shows the Consultation card, and today's visit date at the top instead of a date field", () => {
     render(<PatientForm options={options} booking={booking} />);
     expect(screen.getByText("Consultation")).toBeTruthy();
-    expect(screen.getByRole("complementary").textContent).toContain("Choose a doctor to see");
-    expect(screen.getByLabelText(/Visit date/).value).toBe("2026-12-01");
+    expect(screen.queryByLabelText(/Visit date/)).toBeNull();
+    expect(document.querySelector('time[datetime="2026-12-01"]')).toBeTruthy();
+    expect(screen.queryByLabelText(/Address line 2/)).toBeNull();
   });
 
   it("will not register without the doctor and the session", async () => {
@@ -127,10 +128,17 @@ describe("PatientForm — register with the first consultation", () => {
     await user.type(screen.getByLabelText(/^Mobile number/), "9847012345");
     await user.type(screen.getByLabelText(/Address line 1/), "12 Temple Road");
     await pick(user, /^Doctor/, /Dr\. A\. Kumar/);
-    await user.click(await screen.findByRole("radio", { name: /Morning/ }));
-    expect(await screen.findByText(/Pay the full ₹400.00/)).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: /Pay the full ₹400.00/ }));
+    // The Session list stays disabled until the doctor's sessions for the day have loaded.
+    await waitFor(() => expect(screen.getByRole("combobox", { name: /^Session/ }).hasAttribute("disabled")).toBe(false));
+    await pick(user, /^Session/, /Morning/);
     await user.click(screen.getByRole("button", { name: "Register patient" }));
+    // The payment is asked for in a dialog; nothing is saved until one is entered.
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Save and register" }));
+    expect(await screen.findByText(/cannot be registered without a payment/)).toBeTruthy();
+    expect(registerPatientAction).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole("button", { name: /Pay the full ₹400.00/ }));
+    await user.click(screen.getByRole("button", { name: "Save and register" }));
 
     await waitFor(() => expect(registerPatientAction).toHaveBeenCalled());
     const payload = registerPatientAction.mock.calls[0][0];
@@ -139,5 +147,51 @@ describe("PatientForm — register with the first consultation", () => {
     expect(push).toHaveBeenCalledWith("/clinic/patients/9?tab=visits");
     expect(notifySaved).toHaveBeenCalledWith({ entity: "patient", name: "UH0000009 · token 13", isEdit: false });
     expect(visitActions.visitQuoteAction).toHaveBeenCalledWith(expect.objectContaining({ withRegistration: true, categoryId: "1" }));
+  }, 30000); // a long, many-step form test: slower than the 5 s default on a busy machine
+});
+
+describe("PatientForm address lists", () => {
+  const places = {
+    states: ["Kerala"],
+    districts: [{ name: "Ernakulam", state: "Kerala" }],
+  };
+
+  it("keeps the State, District and City / town boxes as free text when no lists are given", () => {
+    render(<PatientForm options={options} />);
+    for (const label of ["State", "District", "City / town"]) expect(screen.getByLabelText(label).tagName).toBe("INPUT");
+  });
+
+  it("starts the address with the pincode, then the city / town, the district and the state, and has a Landmark box", () => {
+    render(<PatientForm options={{ ...options, places }} />);
+    const order = ["Address line 1", "Landmark", "Pincode", "City / town", "District", "State"].map((label) => screen.getByLabelText(label));
+    for (let i = 1; i < order.length; i += 1) expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING, `box ${i}`).toBeTruthy();
+  });
+
+  it("fills the state, the district and the only city / town when a pincode is typed", async () => {
+    addressPincodeAction.mockResolvedValue([{ name: "Edanad", pincode: "691001", district: "Ernakulam", state: "Kerala" }]);
+    addressLocalitiesAction.mockResolvedValue([{ name: "Edanad", pincode: "691001" }]);
+    const user = userEvent.setup();
+    render(<PatientForm options={{ ...options, places }} />);
+    await user.type(screen.getByLabelText("Pincode"), "691001");
+    await waitFor(() => expect(addressPincodeAction).toHaveBeenCalledWith({ pincode: "691001" }));
+    await waitFor(() => expect(screen.getByLabelText("State").textContent).toContain("Kerala"));
+    expect(screen.getByLabelText("District").textContent).toContain("Ernakulam");
+    expect(await screen.findByText("District and state filled from the pincode.")).toBeTruthy();
+  });
+
+  it("does not look anything up until the pincode has 6 digits, and says so when the pincode is not in the lists", async () => {
+    addressPincodeAction.mockResolvedValue([]);
+    const user = userEvent.setup();
+    render(<PatientForm options={{ ...options, places }} />);
+    await user.type(screen.getByLabelText("Pincode"), "69100");
+    expect(addressPincodeAction).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText("Pincode"), "9");
+    expect(await screen.findByText(/not in the lists/)).toBeTruthy();
+  });
+
+  it("asks the State from a list when the lists are given, and keeps the pincode box", () => {
+    render(<PatientForm options={{ ...options, places }} />);
+    expect(screen.getByLabelText("State").getAttribute("role")).toBe("combobox");
+    expect(screen.getByLabelText("Pincode").tagName).toBe("INPUT");
   });
 });

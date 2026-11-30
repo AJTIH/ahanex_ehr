@@ -94,3 +94,31 @@ export async function updateRow(master, id, d, conn = db) {
   }
   await conn.execute(`UPDATE ${master.table} SET ${sets.join(", ")} WHERE id = ?`, [...values, id]);
 }
+
+// The active localities of one district, found by the state's and the district's names (the patient form holds names, not ids), for the
+// registration address. Bounded; a district holds a few hundred.
+export async function listActiveLocalitiesOf(campusId, stateName, districtName, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT l.name, l.pincode FROM localities l
+     JOIN districts d ON d.id = l.district_id
+     JOIN states s ON s.id = d.state_id
+     WHERE l.campus_id = ? AND l.is_active = 1 AND d.is_active = 1 AND s.is_active = 1 AND s.name = ? AND d.name = ?
+     ORDER BY l.name LIMIT 2000`,
+    [campusId, stateName, districtName],
+  );
+  return rows;
+}
+
+// Every active locality that has this pincode, with its district and state: typing a pincode on the registration form fills the rest of the
+// address from these. A pincode belongs to one district, but the rows are returned as they are (nothing is guessed). Bounded.
+export async function listActiveLocalitiesByPincode(campusId, pincode, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT l.name, l.pincode, d.name AS district, s.name AS state FROM localities l
+     JOIN districts d ON d.id = l.district_id
+     JOIN states s ON s.id = d.state_id
+     WHERE l.campus_id = ? AND l.is_active = 1 AND d.is_active = 1 AND s.is_active = 1 AND l.pincode = ?
+     ORDER BY l.name LIMIT 200`,
+    [campusId, pincode],
+  );
+  return rows;
+}

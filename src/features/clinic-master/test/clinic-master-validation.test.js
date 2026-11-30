@@ -56,11 +56,13 @@ describe("updateClinicMasterSchema", () => {
 });
 
 describe("CLINIC_MASTERS (the one place that tells the two lists apart)", () => {
-  it("lists the two clinic lists with their tables and rights", () => {
-    expect(Object.keys(CLINIC_MASTERS)).toEqual(["patient-categories", "relationships"]);
+  it("lists the clinic lists with their tables and rights", () => {
+    expect(Object.keys(CLINIC_MASTERS)).toEqual(["patient-categories", "relationships", "procedure-groups", "item-categories"]);
     expect(Object.values(CLINIC_MASTERS).map((m) => [m.key, m.table, m.permission])).toEqual([
       ["patient-categories", "patient_categories", "CLINIC.CATEGORY"],
       ["relationships", "relationships", "CLINIC.RELATION"],
+      ["procedure-groups", "procedure_groups", "CLINIC.PROCGROUP"],
+      ["item-categories", "item_categories", "INV.CATEGORY"],
     ]);
   });
 
