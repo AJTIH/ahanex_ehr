@@ -10,7 +10,7 @@ const REASON_LABEL = {
   SHARED_MOBILE: "same mobile number (a family may share a phone)",
 };
 
-const dobLabel = (d) => `${d.dobIsEstimated ? "~" : ""}${d.dateOfBirth.split("-").reverse().join("/")}`;
+const dobLabel = (d) => (d.dateOfBirth ? `${d.dobIsEstimated ? "~" : ""}${d.dateOfBirth.split("-").reverse().join("/")}` : "birth date not recorded");
 
 // Shown on the register form once the name, mobile number and birth date or age are filled in. A STRONG match (same mobile and
 // the same or a similar name) must be confirmed before saving; a POSSIBLE one only warns. Nothing is merged here.

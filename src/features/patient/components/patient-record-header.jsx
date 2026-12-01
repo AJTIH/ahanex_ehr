@@ -3,16 +3,13 @@ import { Pencil, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ageInYears } from "../rules/patient-normalize";
+import { ageSexText } from "../rules/patient-normalize";
 import { PatientPhotoEditor } from "./patient-photo-editor";
 import { PatientStatusButton } from "./patient-status-button";
-
-const GENDER_LABEL = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
 
 // The top of the patient record: who this is at a glance, with the photo, the allergy alert (it must be impossible to miss) and the
 // status action. `allergies` are the active ones.
 export function PatientRecordHeader({ patient, allergies, canDeactivate, canEdit = false, canPhoto = false, today = new Date() }) {
-  const age = ageInYears(patient.dateOfBirth, today);
   const severe = allergies.filter((a) => a.severity === "SEVERE").length;
 
   return (
@@ -30,7 +27,7 @@ export function PatientRecordHeader({ patient, allergies, canDeactivate, canEdit
           </div>
           <p className="text-sm text-muted-foreground">
             <span className="font-mono text-foreground">{patient.uhid}</span> · {patient.dobIsEstimated ? "~" : ""}
-            {age} years · {GENDER_LABEL[patient.gender] ?? patient.gender} · {patient.categoryName}
+            {ageSexText(patient, today, { unit: "years" })}{patient.categoryName ? ` · ${patient.categoryName}` : ""}
           </p>
           {allergies.length > 0 && (
             <p

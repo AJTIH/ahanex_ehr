@@ -64,7 +64,7 @@ describe("PatientForm — edit", () => {
     render(<PatientForm options={options} initial={initial()} />);
     expect(screen.getByLabelText(/Full name/).value).toBe("Ajith Arjun");
     expect(screen.getByLabelText(/^Mobile number/).value).toBe("9847012345");
-    expect(screen.getByLabelText(/Address line 1/).value).toBe("12 Temple Road");
+    expect(screen.getByLabelText(/Present address/).value).toBe("12 Temple Road");
     expect(screen.getByText("UHID UH0000007")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save changes" })).toBeTruthy();
   });
@@ -94,7 +94,7 @@ describe("PatientForm — edit", () => {
   it("does not save a cleared required field", async () => {
     const user = userEvent.setup();
     render(<PatientForm options={options} initial={initial()} />);
-    await user.clear(screen.getByLabelText(/Address line 1/));
+    await user.clear(screen.getByLabelText(/Present address/));
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("Enter the address.")).toBeTruthy();
     expect(actions.updatePatientAction).not.toHaveBeenCalled();

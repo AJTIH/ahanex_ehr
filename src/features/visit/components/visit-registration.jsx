@@ -5,6 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { Search, UserRound, X } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved } from "@/lib/notify";
+import { VisitReceiptDialog } from "./visit-receipt-dialog";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,11 +14,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { SavingOverlay } from "@/components/common/saving-overlay";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
-import { ageInYears } from "@/features/patient/rules/patient-normalize";
-import { bookVisitAction, findPatientsForVisitAction } from "../actions/visit-actions";
+import { ageSexText } from "@/features/patient/rules/patient-normalize";
+import { appointmentsForPatientAction, bookVisitAction, findPatientsForVisitAction } from "../actions/visit-actions";
+import { CheckInBanner, appointmentWhen, dmy } from "./check-in-dialog";
 import { useDesk } from "./desk-panel";
 import { ConsultationFields, PaymentSection } from "./consultation-fields";
-import { emptyConsultation, newVisitResolver, toConsultationPayload } from "./consultation-payload";
+import { consultationFromAppointment, emptyConsultation, newVisitResolver, toConsultationPayload } from "./consultation-payload";
 import { DoctorInfoCard } from "./doctor-info-card";
 import { useConsultationData } from "./use-consultation-data";
 
@@ -26,27 +28,97 @@ const toPaise = (amount) => Math.round(Number(amount) * 100);
 // The visit registration desk page: type the UHID (or a mobile number / name), the patient loads, then the doctor, session, fee and
 // token are chosen and the visit is booked. When the bill is above zero a payment dialog opens on Save.
 //   options: { doctors, today, lastDate, canTakePayments }
-export function VisitRegistration({ options }) {
-  const [patient, setPatient] = useState(null);
+//   checkIn / checkInPatient: a held appointment being checked in (opened from the Appointment button) and its patient: the form starts with both.
+export function VisitRegistration({ options, checkIn = null, checkInPatient = null }) {
+  const [patient, setPatient] = useState(checkInPatient);
+  const [appointment, setAppointment] = useState(checkIn); // the held appointment this visit checks in, or null for a normal booking
+  const [prompt, setPrompt] = useState(null); // { patient, items }: the patient entered already has an appointment
   const [formKey, setFormKey] = useState(0); // a new key gives the next patient a clean form
+  const [receipt, setReceipt] = useState(null); // the saved visit whose receipt PDF is shown
   const desk = useDesk();
+
+  // A patient chosen by UHID (or mobile or name): when they already have a held appointment, ask whether to continue with it.
+  async function selectPatient(p) {
+    setPatient(p);
+    setAppointment(null);
+    try {
+      const items = await unwrapAction(appointmentsForPatientAction(p.id));
+      if (items.length > 0) setPrompt({ patient: p, items });
+    } catch {
+      // The prompt is a help; booking a normal visit still works.
+    }
+  }
 
   return (
     <div className="flex flex-col gap-4">
-      <PatientLookup selected={patient} onSelect={setPatient} onClear={() => setPatient(null)} today={options.today} />
+      <PatientLookup
+        selected={patient}
+        onSelect={selectPatient}
+        onClear={() => {
+          setPatient(null);
+          setAppointment(null);
+        }}
+        today={options.today}
+      />
+      <AppointmentPrompt
+        prompt={prompt}
+        onYes={(chosen) => {
+          setAppointment(chosen);
+          setPrompt(null);
+        }}
+        onNo={() => setPrompt(null)}
+      />
       {patient && (
         <VisitBooking
-          key={`${patient.id}-${formKey}`}
+          key={`${patient.id}-${appointment?.id ?? "none"}-${formKey}`}
           patient={patient}
           options={options}
-          onBooked={() => {
+          appointment={appointment}
+          onDetach={() => setAppointment(null)}
+          onBooked={(result) => {
             setPatient(null);
+            setAppointment(null);
             setFormKey((k) => k + 1);
-            desk?.close(); // back to today's list, which now shows the new visit
+            setReceipt({ visitId: result.visitId, visitNo: result.visitNo });
           }}
         />
       )}
+      <VisitReceiptDialog
+        visitId={receipt?.visitId ?? null}
+        visitNo={receipt?.visitNo}
+        onClose={() => {
+          setReceipt(null);
+          desk?.close(); // back to today's list, which now shows the new visit
+        }}
+      />
     </div>
+  );
+}
+
+// The "already has an appointment" question: asked when the UHID entered belongs to a patient with a held appointment.
+function AppointmentPrompt({ prompt, onYes, onNo }) {
+  const first = prompt?.items[0];
+  return (
+    <Dialog open={Boolean(prompt)} onOpenChange={(open) => !open && onNo()}>
+      <DialogContent className="sm:max-w-md">
+        {prompt && first && (
+          <>
+            <DialogHeader>
+              <DialogTitle>Appointment found</DialogTitle>
+              <DialogDescription>
+                {prompt.patient.fullName} already has an appointment for {first.doctorName} ({first.sessionName}, {appointmentWhen(first)}) on {dmy(first.visitDate)}
+                {prompt.items.length > 1 ? ` and ${prompt.items.length - 1} more` : ""}. Do you want to continue?
+              </DialogDescription>
+            </DialogHeader>
+            <p className="text-sm text-muted-foreground">Yes checks the patient in with that token or time. No books a new visit as usual and leaves the appointment waiting.</p>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={onNo}>No, book a new visit</Button>
+              <Button type="button" onClick={() => onYes(first)}>Yes, continue with the appointment</Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -130,12 +202,11 @@ function PatientLookup({ selected, onSelect, onClear, today }) {
 }
 
 function PatientInfo({ patient, today, onClear }) {
-  const age = ageInYears(patient.dateOfBirth, today);
   const items = [
     ["UHID", patient.uhid],
-    ["Age / gender", `${patient.dobIsEstimated ? "~" : ""}${age} y · ${patient.gender}`],
+    ["Age / gender", ageSexText(patient, today)],
     ["Mobile", patient.mobileNo],
-    ["Category", patient.categoryName],
+    ["Category", patient.categoryName ?? "Not set"],
   ];
   return (
     <div className="flex flex-wrap items-start gap-3 rounded-md border bg-muted/40 p-3">
@@ -162,7 +233,7 @@ function PatientInfo({ patient, today, onClear }) {
   );
 }
 
-function VisitBooking({ patient, options, onBooked }) {
+function VisitBooking({ patient, options, appointment, onDetach, onBooked }) {
   const online = useOnlineStatus();
   const [pending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState(null);
@@ -173,7 +244,7 @@ function VisitBooking({ patient, options, onBooked }) {
     setValue,
     setError,
     formState: { errors },
-  } = useForm({ resolver: newVisitResolver(patient.id), defaultValues: { consultation: emptyConsultation(options.today) } });
+  } = useForm({ resolver: newVisitResolver(patient.id), defaultValues: { consultation: appointment ? consultationFromAppointment(appointment, options.today) : emptyConsultation(options.today) } });
 
   const values = useWatch({ control });
   const consultation = values.consultation ?? emptyConsultation(options.today);
@@ -187,7 +258,7 @@ function VisitBooking({ patient, options, onBooked }) {
         const result = await unwrapAction(bookVisitAction({ ...toConsultationPayload(data.consultation), patientId: patient.id }));
         notifySaved({ entity: "visit", name: `${result.visitNo} · ${result.tokenNo ? `token ${result.tokenNo}` : result.slotStart}`, isEdit: false });
         setPayOpen(false);
-        onBooked();
+        onBooked(result); // the receipt modal opens in the parent; the desk closes when it is closed
       } catch (error) {
         const message = error?.message ?? "Something went wrong. Try again.";
         setSubmitError(message);
@@ -215,6 +286,7 @@ function VisitBooking({ patient, options, onBooked }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
       <SavingOverlay show={pending} />
+      {appointment && <CheckInBanner appointment={appointment} onDetach={onDetach} />}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <ConsultationFields control={control} errors={errors} setValue={setValue} values={consultation} options={options} data={consult} paymentInDialog />
         <aside className="lg:sticky lg:top-4">

@@ -57,6 +57,26 @@ export function ClinicMastersTable({ masterKey, items, canManage }) {
       meta: { hideBelow: "sm" },
       cell: ({ getValue }) => <span className="font-mono text-xs">{getValue()}</span>,
     },
+    ...(master.department
+      ? [
+          {
+            accessorKey: "department_name",
+            header: master.department.label,
+            meta: { hideBelow: "sm" },
+            cell: ({ getValue }) => getValue() ?? <span className="text-muted-foreground">Not set</span>,
+          },
+        ]
+      : []),
+    ...(master.speciality
+      ? [
+          {
+            accessorKey: "speciality_name",
+            header: master.speciality.label,
+            meta: { hideBelow: "sm" },
+            cell: ({ getValue }) => getValue() ?? <span className="text-muted-foreground">Not set</span>,
+          },
+        ]
+      : []),
     ...(master.flag
       ? [
           {

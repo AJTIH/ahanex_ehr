@@ -1,16 +1,9 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ageInYears } from "@/features/patient/rules/patient-normalize";
+import { ageSexText } from "@/features/patient/rules/patient-normalize";
 
-const GENDER_LABEL = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
 const HIDE_BELOW = { sm: "max-sm:hidden", md: "max-md:hidden", lg: "max-lg:hidden" };
-
-// "34 y" for a known birth date, "~34 y" when the date was estimated from an age.
-function ageLabel(patient, today) {
-  const age = ageInYears(patient.dateOfBirth, today);
-  return `${patient.dobIsEstimated ? "~" : ""}${age} y`;
-}
 
 const registered = (value) => new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
@@ -49,7 +42,7 @@ export function PatientsTable({ items, today = new Date(), emptyMessage, canOpen
                   {canOpen ? <Link href={`/clinic/patients/${p.id}`} className="hover:underline">{p.fullName}</Link> : p.fullName}
                 </TableCell>
                 <TableCell>
-                  {ageLabel(p, today)} · {GENDER_LABEL[p.gender] ?? p.gender}
+                  {ageSexText(p, today)}
                 </TableCell>
                 <TableCell className={`font-mono text-xs ${HIDE_BELOW.sm}`}>{p.mobileNo}</TableCell>
                 <TableCell className={HIDE_BELOW.md}>{p.categoryName}</TableCell>

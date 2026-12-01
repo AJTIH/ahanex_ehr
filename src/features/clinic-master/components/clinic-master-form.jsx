@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -23,8 +24,9 @@ import { ClinicMasterInfoDialog } from "./clinic-master-info-dialog";
 const REQUIRED = "after:ml-0.5 after:text-destructive after:content-['*']";
 
 // masterKey: which list (patient-categories, relationships). record: the existing row when editing.
-// readOnly: the user may see but not change it.
-export function ClinicMasterForm({ masterKey, record, readOnly = false }) {
+// readOnly: the user may see but not change it. departments: [{ id, name }] for a master with a department link (Specialities).
+// specialities: [{ id, name }] for a master with a speciality link (Specializations).
+export function ClinicMasterForm({ masterKey, record, departments = [], specialities = [], readOnly = false }) {
   const master = getClinicMaster(masterKey);
   const online = useOnlineStatus();
   const router = useRouter();
@@ -36,6 +38,7 @@ export function ClinicMasterForm({ masterKey, record, readOnly = false }) {
     register,
     handleSubmit,
     control,
+    setError,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(isEdit ? updateClinicMasterSchema : createClinicMasterSchema),
@@ -43,6 +46,8 @@ export function ClinicMasterForm({ masterKey, record, readOnly = false }) {
       code: record?.code ?? "",
       name: record?.name ?? "",
       flag: record ? Boolean(Number(record.flag)) : false,
+      departmentId: record?.department_id ? String(record.department_id) : "",
+      specialityId: record?.speciality_id ? String(record.speciality_id) : "",
       isActive: record ? Boolean(Number(record.is_active)) : true,
     },
   });
@@ -51,9 +56,23 @@ export function ClinicMasterForm({ masterKey, record, readOnly = false }) {
 
   function onSubmit(data) {
     setSubmitError(null);
+    if (master.department && !data.departmentId) {
+      setError("departmentId", { type: "validation", message: "Choose the department." });
+      return;
+    }
+    if (master.speciality && !data.specialityId) {
+      setError("specialityId", { type: "validation", message: "Choose the speciality." });
+      return;
+    }
     startTransition(async () => {
       try {
-        const payload = { code: data.code, name: data.name, flag: data.flag };
+        const payload = {
+          code: data.code,
+          name: data.name,
+          flag: data.flag,
+          departmentId: data.departmentId ? Number(data.departmentId) : null,
+          specialityId: data.specialityId ? Number(data.specialityId) : null,
+        };
         if (isEdit) await unwrapAction(updateClinicMasterAction(master.key, record.id, { ...payload, isActive: data.isActive }));
         else await unwrapAction(createClinicMasterAction(master.key, payload));
         notifySaved({ entity: master.singular, name: data.name, isEdit });
@@ -106,6 +125,52 @@ export function ClinicMasterForm({ masterKey, record, readOnly = false }) {
             <Input id="name" {...register("name")} disabled={readOnly} placeholder={master.namePlaceholder} aria-invalid={Boolean(errors.name)} />
             <FieldError className="text-xs" errors={[errors.name]} />
           </Field>
+          {master.department && (
+            <Controller
+              control={control}
+              name="departmentId"
+              render={({ field }) => (
+                <Field className="gap-1 sm:col-span-2" data-invalid={Boolean(errors.departmentId)}>
+                  <FieldLabel htmlFor="departmentId" className={`text-xs ${REQUIRED}`}>{master.department.label}</FieldLabel>
+                  <Select value={field.value || ""} onValueChange={field.onChange} disabled={readOnly}>
+                    <SelectTrigger id="departmentId" className="w-full" aria-invalid={Boolean(errors.departmentId)}>
+                      <SelectValue placeholder="Choose the department" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {departments.map((d) => (
+                        <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FieldDescription className="text-xs">{master.department.help}</FieldDescription>
+                  <FieldError className="text-xs" errors={[errors.departmentId]} />
+                </Field>
+              )}
+            />
+          )}
+          {master.speciality && (
+            <Controller
+              control={control}
+              name="specialityId"
+              render={({ field }) => (
+                <Field className="gap-1 sm:col-span-2" data-invalid={Boolean(errors.specialityId)}>
+                  <FieldLabel htmlFor="specialityId" className={`text-xs ${REQUIRED}`}>{master.speciality.label}</FieldLabel>
+                  <Select value={field.value || ""} onValueChange={field.onChange} disabled={readOnly}>
+                    <SelectTrigger id="specialityId" className="w-full" aria-invalid={Boolean(errors.specialityId)}>
+                      <SelectValue placeholder="Choose the speciality" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {specialities.map((s) => (
+                        <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FieldDescription className="text-xs">{master.speciality.help}</FieldDescription>
+                  <FieldError className="text-xs" errors={[errors.specialityId]} />
+                </Field>
+              )}
+            />
+          )}
           {master.flag && (
             <Controller
               control={control}

@@ -19,9 +19,13 @@ import { PAYMENT_MODES } from "../constants/visit-constants";
 // Cancel a booked visit. Its token or time slot is free again at once. When money was taken it must go back: the dialog asks how, and only a
 // user with the refund right can finish (the server checks again). Only the consultation receipt goes back: the registration fee and the
 // patient number stay. `visit`: { id, visitNo, refundable, registrationFee }.
-export function CancelVisitDialog({ visit, canRefund }) {
+// With `open` and `onOpenChange` the parent controls the dialog (a row menu opens it) and no button is drawn.
+export function CancelVisitDialog({ visit, canRefund, open: controlledOpen, onOpenChange }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const controlled = controlledOpen !== undefined;
+  const open = controlled ? controlledOpen : ownOpen;
+  const setOpen = controlled ? onOpenChange : setOwnOpen;
   const [reason, setReason] = useState("");
   const [mode, setMode] = useState("CASH");
   const [reference, setReference] = useState("");
@@ -57,9 +61,11 @@ export function CancelVisitDialog({ visit, canRefund }) {
 
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label={`Cancel visit ${visit.visitNo}`}>
-        <Ban /> Cancel
-      </Button>
+      {!controlled && (
+        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label={`Cancel visit ${visit.visitNo}`}>
+          <Ban /> Cancel
+        </Button>
+      )}
       <AlertDialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
         <AlertDialogContent>
           <form onSubmit={submit} className="flex flex-col gap-4">

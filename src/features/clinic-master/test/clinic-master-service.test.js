@@ -13,6 +13,10 @@ vi.mock("@/features/clinic-master/repositories/clinicMasterRepository", () => ({
   findByName: vi.fn(),
   insertRow: vi.fn(),
   updateRow: vi.fn(),
+  getDepartmentOfCampus: vi.fn(),
+  getSpecialityOfCampus: vi.fn(),
+  listDepartmentChoices: vi.fn(),
+  listSpecialityChoices: vi.fn(),
 }));
 
 const repo = await import("@/features/clinic-master/repositories/clinicMasterRepository");
@@ -23,8 +27,9 @@ const { clinicMasterService } = await import("@/features/clinic-master/services/
 const row = (patch = {}) => ({ id: 40, campus_id: 1, code: "GENERAL", name: "General", flag: 0, is_active: 1, ...patch });
 const RIGHTS = ["ACCESS", "VIEW", "ADD", "EDIT"];
 const manager = makeActor({ permissions: Object.values(CLINIC_MASTERS).flatMap((m) => RIGHTS.map((right) => `${m.permission}.${right}`)) });
-const validCreate = { code: "NEW", name: "New one", flag: false };
-const validUpdate = { code: "GENERAL", name: "General", flag: false, isActive: true };
+// departmentId / specialityId are used by the masters that have that link (Specialities / Specializations) and ignored by the others.
+const validCreate = { code: "NEW", name: "New one", flag: false, departmentId: 3, specialityId: 4 };
+const validUpdate = { code: "GENERAL", name: "General", flag: false, departmentId: 3, specialityId: 4, isActive: true };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -34,6 +39,8 @@ beforeEach(() => {
   repo.findByName.mockResolvedValue(null);
   repo.insertRow.mockResolvedValue(41);
   repo.updateRow.mockResolvedValue(undefined);
+  repo.getDepartmentOfCampus.mockResolvedValue({ id: 3, isActive: true });
+  repo.getSpecialityOfCampus.mockResolvedValue({ id: 4, isActive: true });
 });
 
 for (const { key, permission } of Object.values(CLINIC_MASTERS)) {

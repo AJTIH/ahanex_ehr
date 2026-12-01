@@ -2,14 +2,13 @@ import { forbidden, notFound } from "next/navigation";
 import { PrintFacts, PrintSheet } from "@/components/common/print-sheet";
 import { requirePagePermission, requireUser } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
-import { ageInYears } from "@/features/patient/rules/patient-normalize";
+import { ageSexText } from "@/features/patient/rules/patient-normalize";
 import { consultationService } from "@/features/consultation/services/consultationService";
 import { paths } from "../constants/consultation-constants";
 
 export const metadata = { title: "Prescription — Ahanex" };
 
 const dmy = (iso) => iso.split("-").reverse().join("/");
-const GENDER = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
 const dash = <span className="text-muted-foreground">—</span>;
 
 // The prescription handed to the patient, on screen and as a printed copy. Only for a completed consultation; opening it is audited.
@@ -44,7 +43,7 @@ export default async function PrescriptionPage({ params }) {
         facts={[
           ["Patient", patient.fullName],
           ["UHID", patient.uhid],
-          ["Age / sex", `${ageInYears(patient.dateOfBirth)} years · ${GENDER[patient.gender] ?? patient.gender}`],
+          ["Age / sex", ageSexText(patient, new Date(), { unit: "years" })],
           ["Doctor", doctor?.fullName ?? visit.doctorName],
         ]}
       />

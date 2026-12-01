@@ -17,9 +17,10 @@ export default async function EditDoctorPage({ params }) {
 
   let doctor;
   let users = [];
+  let options = { specialities: [], specializations: [] };
   try {
     doctor = await doctorService.get(actor, id); // View right and campus checked in the service
-    if (canEdit) users = await doctorService.linkableUsers(actor, doctor.id);
+    if (canEdit) [users, options] = await Promise.all([doctorService.linkableUsers(actor, doctor.id), doctorService.formOptions(actor)]);
   } catch (error) {
     if (error?.code === "DOCTOR_NOT_FOUND") notFound();
     if (error?.code === "FORBIDDEN") forbidden();
@@ -27,6 +28,14 @@ export default async function EditDoctorPage({ params }) {
   }
   // A read-only viewer still sees which login is linked.
   if (!canEdit && doctor.userId) users = [{ id: doctor.userId, username: doctor.userUsername, displayName: doctor.userDisplayName ?? doctor.userUsername }];
+
+  // A read-only viewer sees the doctor's own choices without being able to list the masters.
+  if (!canEdit) {
+    options = {
+      specialities: doctor.specialityId ? [{ id: doctor.specialityId, name: doctor.speciality, isActive: true }] : [],
+      specializations: doctor.specializationId ? [{ id: doctor.specializationId, name: doctor.specializationName, isActive: true }] : [],
+    };
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -42,7 +51,7 @@ export default async function EditDoctorPage({ params }) {
         </div>
       </header>
 
-      <DoctorForm doctor={doctor} users={users} readOnly={!canEdit} canEditPhoto={canEdit} />
+      <DoctorForm doctor={doctor} users={users} options={options} readOnly={!canEdit} canEditPhoto={canEdit} />
     </div>
   );
 }

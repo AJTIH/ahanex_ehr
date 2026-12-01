@@ -14,6 +14,9 @@ import { HR_MASTERS } from "@/features/hr-master/constants/hr-masters";
 import { CLINIC_DOCUMENT_TYPES } from "@/features/patient/constants/patient-constants";
 import * as patientRepository from "@/features/patient/repositories/patientRepository";
 import * as detailRepository from "@/features/patient/repositories/patientDetailRepository";
+import { decryptValue, encryptValue, last4 } from "@/lib/profile/profile-crypto";
+import { auditSensitiveRead } from "@/lib/auth/sensitive";
+import { patientDocumentService } from "@/features/patient/services/patientDocumentService";
 import { readPatientPhoto, removePatientPhoto, savePatientPhoto } from "@/lib/storage/patient-photos";
 import { MATCH, findDuplicates } from "@/features/patient/rules/duplicate-rules";
 import { estimatedDobFromAge, normalizeName } from "@/features/patient/rules/patient-normalize";
@@ -23,6 +26,7 @@ import {
   addressPincodeSchema,
   duplicateCheckSchema,
   medicalHistorySchema,
+  quickRegisterSchema,
   registerPatientSchema,
   searchSchema,
   setActiveSchema,
@@ -119,6 +123,41 @@ async function addressPlaces(campusId) {
   return { states: states.map((r) => r.name), districts: districts.map((r) => ({ name: r.name, state: r.parent_name })) };
 }
 
+// ---- statutory identifiers (Aadhaar, ABHA, other ID): stored encrypted with only the last four characters in clear ----
+const ID_COLUMNS = {
+  aadhaar: { enc: "aadhaar_enc", last4: "aadhaar_last4", reveal: "Aadhaar" },
+  abha: { enc: "abha_enc", last4: "abha_last4", reveal: "ABHA" },
+  otherId: { enc: "other_id_enc", last4: "other_id_last4", reveal: "other ID" },
+};
+
+// The columns to write for a save: a given number replaces the stored one, a field listed in `clear` is taken off, anything else stays.
+// Returns { columns, changed } (changed = identifier NAMES only, for the audit row).
+function idColumns(ids, clear = []) {
+  const columns = {};
+  const changed = [];
+  const given = { aadhaar: ids?.aadhaar ?? null, abha: ids?.abha ?? null, otherId: ids?.otherIdNo ?? null };
+  for (const key of Object.keys(ID_COLUMNS)) {
+    const { enc, last4: tail } = ID_COLUMNS[key];
+    if (given[key]) {
+      columns[enc] = encryptValue(given[key]);
+      columns[tail] = last4(given[key]) || null;
+      if (key === "otherId") columns.other_id_type = ids.otherIdType;
+      changed.push(key);
+    } else if (clear.includes(key)) {
+      columns[enc] = null;
+      columns[tail] = null;
+      if (key === "otherId") columns.other_id_type = null;
+      changed.push(key);
+    }
+  }
+  // Only the type of the other ID changed (the number stays): allowed, the stored number then belongs to the new type.
+  if (!("other_id_type" in columns) && ids?.otherIdType && !given.otherId) {
+    columns.other_id_type = ids.otherIdType;
+    changed.push("otherIdType");
+  }
+  return { columns, changed };
+}
+
 export const patientService = {
   // The choices on the register / edit form: active categories and relationships of this campus (plain id + name).
   async formOptions(actor) {
@@ -182,17 +221,20 @@ export const patientService = {
       return await withTransaction(async (conn) => {
         const { formatted: uhid } = await numberingService.issue(conn, { campusId: actor.activeCampusId, documentType: CLINIC_DOCUMENT_TYPES.PATIENT_UHID });
         const id = await patientRepository.insertPatient(rowFor(actor, data, { uhid, medicalHistory: data.medicalHistory, createdBy: actor.id }), conn);
-        await detailRepository.insertAddress({ patientId: id, ...data.address, createdBy: actor.id }, conn);
+        await detailRepository.insertAddress({ patientId: id, ...data.address, permanent: data.permanentAddress, createdBy: actor.id }, conn);
         if (data.emergencyContact) {
           await detailRepository.insertContact({ patientId: id, ...data.emergencyContact, isPrimary: true, createdBy: actor.id }, conn);
         }
         for (const allergy of data.allergies) await detailRepository.insertAllergy({ patientId: id, ...allergy, notedBy: actor.id }, conn);
+        const savedIds = idColumns(data.ids);
+        await patientRepository.setIds(id, savedIds.columns, actor.id, conn);
+        await patientDocumentService.attach(actor, conn, { id }, data.documents);
 
         await audit(actor, conn, {
           eventType: "PATIENT_REGISTERED",
           entityId: id,
           summary: `Patient ${uhid} registered`,
-          newValues: { uhid, categoryId: data.categoryId, hasEmergencyContact: Boolean(data.emergencyContact), allergyCount: data.allergies.length },
+          newValues: { uhid, categoryId: data.categoryId, hasEmergencyContact: Boolean(data.emergencyContact), allergyCount: data.allergies.length, idsGiven: savedIds.changed.join(","), documentCount: data.documents.length, referenceDocumentCount: data.referenceDocuments.length },
         });
         if (strong.length > 0) {
           await audit(actor, conn, {
@@ -203,6 +245,53 @@ export const patientService = {
           });
         }
         // The consultation is booked in this same transaction: a refused token, a missing fee or a bad payment undoes the registration too.
+        const visit = await visitService.createVisit(conn, actor, { patient: { id, categoryId: data.categoryId, campusId: actor.activeCampusId }, input: data.consultation, withRegistration: true });
+        // Reference documents are saved with the visit just booked (its id is known only now).
+        await patientDocumentService.attach(actor, conn, { id }, data.referenceDocuments.map((d) => ({ ...d, docType: "REFERENCE" })), { visitId: visit.visitId });
+        return { id, uhid, visit };
+      });
+    } catch (error) {
+      if (isDuplicateEntryError(error)) throw errors.conflict("This patient number was just issued to someone else. Try again.");
+      throw error;
+    }
+  },
+
+  // Name + mobile number (and, when known, age, gender and category) with the first consultation, from the Appointment screen. No address
+  // is stored: the desk completes the record later from the patient file. A patient already registered with this mobile number AND name
+  // is refused with their UHID so the desk books a revisit instead of creating a second record.
+  async quickRegister(actor, input) {
+    await requirePermission(actor, "PATIENT.ADD");
+    const data = quickRegisterSchema.parse(input);
+    if (data.categoryId) await assertMaster(actor, "patient-categories", data.categoryId, "patient category");
+
+    const birth = data.ageYears === null ? { dateOfBirth: null, dobIsEstimated: false } : { dateOfBirth: estimatedDobFromAge(data.ageYears), dobIsEstimated: true };
+    const candidates = await patientRepository.findDuplicateCandidates({ campusId: actor.activeCampusId, mobileNo: data.mobileNo, dateOfBirth: birth.dateOfBirth });
+    const strong = findDuplicates({ fullName: data.fullName, mobileNo: data.mobileNo, ...birth }, candidates).filter((d) => d.level === MATCH.STRONG);
+    if (strong.length > 0) {
+      throw errors.conflict(`A patient with this mobile number and name is already registered (${strong.map((d) => d.patient.uhid).join(", ")}). Use Revisit for this patient.`);
+    }
+
+    try {
+      return await withTransaction(async (conn) => {
+        const { formatted: uhid } = await numberingService.issue(conn, { campusId: actor.activeCampusId, documentType: CLINIC_DOCUMENT_TYPES.PATIENT_UHID });
+        const row = {
+          campusId: actor.activeCampusId,
+          fullName: data.fullName,
+          fullNameSearch: normalizeName(data.fullName),
+          ...birth,
+          gender: data.gender,
+          mobileNo: data.mobileNo,
+          categoryId: data.categoryId,
+          uhid,
+          createdBy: actor.id,
+        };
+        const id = await patientRepository.insertPatient(row, conn);
+        await audit(actor, conn, {
+          eventType: "PATIENT_REGISTERED",
+          entityId: id,
+          summary: `Patient ${uhid} registered (quick registration)`,
+          newValues: { uhid, categoryId: data.categoryId, quick: true },
+        });
         const visit = await visitService.createVisit(conn, actor, { patient: { id, categoryId: data.categoryId, campusId: actor.activeCampusId }, input: data.consultation, withRegistration: true });
         return { id, uhid, visit };
       });
@@ -231,13 +320,17 @@ export const patientService = {
       if (changed.length > 0) await patientRepository.updateDemographics(id, { ...next, updatedBy: actor.id }, conn);
 
       const address = await detailRepository.getCurrentAddress(id, conn);
-      const sameAddress =
-        address &&
-        ["line1", "line2", "city", "district", "state", "pincode"].every((f) => (address[f] ?? null) === (data.address[f] ?? null));
-      if (!sameAddress) {
+      const fields = ["line1", "line2", "city", "district", "state", "pincode"];
+      const sameAddress = address && fields.every((f) => (address[f] ?? null) === (data.address[f] ?? null));
+      // The permanent address: an old row without one counts as "same as present", so saving a form that kept it the same changes nothing.
+      const savedPermanent = address?.permanent ?? address;
+      const nextPermanent = data.permanentAddress ?? data.address;
+      const samePermanent = savedPermanent && fields.every((f) => (savedPermanent[f] ?? null) === (nextPermanent[f] ?? null));
+      if (!sameAddress || !samePermanent) {
         await detailRepository.retireCurrentAddress(id, conn);
-        await detailRepository.insertAddress({ patientId: id, ...data.address, createdBy: actor.id }, conn);
-        changed.push("address");
+        await detailRepository.insertAddress({ patientId: id, ...data.address, permanent: data.permanentAddress, createdBy: actor.id }, conn);
+        if (!sameAddress) changed.push("address");
+        if (!samePermanent) changed.push("permanentAddress");
       }
 
       if (data.removeEmergencyContact) {
@@ -262,6 +355,16 @@ export const patientService = {
         }
       }
 
+      const savedIds = idColumns(data.ids, data.clearIds);
+      if (savedIds.changed.length > 0) {
+        await patientRepository.setIds(id, savedIds.columns, actor.id, conn);
+        changed.push(...savedIds.changed.map((name) => `id:${name}`));
+      }
+      if (data.documents.length > 0) {
+        await patientDocumentService.attach(actor, conn, { id: Number(id) }, data.documents);
+        changed.push("documents");
+      }
+
       if (changed.length > 0) {
         await audit(actor, conn, {
           eventType: "PATIENT_UPDATED",
@@ -272,6 +375,20 @@ export const patientService = {
       }
       return { id: Number(id), uhid: before.uhid };
     });
+  },
+
+  // One identifier in clear, for this response only (the edit screen's "Show" button). Needs PATIENT.ID.VIEW; every call writes its own audit row
+  // that names the identifier, never its value. A failed decrypt returns the generic crypto error and writes no read row.
+  async revealId(actor, id, field) {
+    await requirePermission(actor, "PATIENT.ID.VIEW");
+    const spec = ID_COLUMNS[field];
+    if (!spec) throw errors.validation("Choose an identifier to show.");
+    const patient = await loadPatient(actor, id);
+    const stored = await patientRepository.getIdCipher(patient.id, spec.enc);
+    if (!stored?.cipher) throw errors.notFound("Nothing is recorded for this field.");
+    const value = decryptValue(stored.cipher);
+    await withTransaction((conn) => auditSensitiveRead(actor, { entityType: "patients", entityId: patient.id, fields: [`patient_id:${field}`] }, conn));
+    return { value };
   },
 
   // Allergy list and medical history: clinical rights only.
@@ -386,7 +503,8 @@ export const patientService = {
     const result = await patientRepository.searchPatients({
       campusId: actor.activeCampusId,
       uhid: parsed.kind === "UHID" ? parsed.uhid : null,
-      mobilePrefix: parsed.kind === "MOBILE" ? parsed.mobilePrefix : null,
+      mobilePrefix: parsed.kind === "MOBILE" || parsed.kind === "NUMBER" ? parsed.mobilePrefix : null,
+      uhidNumber: parsed.kind === "NUMBER" ? parsed.uhidNumber : null,
       nameTokens: parsed.kind === "NAME" ? parsed.nameTokens : [],
       isActive: status === "all" ? null : status === "active",
       limit: PAGE_SIZE,

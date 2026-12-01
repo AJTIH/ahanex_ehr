@@ -24,7 +24,7 @@ function masterOf(key) {
 
 // A row of another campus does not exist as far as this user is concerned.
 const inCampus = (actor, row) => Number(row.campus_id) === Number(actor.activeCampusId);
-const snapshot = (row) => ({ code: row.code, name: row.name, flag: Boolean(Number(row.flag)), isActive: Boolean(Number(row.is_active)) });
+const snapshot = (row) => ({ code: row.code, name: row.name, flag: Boolean(Number(row.flag)), departmentId: row.department_id == null ? null : Number(row.department_id), specialityId: row.speciality_id == null ? null : Number(row.speciality_id), isActive: Boolean(Number(row.is_active)) });
 
 // These lists belong to the whole campus, so their rights are campus-wide only.
 async function requireCampusWide(actor, permission) {
@@ -39,7 +39,44 @@ async function assertFree(master, campusId, data, exceptId = null) {
   if (sameName && Number(sameName.id) !== Number(exceptId)) throw errors.conflict(`A ${master.singular} with this name already exists.`);
 }
 
+// A master with a department link needs a department of this campus; a new choice must be in use (an unchanged, since-deactivated one is kept).
+// Returns the department id to store (null for a master without the link).
+async function resolveDepartment(actor, master, data, keepId = null) {
+  if (!master.department) return null;
+  if (!data.departmentId) throw errors.validation("Choose the department.");
+  const department = await clinicMasterRepository.getDepartmentOfCampus(actor.activeCampusId, data.departmentId);
+  if (!department) throw errors.validation("Choose a valid department.");
+  if (!department.isActive && department.id !== keepId) throw errors.validation("This department is no longer in use. Choose another.");
+  return department.id;
+}
+
+// The same for a master with a speciality link (Specializations).
+async function resolveSpeciality(actor, master, data, keepId = null) {
+  if (!master.speciality) return null;
+  if (!data.specialityId) throw errors.validation("Choose the speciality.");
+  const speciality = await clinicMasterRepository.getSpecialityOfCampus(actor.activeCampusId, data.specialityId);
+  if (!speciality) throw errors.validation("Choose a valid speciality.");
+  if (!speciality.isActive && speciality.id !== keepId) throw errors.validation("This speciality is no longer in use. Choose another.");
+  return speciality.id;
+}
+
 export const clinicMasterService = {
+  // The specialities for the dropdown of a master that has a speciality link ([] for the others). Needs the View right of the master.
+  async specialityChoices(actor, key) {
+    const master = masterOf(key);
+    if (!master.speciality) return [];
+    await requireCampusWide(actor, `${master.permission}.VIEW`);
+    return clinicMasterRepository.listSpecialityChoices(actor.activeCampusId);
+  },
+
+  // The departments for the dropdown of a master that has a department link ([] for the others). Needs the View right of the master.
+  async departmentChoices(actor, key) {
+    const master = masterOf(key);
+    if (!master.department) return [];
+    await requireCampusWide(actor, `${master.permission}.VIEW`);
+    return clinicMasterRepository.listDepartmentChoices(actor.activeCampusId);
+  },
+
   async list(actor, key) {
     const master = masterOf(key);
     await requireCampusWide(actor, `${master.permission}.VIEW`);
@@ -59,16 +96,18 @@ export const clinicMasterService = {
     const data = createClinicMasterSchema.parse(input);
     await requireCampusWide(actor, `${master.permission}.ADD`);
     const flag = master.flag ? data.flag : false;
+    const departmentId = await resolveDepartment(actor, master, data);
+    const specialityId = await resolveSpeciality(actor, master, data);
     await assertFree(master, actor.activeCampusId, data);
     try {
       return await withTransaction(async (conn) => {
-        const id = await clinicMasterRepository.insertRow(master, { ...data, flag, campusId: actor.activeCampusId, createdBy: actor.id }, conn);
+        const id = await clinicMasterRepository.insertRow(master, { ...data, flag, departmentId, specialityId, campusId: actor.activeCampusId, createdBy: actor.id }, conn);
         await audit(actor, conn, {
           eventType: "CREATE",
           entityType: master.table,
           entityId: id,
           summary: `${master.title}: ${data.code} created`,
-          newValues: { code: data.code, name: data.name, flag },
+          newValues: { code: data.code, name: data.name, flag, departmentId, specialityId },
         });
         return { id, code: data.code };
       });
@@ -88,18 +127,20 @@ export const clinicMasterService = {
     if (!row || !inCampus(actor, row)) throw notFound();
     const before = snapshot(row);
     const flag = master.flag ? data.flag : false;
+    const departmentId = await resolveDepartment(actor, master, data, before.departmentId);
+    const specialityId = await resolveSpeciality(actor, master, data, before.specialityId);
     if (data.code !== before.code || data.name !== before.name) await assertFree(master, actor.activeCampusId, data, id);
 
     try {
       await withTransaction(async (conn) => {
-        await clinicMasterRepository.updateRow(master, id, { ...data, flag, updatedBy: actor.id }, conn);
+        await clinicMasterRepository.updateRow(master, id, { ...data, flag, departmentId, specialityId, updatedBy: actor.id }, conn);
         await audit(actor, conn, {
           eventType: "UPDATE",
           entityType: master.table,
           entityId: Number(id),
           summary: before.isActive && !data.isActive ? `${master.title}: ${row.code} deactivated` : `${master.title}: ${row.code} updated`,
           oldValues: before,
-          newValues: { code: data.code, name: data.name, flag, isActive: data.isActive },
+          newValues: { code: data.code, name: data.name, flag, departmentId, specialityId, isActive: data.isActive },
         });
       });
     } catch (error) {

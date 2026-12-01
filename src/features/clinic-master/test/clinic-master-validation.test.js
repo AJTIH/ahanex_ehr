@@ -8,7 +8,7 @@ const messageOf = (result, field) => result.error.issues.find((issue) => issue.p
 describe("createClinicMasterSchema", () => {
   it("trims and upper-cases the code, trims the name and drops fields it does not know", () => {
     const parsed = createClinicMasterSchema.parse({ code: "  qmt ", name: " Quilon Medical Trust ", flag: false, isActive: false, id: 9, table: "users" });
-    expect(parsed).toEqual({ code: "QMT", name: "Quilon Medical Trust", flag: false });
+    expect(parsed).toEqual({ code: "QMT", name: "Quilon Medical Trust", flag: false, departmentId: null, specialityId: null });
   });
 
   it("takes 2 to 10 letters or digits", () => {
@@ -44,7 +44,7 @@ describe("updateClinicMasterSchema", () => {
   it("needs the active flag", () => {
     expect(updateClinicMasterSchema.safeParse({ code: "AB", name: "X", flag: false }).success).toBe(false);
     expect(updateClinicMasterSchema.safeParse({ code: "AB", name: "X", flag: false, isActive: "false" }).success).toBe(false);
-    expect(updateClinicMasterSchema.parse({ code: " ab ", name: " X ", flag: true, isActive: false, campusId: 2 })).toEqual({ code: "AB", name: "X", flag: true, isActive: false });
+    expect(updateClinicMasterSchema.parse({ code: " ab ", name: " X ", flag: true, isActive: false, campusId: 2 })).toEqual({ code: "AB", name: "X", flag: true, departmentId: null, specialityId: null, isActive: false });
   });
 
   it("applies the same code and name rules as create", () => {
@@ -57,11 +57,13 @@ describe("updateClinicMasterSchema", () => {
 
 describe("CLINIC_MASTERS (the one place that tells the two lists apart)", () => {
   it("lists the clinic lists with their tables and rights", () => {
-    expect(Object.keys(CLINIC_MASTERS)).toEqual(["patient-categories", "relationships", "procedure-groups", "item-categories"]);
+    expect(Object.keys(CLINIC_MASTERS)).toEqual(["patient-categories", "relationships", "procedure-groups", "specialities", "specializations", "item-categories"]);
     expect(Object.values(CLINIC_MASTERS).map((m) => [m.key, m.table, m.permission])).toEqual([
       ["patient-categories", "patient_categories", "CLINIC.CATEGORY"],
       ["relationships", "relationships", "CLINIC.RELATION"],
       ["procedure-groups", "procedure_groups", "CLINIC.PROCGROUP"],
+      ["specialities", "specialities", "CLINIC.SPECIALITY"],
+      ["specializations", "doctor_specializations", "CLINIC.SPECIALIZATION"],
       ["item-categories", "item_categories", "INV.CATEGORY"],
     ]);
   });

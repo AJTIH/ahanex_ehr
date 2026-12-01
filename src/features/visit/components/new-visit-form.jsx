@@ -5,6 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved } from "@/lib/notify";
+import { VisitReceiptDialog } from "./visit-receipt-dialog";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Button } from "@/components/ui/button";
 import { SavingOverlay } from "@/components/common/saving-overlay";
@@ -22,6 +23,7 @@ export function NewVisitForm({ patient, options }) {
   const online = useOnlineStatus();
   const [pending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState(null);
+  const [receipt, setReceipt] = useState(null);
   const {
     handleSubmit,
     control,
@@ -45,7 +47,7 @@ export function NewVisitForm({ patient, options }) {
       try {
         const result = await unwrapAction(bookVisitAction({ ...toConsultationPayload(data.consultation), patientId: patient.id }));
         notifySaved({ entity: "visit", name: `${result.visitNo} · ${result.tokenNo ? `token ${result.tokenNo}` : result.slotStart}`, isEdit: false });
-        router.push(`/clinic/patients/${patient.id}?tab=visits`);
+        setReceipt({ visitId: result.visitId, visitNo: result.visitNo }); // closing the modal goes to the patient's visits
       } catch (error) {
         const message = error?.message ?? "Something went wrong. Try again.";
         setSubmitError(message);
@@ -82,6 +84,7 @@ export function NewVisitForm({ patient, options }) {
           Cancel
         </Button>
       </div>
+      <VisitReceiptDialog visitId={receipt?.visitId ?? null} visitNo={receipt?.visitNo} onClose={() => router.push(`/clinic/patients/${patient.id}?tab=visits`)} />
     </form>
   );
 }

@@ -7,6 +7,8 @@ import { AppError, errors, isDuplicateEntryError } from "@/lib/errors";
 import { auditService } from "@/services/auditService";
 import { readDoctorPhoto, removeDoctorPhoto, saveDoctorPhoto } from "@/lib/storage/doctor-photos";
 import { MAX_PHOTO_BYTES, PHOTO_MIME_BY_EXT, detectPhotoExtension } from "@/lib/storage/photo-type";
+import { CLINIC_MASTERS } from "@/features/clinic-master/constants/clinic-masters";
+import * as clinicMasterRepository from "@/features/clinic-master/repositories/clinicMasterRepository";
 import * as doctorRepository from "@/features/doctor/repositories/doctorRepository";
 import { createDoctorSchema, updateDoctorSchema } from "@/features/doctor/validations/doctor-validation";
 
@@ -39,7 +41,38 @@ async function assertFree(actor, data, exceptId = null) {
   }
 }
 
+// The speciality and specialization must exist on this campus; a new choice must be active (an old, since-deactivated one is kept).
+// Returns the speciality's name, which is also kept in the doctors.speciality text column.
+async function resolveMasters(actor, data, before = null) {
+  let specialityName = null;
+  if (data.specialityId) {
+    const row = await clinicMasterRepository.getRow(CLINIC_MASTERS.specialities, data.specialityId);
+    if (!row || Number(row.campus_id) !== Number(actor.activeCampusId)) throw errors.validation("Choose a valid speciality.");
+    if (!Number(row.is_active) && data.specialityId !== before?.specialityId) throw errors.validation("This speciality is no longer in use. Choose another.");
+    specialityName = row.name;
+  }
+  if (data.specializationId) {
+    const row = await clinicMasterRepository.getRow(CLINIC_MASTERS.specializations, data.specializationId);
+    if (!row || Number(row.campus_id) !== Number(actor.activeCampusId)) throw errors.validation("Choose a valid specialization.");
+    if (!Number(row.is_active) && data.specializationId !== before?.specializationId) throw errors.validation("This specialization is no longer in use. Choose another.");
+  }
+  return specialityName;
+}
+
 export const doctorService = {
+  // The active specialities and specializations for the doctor form (plain id + name). A doctor's current, since-deactivated choice is
+  // added by the form's page so it stays selectable.
+  async formOptions(actor) {
+    if (!hasPermission(actor, "CLINIC.DOCTOR.EDIT")) await requirePermission(actor, "CLINIC.DOCTOR.ADD");
+    const [specialities, specializations] = await Promise.all([
+      clinicMasterRepository.listRows(CLINIC_MASTERS.specialities, actor.activeCampusId),
+      clinicMasterRepository.listRows(CLINIC_MASTERS.specializations, actor.activeCampusId),
+    ]);
+    const pick = (rows) => rows.map((r) => ({ id: Number(r.id), name: r.name, isActive: Boolean(Number(r.is_active)) }));
+    // A specialization carries the speciality it belongs to, so the form can offer the ones of the speciality picked.
+    return { specialities: pick(specialities), specializations: specializations.map((r) => ({ id: Number(r.id), name: r.name, isActive: Boolean(Number(r.is_active)), specialityId: r.speciality_id == null ? null : Number(r.speciality_id) })) };
+  },
+
   async list(actor, { activeOnly = false } = {}) {
     await requirePermission(actor, "CLINIC.DOCTOR.VIEW");
     return doctorRepository.listDoctors(actor.activeCampusId, { activeOnly });
@@ -60,9 +93,10 @@ export const doctorService = {
     await requirePermission(actor, "CLINIC.DOCTOR.ADD");
     const data = createDoctorSchema.parse(input);
     await assertFree(actor, data);
+    const speciality = await resolveMasters(actor, data);
     try {
       return await withTransaction(async (conn) => {
-        const id = await doctorRepository.insertDoctor({ ...data, campusId: actor.activeCampusId, createdBy: actor.id }, conn);
+        const id = await doctorRepository.insertDoctor({ ...data, speciality, campusId: actor.activeCampusId, createdBy: actor.id }, conn);
         await audit(actor, conn, { eventType: "DOCTOR_CREATED", entityId: id, summary: `Doctor ${id} created`, newValues: { hasLogin: Boolean(data.userId) } });
         return { id };
       });
@@ -77,8 +111,9 @@ export const doctorService = {
     const data = updateDoctorSchema.parse(input);
     const before = await load(actor, id);
     await assertFree(actor, data, id);
+    const speciality = await resolveMasters(actor, data, before);
 
-    const next = { fullName: data.fullName, qualification: data.qualification, speciality: data.speciality, registrationNo: data.registrationNo, mobileNo: data.mobileNo, userId: data.userId, isActive: data.isActive };
+    const next = { fullName: data.fullName, qualification: data.qualification, speciality, specialityId: data.specialityId, specializationId: data.specializationId, registrationNo: data.registrationNo, mobileNo: data.mobileNo, userId: data.userId, isActive: data.isActive };
     const changed = Object.keys(next).filter((key) => (before[key] ?? null) !== (next[key] ?? null));
     if (changed.length === 0) return { id: before.id };
     try {

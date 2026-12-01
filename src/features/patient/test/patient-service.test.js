@@ -17,10 +17,15 @@ vi.mock("@/features/patient/repositories/patientRepository", () => ({
   updateDemographics: vi.fn(),
   updateMedicalHistory: vi.fn(),
   setPhotoFileName: vi.fn(),
+  setIds: vi.fn(),
+  getIdCipher: vi.fn(),
   setActive: vi.fn(),
   findDuplicateCandidates: vi.fn(),
   searchPatients: vi.fn(),
 }));
+vi.mock("@/features/patient/services/patientDocumentService", () => ({ patientDocumentService: { attach: vi.fn(async () => []) } }));
+vi.mock("@/lib/profile/profile-crypto", () => ({ encryptValue: vi.fn((v) => `enc(${v})`), decryptValue: vi.fn((v) => String(v)), last4: vi.fn((v) => String(v).slice(-4)) }));
+vi.mock("@/lib/auth/sensitive", () => ({ auditSensitiveRead: vi.fn() }));
 vi.mock("@/features/patient/repositories/patientDetailRepository", () => ({
   getCurrentAddress: vi.fn(),
   retireCurrentAddress: vi.fn(),
@@ -266,8 +271,14 @@ describe("patientService.search and get", () => {
 
   it("refuses a search too short to be bounded", async () => {
     await expect(patientService.search(reception, { q: "aj" })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
-    await expect(patientService.search(reception, { q: "98" })).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
     expect(patients.searchPatients).not.toHaveBeenCalled();
+  });
+
+  it("searches only digits as the number of a UHID (and from 4 digits also as a mobile prefix)", async () => {
+    await patientService.search(reception, { q: "10" });
+    expect(patients.searchPatients).toHaveBeenLastCalledWith(expect.objectContaining({ uhidNumber: "10", mobilePrefix: null }));
+    await patientService.search(reception, { q: "98470" });
+    expect(patients.searchPatients).toHaveBeenLastCalledWith(expect.objectContaining({ uhidNumber: "98470", mobilePrefix: "98470" }));
   });
 
   it("gives the edit form the patient, the current address and the primary contact, for the edit right only", async () => {

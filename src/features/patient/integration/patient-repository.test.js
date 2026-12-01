@@ -125,3 +125,22 @@ describe("patientDetailRepository on MySQL", () => {
     expect(await detailRepository.getAllergy(penicillin)).toMatchObject({ allergen: "Penicillin", isActive: false });
   });
 });
+
+// Statutory identifiers (migration 0104).
+describe("patient identifiers on MySQL", () => {
+  it("keeps only whether an identifier is on file and its last four; the cipher is read separately", async () => {
+    const id = await patientRepository.insertPatient(newPatient());
+    await patientRepository.setIds(id, { aadhaar_enc: "v1:x:y:z", aadhaar_last4: "0123", other_id_type: "PASSPORT", other_id_enc: "v1:a:b:c", other_id_last4: "4567" }, USER);
+    const patient = await patientRepository.getPatientById(id);
+    expect(patient.ids).toEqual({
+      aadhaar: { present: true, last4: "0123" },
+      abha: { present: false, last4: null },
+      otherId: { present: true, last4: "4567", type: "PASSPORT" },
+    });
+    expect(JSON.stringify(patient)).not.toContain("v1:x:y:z");
+    expect((await patientRepository.getIdCipher(id, "aadhaar_enc")).cipher).toBe("v1:x:y:z");
+    await patientRepository.setIds(id, { aadhaar_enc: null, aadhaar_last4: null }, USER);
+    expect((await patientRepository.getPatientById(id)).ids.aadhaar.present).toBe(false);
+    await expect(patientRepository.getIdCipher(id, "full_name")).rejects.toThrow();
+  });
+});

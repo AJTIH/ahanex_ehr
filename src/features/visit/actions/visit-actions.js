@@ -12,6 +12,76 @@ export async function visitAvailabilityAction(data) {
   return runAction((actor) => visitService.availability(actor, data));
 }
 
+// The Appointment screen: every doctor with the free tokens or time slots of a day, by speciality. Read only.
+export async function appointmentBoardAction(data) {
+  return runAction((actor) => visitService.board(actor, data));
+}
+
+// Holds a token or time slot for a person: no patient and no visit is created. For a new person (name + mobile) or a returning patient.
+export async function bookAppointmentAction(data) {
+  return runAction(async (actor) => {
+    const result = await visitService.bookAppointment(actor, data);
+    revalidatePath("/clinic/appointments");
+    return result;
+  });
+}
+
+// Cancels a booked appointment; its token or slot is free again.
+export async function cancelAppointmentAction(appointmentId, data) {
+  return runAction(async (actor) => {
+    const result = await visitService.cancelAppointment(actor, appointmentId, data);
+    revalidatePath("/clinic/appointments");
+    return result;
+  });
+}
+
+// Bulk: cancels the selected held appointments (real visits are never touched).
+export async function cancelAppointmentsAction(data) {
+  return runAction(async (actor) => {
+    const result = await visitService.cancelAppointments(actor, data);
+    revalidatePath("/clinic/appointments");
+    return result;
+  });
+}
+
+// Bulk: moves the selected held appointments to another doctor (same or another department) and session of the same day.
+export async function transferAppointmentsAction(data) {
+  return runAction(async (actor) => {
+    const result = await visitService.transferAppointments(actor, data);
+    revalidatePath("/clinic/appointments");
+    return result;
+  });
+}
+
+// Changes the number of one held token inside its doctor and session (for example 1 to 5).
+export async function moveAppointmentTokenAction(appointmentId, data) {
+  return runAction(async (actor) => {
+    const result = await visitService.moveAppointmentToken(actor, appointmentId, data);
+    revalidatePath("/clinic/appointments");
+    return result;
+  });
+}
+
+// Changes the token number of a booked visit (registration or revisit) inside its doctor and session; only the queue number changes.
+export async function moveVisitTokenAction(visitId, data) {
+  return runAction(async (actor) => {
+    const result = await visitService.moveVisitToken(actor, visitId, data);
+    revalidatePath("/clinic/appointments");
+    revalidatePath("/clinic/visits/new");
+    return result;
+  });
+}
+
+// The held appointments of today, for the "Appointment" button on the registration and Visit registration screens. Read only.
+export async function checkInAppointmentsAction() {
+  return runAction((actor) => visitService.listAppointmentsForCheckIn(actor));
+}
+
+// The held appointments of one returning patient from today on (shown as a prompt when a UHID is entered). Read only.
+export async function appointmentsForPatientAction(patientId) {
+  return runAction((actor) => visitService.appointmentsForPatient(actor, patientId));
+}
+
 // The fees the booking will charge (the Consultation card shows them before saving). Read only.
 export async function visitQuoteAction(data) {
   return runAction((actor) => visitService.quote(actor, data));
@@ -23,6 +93,7 @@ export async function bookVisitAction(data) {
     const result = await visitService.book(actor, data);
     revalidatePath("/clinic/patients");
     revalidatePath("/clinic/visits/new");
+    revalidatePath("/clinic/appointments");
     if (data?.patientId) revalidatePath(`/clinic/patients/${data.patientId}`);
     return result;
   });

@@ -14,7 +14,7 @@ const SIZE = 512; // cropped to a square and downsized here, well under the 1 MB
 const ACCEPT = "image/jpeg,image/png,image/webp";
 
 // Centre-crops to a square and re-encodes as JPEG in the browser; the server still checks the real file type and size.
-async function toSquareJpeg(file) {
+export async function toSquareJpeg(file) {
   const bitmap = await createImageBitmap(file);
   const side = Math.min(bitmap.width, bitmap.height);
   const canvas = document.createElement("canvas");

@@ -96,7 +96,7 @@ describe("consultationSchema and friends", () => {
   const valid = { doctorId: "4", visitDate: "2026-12-01", sessionId: "1" };
 
   it("defaults to no slot, no over-limit and no payments", () => {
-    expect(consultationSchema.parse(valid)).toEqual({ doctorId: 4, visitDate: "2026-12-01", sessionId: 1, slotStart: null, overLimit: false, payments: [] });
+    expect(consultationSchema.parse(valid)).toEqual({ doctorId: 4, visitDate: "2026-12-01", sessionId: 1, slotStart: null, tokenNo: null, appointmentId: null, overLimit: false, payments: [] });
   });
 
   it("takes a slot time and payments, and refuses a bad time or too many payments", () => {

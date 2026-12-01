@@ -43,7 +43,7 @@ export function classifyCandidate(input, candidate) {
   const nameMatches = names === "SAME" || names === "SIMILAR";
   const nameReason = names === "SAME" ? "SAME_NAME" : "SIMILAR_NAME";
   const dobTrusted = !input.dobIsEstimated && !candidate.dobIsEstimated;
-  const sameDob = dobTrusted && String(input.dateOfBirth).slice(0, 10) === String(candidate.dateOfBirth).slice(0, 10);
+  const sameDob = dobTrusted && Boolean(input.dateOfBirth) && Boolean(candidate.dateOfBirth) && String(input.dateOfBirth).slice(0, 10) === String(candidate.dateOfBirth).slice(0, 10);
 
   if (sameMobile && nameMatches) return { level: MATCH.STRONG, reasons: ["SAME_MOBILE", nameReason] };
   if (nameMatches && sameDob) return { level: MATCH.POSSIBLE, reasons: [nameReason, "SAME_DOB"] };

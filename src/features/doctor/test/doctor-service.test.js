@@ -18,7 +18,10 @@ vi.mock("@/features/doctor/repositories/doctorRepository", () => ({
   setPhotoFileName: vi.fn(),
 }));
 
+vi.mock("@/features/clinic-master/repositories/clinicMasterRepository", () => ({ getRow: vi.fn(), listRows: vi.fn() }));
+
 const repo = await import("@/features/doctor/repositories/doctorRepository");
+const masters = await import("@/features/clinic-master/repositories/clinicMasterRepository");
 const photos = await import("@/lib/storage/doctor-photos");
 const { auditService } = await import("@/services/auditService");
 const { doctorService } = await import("@/features/doctor/services/doctorService");
@@ -26,11 +29,11 @@ const { doctorService } = await import("@/features/doctor/services/doctorService
 const ALL = ["CLINIC.DOCTOR.ACCESS", "CLINIC.DOCTOR.VIEW", "CLINIC.DOCTOR.ADD", "CLINIC.DOCTOR.EDIT"];
 const admin = makeActor({ permissions: ALL });
 const doctor = (patch = {}) => ({
-  id: 4, campusId: 1, fullName: "Dr. A. Kumar", qualification: "MBBS, MD", speciality: "General Medicine", registrationNo: "KMC12345", mobileNo: "9847012345",
+  id: 4, campusId: 1, fullName: "Dr. A. Kumar", qualification: "MBBS, MD", speciality: null, specialityId: null, specializationId: null, registrationNo: "KMC12345", mobileNo: "9847012345",
   userId: null, userUsername: null, userDisplayName: null, photoFileName: null, isActive: true, ...patch,
 });
-const valid = { fullName: "  Dr.  A.  Kumar ", qualification: "MBBS", speciality: "", registrationNo: "kmc12345", mobileNo: "+91 98470 12345", userId: null };
-const validUpdate = { ...valid, fullName: "Dr. A. Kumar", registrationNo: "KMC12345", mobileNo: "9847012345", qualification: "MBBS, MD", speciality: "General Medicine", isActive: true };
+const valid = { fullName: "  Dr.  A.  Kumar ", qualification: "MBBS", specialityId: null, specializationId: null, registrationNo: "kmc12345", mobileNo: "+91 98470 12345", userId: null };
+const validUpdate = { ...valid, fullName: "Dr. A. Kumar", registrationNo: "KMC12345", mobileNo: "9847012345", qualification: "MBBS, MD", specialityId: null, isActive: true };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -40,6 +43,7 @@ beforeEach(() => {
   repo.findByUserId.mockResolvedValue(null);
   repo.listLinkableUsers.mockResolvedValue([]);
   repo.insertDoctor.mockResolvedValue(9);
+  masters.getRow.mockResolvedValue({ id: 7, campus_id: 1, name: "Paediatrics", is_active: 1 });
 });
 
 authorizationCases({ name: "doctorService.list", right: "CLINIC.DOCTOR.VIEW", call: (a) => doctorService.list(a), untouched: () => expect(repo.listDoctors).not.toHaveBeenCalled() });
@@ -95,10 +99,10 @@ describe("doctorService.update", () => {
   });
 
   it("audits the names of the changed fields, and a deactivation as such", async () => {
-    await doctorService.update(admin, 4, { ...validUpdate, speciality: "Paediatrics", isActive: false });
-    expect(repo.updateDoctor).toHaveBeenCalledWith(4, expect.objectContaining({ speciality: "Paediatrics", isActive: false, updatedBy: admin.id }), TX);
+    await doctorService.update(admin, 4, { ...validUpdate, specialityId: 7, isActive: false });
+    expect(repo.updateDoctor).toHaveBeenCalledWith(4, expect.objectContaining({ speciality: "Paediatrics", specialityId: 7, isActive: false, updatedBy: admin.id }), TX);
     expect(auditService.record).toHaveBeenCalledWith(
-      expect.objectContaining({ eventType: "DOCTOR_DEACTIVATED", newValues: { changedFields: "speciality,isActive" } }),
+      expect.objectContaining({ eventType: "DOCTOR_DEACTIVATED", newValues: { changedFields: "speciality,specialityId,isActive" } }),
       TX,
     );
   });

@@ -16,13 +16,21 @@ export const EMPTY_VALUES = {
   mobileNo: "",
   altMobileNo: "",
   email: "",
-  address: { line1: "", line2: "", city: "", district: "", state: "", pincode: "" },
+  address: { line1: "", line2: "", city: "", district: "", state: "", pincode: "" }, // the present address
+  permanentSame: true, // the permanent address (tab 2) is the present one; unticked, permanentAddress is used
+  permanentAddress: { line1: "", line2: "", city: "", district: "", state: "", pincode: "" },
   emergencyContact: { contactName: "", relationshipId: "", mobileNo: "" },
   removeEmergencyContact: false, // edit form only: take the saved contact off the record
+  ids: { aadhaar: "", abha: "", otherIdType: "", otherIdNo: "" }, // statutory identifiers (all optional); blank on edit keeps what is stored
+  clearIds: [], // edit form only: identifiers ("aadhaar", "abha", "otherId") to take off the record
+  documents: [], // uploaded files to attach: { fileId, name, docType, title }
+  referenceDocuments: [], // register form only: files saved with the visit this registration books: { fileId, name, title }
   consultation: emptyConsultation(), // register form only: the first consultation (doctor, date, session, token or slot, payment)
 };
 
 const text = (v) => (v === undefined || v === null ? "" : String(v));
+const ADDRESS_FIELDS = ["line1", "line2", "city", "district", "state", "pincode"];
+const addressValues = (a) => Object.fromEntries(ADDRESS_FIELDS.map((f) => [f, text(a?.[f])]));
 
 // The form's starting values for an existing patient (the edit form). A birth date that was estimated from an age is shown as
 // the age again, so the user edits what they originally typed. Only the primary emergency contact is edited here.
@@ -30,10 +38,10 @@ export function toFormValues({ patient, address, contact }, today = new Date()) 
   return {
     fullName: patient.fullName,
     dobMode: patient.dobIsEstimated ? "age" : "dob",
-    dateOfBirth: patient.dobIsEstimated ? "" : patient.dateOfBirth,
-    ageYears: patient.dobIsEstimated ? String(ageInYears(patient.dateOfBirth, today)) : "",
-    gender: patient.gender,
-    categoryId: String(patient.categoryId),
+    dateOfBirth: patient.dobIsEstimated || !patient.dateOfBirth ? "" : patient.dateOfBirth,
+    ageYears: patient.dobIsEstimated && patient.dateOfBirth ? String(ageInYears(patient.dateOfBirth, today)) : "",
+    gender: patient.gender ?? "",
+    categoryId: patient.categoryId == null ? "" : String(patient.categoryId),
     mobileNo: patient.mobileNo,
     altMobileNo: text(patient.altMobileNo),
     email: text(patient.email),
@@ -45,15 +53,25 @@ export function toFormValues({ patient, address, contact }, today = new Date()) 
       state: text(address?.state),
       pincode: text(address?.pincode),
     },
+    // An old row without a permanent address, or one equal to the present address, is "same as present".
+    permanentSame: !address?.permanent || ADDRESS_FIELDS.every((f) => text(address.permanent[f]) === text(address[f])),
+    permanentAddress: addressValues(address?.permanent ?? address),
     emergencyContact: {
       contactName: text(contact?.contactName),
       relationshipId: contact ? String(contact.relationshipId) : "",
       mobileNo: text(contact?.mobileNo),
     },
     removeEmergencyContact: false,
+    ids: { aadhaar: "", abha: "", otherIdType: text(patient.ids?.otherId?.type), otherIdNo: "" },
+    clearIds: [],
+    documents: [],
     consultation: emptyConsultation(),
   };
 }
+
+// While "Same as the present address" is ticked the permanent address is only a copy, so a mistake in it is the present address's mistake and is
+// shown once, on the present address.
+const issuesOf = (values, issues) => (values.permanentSame !== false ? issues.filter((issue) => issue.path[0] !== "permanentAddress") : issues);
 
 const blank = (v) => v === undefined || v === null || String(v).trim() === "";
 
@@ -69,8 +87,19 @@ export function toRegisterPayload(values, { confirmDuplicate = false } = {}) {
     altMobileNo: blank(values.altMobileNo) ? null : values.altMobileNo,
     email: blank(values.email) ? null : values.email,
     address: values.address,
+    // Ticked: the permanent address is a copy of the present one. Unticked and left empty: none is stored.
+    permanentAddress: values.permanentSame !== false ? values.address : blank(values.permanentAddress?.line1) ? null : values.permanentAddress,
     emergencyContact: contactUsed && !values.removeEmergencyContact ? contact : null,
     removeEmergencyContact: Boolean(values.removeEmergencyContact),
+    ids: {
+      aadhaar: blank(values.ids?.aadhaar) ? null : values.ids.aadhaar,
+      abha: blank(values.ids?.abha) ? null : values.ids.abha,
+      otherIdType: blank(values.ids?.otherIdType) ? null : values.ids.otherIdType,
+      otherIdNo: blank(values.ids?.otherIdNo) ? null : values.ids.otherIdNo,
+    },
+    clearIds: values.clearIds ?? [],
+    referenceDocuments: (values.referenceDocuments ?? []).map((d) => ({ fileId: d.fileId, title: blank(d.title) ? null : d.title })),
+    documents: (values.documents ?? []).map((d) => ({ fileId: d.fileId, docType: blank(d.docType) ? undefined : d.docType, title: blank(d.title) ? null : d.title })),
     consultation: toConsultationPayload(values.consultation),
     confirmDuplicate,
   };
@@ -87,7 +116,7 @@ export async function patientFormResolver(values) {
   const result = registerPatientSchema.safeParse(toRegisterPayload(values));
   if (result.success) return { values, errors: {} };
   const errors = {};
-  for (const issue of result.error.issues) {
+  for (const issue of issuesOf(values, result.error.issues)) {
     const path = issue.path.join(".");
     if (!path) continue;
     // Only the first message per field; the form key is the same path, so nested objects are built by React Hook Form.
@@ -116,7 +145,7 @@ export async function patientFormResolver(values) {
 export async function patientEditResolver(values) {
   const result = updatePatientSchema.safeParse(toRegisterPayload(values));
   if (result.success) return { values, errors: {} };
-  const errors = issuesToErrors(result.error.issues);
+  const errors = issuesToErrors(issuesOf(values, result.error.issues));
   if (values.dobMode === "age" && errors.dateOfBirth) {
     errors.ageYears = errors.dateOfBirth;
     delete errors.dateOfBirth;

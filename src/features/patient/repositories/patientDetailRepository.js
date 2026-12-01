@@ -10,12 +10,15 @@ const isoTime = (value) => (value instanceof Date ? value.toISOString() : String
 
 export async function getCurrentAddress(patientId, conn = db) {
   const [rows] = await conn.execute(
-    `SELECT id, patient_id, line1, line2, city, district, state, pincode, created_at
+    `SELECT id, patient_id, line1, line2, city, district, state, pincode, perm_line1, perm_line2, perm_city, perm_district, perm_state, perm_pincode, created_at
        FROM patient_addresses WHERE patient_id = ? AND is_current = 1 LIMIT 1`,
     [patientId],
   );
   const r = rows[0];
-  return r ? { id: Number(r.id), patientId: Number(r.patient_id), line1: r.line1, line2: r.line2, city: r.city, district: r.district, state: r.state, pincode: r.pincode, createdAt: isoTime(r.created_at) } : null;
+  return r ? { id: Number(r.id), patientId: Number(r.patient_id), line1: r.line1, line2: r.line2, city: r.city, district: r.district, state: r.state, pincode: r.pincode,
+    // The permanent address of the same version; null for a row saved before it was asked (shown as "same as present").
+    permanent: r.perm_line1 ? { line1: r.perm_line1, line2: r.perm_line2, city: r.perm_city, district: r.perm_district, state: r.perm_state, pincode: r.perm_pincode } : null,
+    createdAt: isoTime(r.created_at) } : null;
 }
 
 // The old current row stops being current first, so the unique key never sees two current rows.
@@ -25,9 +28,11 @@ export async function retireCurrentAddress(patientId, conn = db) {
 
 export async function insertAddress(d, conn = db) {
   const [result] = await conn.execute(
-    `INSERT INTO patient_addresses (patient_id, line1, line2, city, district, state, pincode, is_current, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)`,
-    [d.patientId, d.line1, d.line2 ?? null, d.city ?? null, d.district ?? null, d.state ?? null, d.pincode ?? null, d.createdBy],
+    `INSERT INTO patient_addresses (patient_id, line1, line2, city, district, state, pincode,
+                                    perm_line1, perm_line2, perm_city, perm_district, perm_state, perm_pincode, is_current, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+    [d.patientId, d.line1, d.line2 ?? null, d.city ?? null, d.district ?? null, d.state ?? null, d.pincode ?? null,
+      d.permanent?.line1 ?? null, d.permanent?.line2 ?? null, d.permanent?.city ?? null, d.permanent?.district ?? null, d.permanent?.state ?? null, d.permanent?.pincode ?? null, d.createdBy],
   );
   return Number(result.insertId);
 }

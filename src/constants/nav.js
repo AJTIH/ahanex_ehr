@@ -329,6 +329,7 @@ export const modules = [
         label: "Patients",
         icon: Users,
         items: [
+          {title: "Appointments", url: "/clinic/appointments", icon: CalendarDays, access: "VISIT.NEW.ACCESS"},
           {title: "New registration", url: "/clinic/registration", icon: UserPlus, access: "PATIENT.REGISTER.ACCESS"},
           {title: "Visit registration", url: "/clinic/visits/new", icon: CalendarPlus, access: "VISIT.NEW.ACCESS"},
           {title: "Pharmacy sales", url: "/clinic/pharmacy/sales", icon: Store, access: "PHARM.ACCESS"},
@@ -358,6 +359,8 @@ export const modules = [
         items: [
           {title: "Patient categories", url: "/clinic/masters/patient-categories", icon: Tags, access: "CLINIC.CATEGORY.ACCESS"},
           {title: "Relationships", url: "/clinic/masters/relationships", icon: Split, access: "CLINIC.RELATION.ACCESS"},
+          {title: "Specialities", url: "/clinic/masters/specialities", icon: Network, access: "CLINIC.SPECIALITY.ACCESS"},
+          {title: "Specializations", url: "/clinic/masters/specializations", icon: Award, access: "CLINIC.SPECIALIZATION.ACCESS"},
           {title: "Doctors", url: "/clinic/masters/doctors", icon: Stethoscope, access: "CLINIC.DOCTOR.ACCESS"},
           {title: "Consultation fees", url: "/clinic/masters/fees", icon: Coins, access: "CLINIC.FEE.ACCESS"},
           {title: "Procedure groups", url: "/clinic/masters/procedure-groups", icon: Layers, access: "CLINIC.PROCGROUP.ACCESS"},

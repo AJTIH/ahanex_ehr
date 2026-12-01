@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { runAction } from "@/lib/auth/run-action";
 import { patientService } from "@/features/patient/services/patientService";
+import { patientDocumentService } from "@/features/patient/services/patientDocumentService";
 
 // One service call each; the service checks the permission, validates and audits.
 export async function registerPatientAction(data) {
@@ -10,6 +11,17 @@ export async function registerPatientAction(data) {
     const result = await patientService.register(actor, data);
     revalidatePath("/clinic/patients");
     revalidatePath("/clinic/registration");
+    revalidatePath("/clinic/visits/new");
+    return result;
+  });
+}
+
+// Name + mobile number with the first consultation, from the Appointment screen.
+export async function quickRegisterPatientAction(data) {
+  return runAction(async (actor) => {
+    const result = await patientService.quickRegister(actor, data);
+    revalidatePath("/clinic/patients");
+    revalidatePath("/clinic/appointments");
     revalidatePath("/clinic/visits/new");
     return result;
   });
@@ -92,4 +104,27 @@ export async function removePatientPhotoAction(patientId) {
     revalidateRecord(patientId);
     return { ok: true };
   });
+}
+
+// Statutory identifiers: one number in clear for this response only (audited; needs PATIENT.ID.VIEW).
+export async function revealPatientIdAction(patientId, field) {
+  return runAction((actor) => patientService.revealId(actor, patientId, field));
+}
+
+// Documents. Uploading is the file engine's route (/api/files/upload?purpose=PATIENT_DOCUMENT); a save attaches the uploaded files.
+export async function removePatientDocumentAction(patientId, documentId) {
+  return runAction(async (actor) => {
+    const result = await patientDocumentService.remove(actor, patientId, documentId);
+    revalidateRecord(patientId);
+    return result;
+  });
+}
+
+// A one-time link to open a document (view in the browser, or download where the file allows it).
+export async function openPatientDocumentAction(patientId, documentId, mode) {
+  return runAction((actor) => patientDocumentService.requestAccess(actor, patientId, documentId, { mode }));
+}
+
+export async function listPatientDocumentsAction(patientId) {
+  return runAction((actor) => patientDocumentService.list(actor, patientId));
 }

@@ -4,9 +4,9 @@ import { db } from "@/lib/db/mysql";
 // SQL only. Every write takes the caller's transaction connection as its last argument; lists are bounded (rule 16).
 
 const LIST_LIMIT = 500;
-const COLUMNS = `d.id, d.campus_id, d.full_name, d.qualification, d.speciality, d.registration_no, d.mobile_no, d.user_id,
+const COLUMNS = `d.id, d.campus_id, d.full_name, d.qualification, COALESCE(sp.name, d.speciality) AS speciality, d.speciality_id, d.specialization_id, sz.name AS specialization_name, d.registration_no, d.mobile_no, d.user_id,
        u.username AS user_username, u.display_name AS user_display_name, d.photo_file_name, d.is_active`;
-const FROM = "FROM doctors d LEFT JOIN users u ON u.id = d.user_id";
+const FROM = "FROM doctors d LEFT JOIN users u ON u.id = d.user_id LEFT JOIN specialities sp ON sp.id = d.speciality_id LEFT JOIN doctor_specializations sz ON sz.id = d.specialization_id";
 
 export function mapDoctor(r) {
   return {
@@ -15,6 +15,9 @@ export function mapDoctor(r) {
     fullName: r.full_name,
     qualification: r.qualification,
     speciality: r.speciality,
+    specialityId: r.speciality_id == null ? null : Number(r.speciality_id),
+    specializationId: r.specialization_id == null ? null : Number(r.specialization_id),
+    specializationName: r.specialization_name ?? null,
     registrationNo: r.registration_no,
     mobileNo: r.mobile_no,
     userId: r.user_id == null ? null : Number(r.user_id),
@@ -62,18 +65,18 @@ export async function listLinkableUsers(keepDoctorId = 0, conn = db) {
 
 export async function insertDoctor(d, conn = db) {
   const [result] = await conn.execute(
-    `INSERT INTO doctors (campus_id, full_name, qualification, speciality, registration_no, mobile_no, user_id, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.campusId, d.fullName, d.qualification ?? null, d.speciality ?? null, d.registrationNo ?? null, d.mobileNo ?? null, d.userId ?? null, d.createdBy],
+    `INSERT INTO doctors (campus_id, full_name, qualification, speciality, speciality_id, specialization_id, registration_no, mobile_no, user_id, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.campusId, d.fullName, d.qualification ?? null, d.speciality ?? null, d.specialityId ?? null, d.specializationId ?? null, d.registrationNo ?? null, d.mobileNo ?? null, d.userId ?? null, d.createdBy],
   );
   return Number(result.insertId);
 }
 
 export async function updateDoctor(id, d, conn = db) {
   await conn.execute(
-    `UPDATE doctors SET full_name = ?, qualification = ?, speciality = ?, registration_no = ?, mobile_no = ?, user_id = ?, is_active = ?, updated_by = ?
+    `UPDATE doctors SET full_name = ?, qualification = ?, speciality = ?, speciality_id = ?, specialization_id = ?, registration_no = ?, mobile_no = ?, user_id = ?, is_active = ?, updated_by = ?
       WHERE id = ?`,
-    [d.fullName, d.qualification ?? null, d.speciality ?? null, d.registrationNo ?? null, d.mobileNo ?? null, d.userId ?? null, d.isActive ? 1 : 0, d.updatedBy, id],
+    [d.fullName, d.qualification ?? null, d.speciality ?? null, d.specialityId ?? null, d.specializationId ?? null, d.registrationNo ?? null, d.mobileNo ?? null, d.userId ?? null, d.isActive ? 1 : 0, d.updatedBy, id],
   );
 }
 

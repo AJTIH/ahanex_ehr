@@ -1,10 +1,12 @@
 import { forbidden, notFound } from "next/navigation";
+import { FileText } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { PrintFacts, PrintSheet } from "@/components/common/print-sheet";
 import { requirePagePermission, requireUser } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { patientService } from "@/features/patient/services/patientService";
-import { ageInYears } from "@/features/patient/rules/patient-normalize";
+import { ageSexText } from "@/features/patient/rules/patient-normalize";
 import { visitService } from "@/features/visit/services/visitService";
 
 export const metadata = { title: "Visit slip — Ahanex" };
@@ -12,7 +14,6 @@ export const metadata = { title: "Visit slip — Ahanex" };
 const dmy = (iso) => iso.split("-").reverse().join("/");
 const time = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 const MODE = { CASH: "Cash", UPI: "UPI", CARD: "Card" };
-const GENDER = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
 
 // The slip the patient takes to the doctor, and the receipt of what was paid for the visit: token or time, doctor, the fees and the payments.
 export default async function VisitSlipPage({ params }) {
@@ -35,6 +36,13 @@ export default async function VisitSlipPage({ params }) {
 
   return (
     <PrintSheet campusName={campusNameOf(actor)} title="Visit slip and receipt" number={visit.visitNo} dateText={dmy(visit.visitDate)} backHref={`/clinic/patients/${patient.id}`} backLabel="Back to the patient" status={cancelled ? "Cancelled" : null}>
+      <div className="flex justify-end print:hidden">
+        <Button asChild variant="outline" size="sm">
+          <a href={`/api/visits/${visit.id}/receipt`} target="_blank" rel="noreferrer">
+            <FileText /> Receipt PDF
+          </a>
+        </Button>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border p-4">
         <div className="flex flex-col">
           <span className="text-xs text-muted-foreground uppercase">{visit.tokenNo ? "Token" : "Time"}</span>
@@ -52,7 +60,7 @@ export default async function VisitSlipPage({ params }) {
         facts={[
           ["Patient", patient.fullName],
           ["UHID", patient.uhid],
-          ["Age / sex", `${ageInYears(patient.dateOfBirth)} years · ${GENDER[patient.gender] ?? patient.gender}`],
+          ["Age / sex", ageSexText(patient, new Date(), { unit: "years" })],
           ["Mobile", patient.mobileNo],
           ["Visit", visit.visitType === "NEW" ? "New patient" : "Revisit"],
         ]}

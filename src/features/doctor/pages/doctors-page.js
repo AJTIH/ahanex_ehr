@@ -61,7 +61,7 @@ export default async function DoctorsPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Doctor</TableHead>
-              <TableHead className="max-md:hidden">Speciality</TableHead>
+              <TableHead className="max-md:hidden">Speciality · Specialization</TableHead>
               <TableHead className="max-lg:hidden">Registration no.</TableHead>
               <TableHead className="max-lg:hidden">Login</TableHead>
               <TableHead>Status</TableHead>
@@ -90,7 +90,7 @@ export default async function DoctorsPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="max-md:hidden">{d.speciality ?? "—"}</TableCell>
+                  <TableCell className="max-md:hidden">{d.speciality ?? "—"}{d.specializationName ? ` · ${d.specializationName}` : ""}</TableCell>
                   <TableCell className="font-mono text-xs max-lg:hidden">{d.registrationNo ?? "—"}</TableCell>
                   <TableCell className="text-xs max-lg:hidden">{d.userUsername ?? "—"}</TableCell>
                   <TableCell>

@@ -2,8 +2,9 @@
 
 import { createContext, useContext, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarPlus, UserPlus } from "lucide-react";
+import { CalendarCheck, CalendarPlus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CheckInDialog } from "./check-in-dialog";
 
 const DeskContext = createContext(null);
 
@@ -16,18 +17,16 @@ export function useDesk() {
 // opens its form in place (`children`); the other is a link to the other desk page.
 //   mode: "registration" | "visit"    list: today's list (server rendered)    children: the form
 //   canRegister / canRevisit: the user holds the right to open that page
-export function DeskPanel({ mode, list, children, canRegister = true, canRevisit = true }) {
-  const [open, setOpen] = useState(false);
+//   canCheckIn: the user may book visits, so the "Appointment" button (today's held tokens, to check in) is shown
+//   startOpen: the form opens at once (the page was opened with an appointment to check in)
+export function DeskPanel({ mode, list, children, canRegister = true, canRevisit = true, canCheckIn = false, startOpen = false }) {
+  const [open, setOpen] = useState(startOpen);
+  const [appointmentsOpen, setAppointmentsOpen] = useState(false);
 
   if (open) {
     return (
       <DeskContext.Provider value={{ close: () => setOpen(false) }}>
         <div className="flex flex-col gap-4">
-          <div>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>
-              <ArrowLeft /> Today&apos;s visits
-            </Button>
-          </div>
           {children}
         </div>
       </DeskContext.Provider>
@@ -62,10 +61,16 @@ export function DeskPanel({ mode, list, children, canRegister = true, canRevisit
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
+        {canCheckIn && (
+          <Button type="button" variant="outline" onClick={() => setAppointmentsOpen(true)}>
+            <CalendarCheck /> Appointment
+          </Button>
+        )}
         {registerButton}
         {revisitButton}
       </div>
       {list}
+      {canCheckIn && <CheckInDialog open={appointmentsOpen} onClose={() => setAppointmentsOpen(false)} />}
     </div>
   );
 }

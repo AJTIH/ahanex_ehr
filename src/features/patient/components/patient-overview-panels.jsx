@@ -26,11 +26,11 @@ export function PatientOverviewPanel({ patient, today = new Date() }) {
           <Row label="UHID"><span className="font-mono">{patient.uhid}</span></Row>
           <Row label="Category">{patient.categoryName}</Row>
           <Row label="Date of birth">
-            {dmy(patient.dateOfBirth)}
-            {patient.dobIsEstimated ? " (estimated from the age)" : ""}
+            {patient.dateOfBirth && dmy(patient.dateOfBirth)}
+            {patient.dateOfBirth && patient.dobIsEstimated ? " (estimated from the age)" : ""}
           </Row>
-          <Row label="Age">{ageInYears(patient.dateOfBirth, today)} years</Row>
-          <Row label="Gender">{GENDER_LABEL[patient.gender] ?? patient.gender}</Row>
+          <Row label="Age">{patient.dateOfBirth && `${ageInYears(patient.dateOfBirth, today)} years`}</Row>
+          <Row label="Gender">{patient.gender && (GENDER_LABEL[patient.gender] ?? patient.gender)}</Row>
           <Row label="Mobile number"><span className="font-mono">{patient.mobileNo}</span></Row>
           <Row label="Alternate mobile">{patient.altMobileNo && <span className="font-mono">{patient.altMobileNo}</span>}</Row>
           <Row label="Email">{patient.email}</Row>

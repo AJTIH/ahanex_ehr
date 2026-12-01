@@ -13,6 +13,7 @@ vi.mock("@/features/visit/actions/visit-actions", () => ({
   cancelVisitAction: vi.fn(),
   addVisitPaymentAction: vi.fn(),
 }));
+vi.mock("@/features/file/components/pdf-canvas-viewer", () => ({ PdfCanvasViewer: () => <div data-testid="receipt-pdf" /> }));
 vi.mock("@/lib/notify", () => ({ notifySaved: vi.fn(), notifyError: vi.fn() }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn() } }));
 
@@ -33,6 +34,7 @@ const quote = { visitType: "REVISIT", registrationFee: "0.00", consultationFee: 
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(["%PDF-1.4"]) }));
   Object.defineProperty(window.navigator, "onLine", { configurable: true, get: () => true });
   actions.visitAvailabilityAction.mockResolvedValue(availability());
   actions.visitQuoteAction.mockResolvedValue(quote);
@@ -46,7 +48,7 @@ async function chooseDoctor(user) {
 describe("consultation-payload", () => {
   it("drops payment rows with nothing in them and turns blanks into null", () => {
     const payload = toConsultationPayload({ ...emptyConsultation("2026-12-01"), doctorId: "4", sessionId: "1", payments: [emptyPayment(), { mode: "UPI", amount: "100", reference: "T1" }, { mode: "CASH", amount: "50", reference: "" }] });
-    expect(payload).toEqual({ doctorId: "4", visitDate: "2026-12-01", sessionId: "1", slotStart: null, overLimit: false, payments: [{ mode: "UPI", amount: "100", reference: "T1" }, { mode: "CASH", amount: "50", reference: null }] });
+    expect(payload).toEqual({ doctorId: "4", visitDate: "2026-12-01", sessionId: "1", slotStart: null, tokenNo: null, appointmentId: null, overLimit: false, payments: [{ mode: "UPI", amount: "100", reference: "T1" }, { mode: "CASH", amount: "50", reference: null }] });
   });
 
   it("shows the server's messages under the consultation for the New visit form", async () => {
@@ -103,7 +105,7 @@ describe("NewVisitForm", () => {
     await waitFor(() => expect(actions.visitQuoteAction).toHaveBeenCalledWith({ doctorId: "4", visitDate: "2026-12-01", patientId: 7, categoryId: null, withRegistration: false }));
   });
 
-  it("books the chosen session with the payment and returns to the patient's visits", async () => {
+  it("books the chosen session with the payment, shows the receipt and then returns to the patient's visits", async () => {
     actions.bookVisitAction.mockResolvedValue({ visitId: 21, visitNo: "OP0000001", tokenNo: 13, slotStart: null });
     const user = userEvent.setup();
     render(<NewVisitForm patient={{ id: 7, uhid: "UH0000007", fullName: "Ajith Arjun" }} options={options} />);
@@ -113,8 +115,12 @@ describe("NewVisitForm", () => {
     await user.click(await screen.findByRole("button", { name: /Pay the full ₹150.00/ }));
     await user.click(screen.getByRole("button", { name: "Book visit" }));
     await waitFor(() => expect(actions.bookVisitAction).toHaveBeenCalledWith({
-      doctorId: "4", visitDate: "2026-12-01", sessionId: "1", slotStart: null, overLimit: false, payments: [{ mode: "CASH", amount: "150.00", reference: null }], patientId: 7,
+      doctorId: "4", visitDate: "2026-12-01", sessionId: "1", slotStart: null, tokenNo: null, appointmentId: null, overLimit: false, payments: [{ mode: "CASH", amount: "150.00", reference: null }], patientId: 7,
     }));
+    const receipt = await screen.findByTestId("visit-receipt");
+    expect(await within(receipt).findByTestId("receipt-pdf")).toBeTruthy();
+    expect(push).not.toHaveBeenCalled();
+    await user.click(within(receipt).getByRole("button", { name: "Close" }));
     expect(push).toHaveBeenCalledWith("/clinic/patients/7?tab=visits");
     expect(notifySaved).toHaveBeenCalledWith({ entity: "visit", name: "OP0000001 · token 13", isEdit: false });
   });

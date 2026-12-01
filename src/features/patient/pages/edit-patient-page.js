@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { patientService } from "@/features/patient/services/patientService";
+import { patientDocumentService } from "@/features/patient/services/patientDocumentService";
 import { PatientForm } from "../components/patient-form";
 import { toFormValues } from "../components/patient-form-payload";
 
@@ -26,9 +27,10 @@ export default async function EditPatientPage({ params }) {
     throw error;
   }
   const { patient, address, contact } = record;
+  const savedDocuments = await patientDocumentService.list(actor, patient.id); // { canView: false } without the Document View right
 
   // The lists offer active choices only; the patient's current category (or relationship) stays selectable even if it was deactivated since.
-  const categories = options.categories.some((c) => c.id === patient.categoryId)
+  const categories = patient.categoryId == null || options.categories.some((c) => c.id === patient.categoryId)
     ? options.categories
     : [...options.categories, { id: patient.categoryId, name: `${patient.categoryName} (no longer in use)` }];
   const relationships =
@@ -55,7 +57,11 @@ export default async function EditPatientPage({ params }) {
       <PatientForm
         canOpenRecord={holdsAnywhere(actor, "PATIENT.RECORD.ACCESS")}
         options={{ categories, relationships }}
-        initial={{ id: patient.id, uhid: patient.uhid, values: toFormValues({ patient, address, contact }) }}
+        initial={{ id: patient.id, uhid: patient.uhid, ids: patient.ids, values: toFormValues({ patient, address, contact }) }}
+        rights={{ canPhoto: holdsAnywhere(actor, "PATIENT.PHOTO.EDIT"), canAddDocuments: holdsAnywhere(actor, "PATIENT.DOCUMENT.ADD"), canRevealIds: holdsAnywhere(actor, "PATIENT.ID.VIEW") }}
+        savedDocuments={savedDocuments}
+        viewerName={actor.displayName}
+        savedPhotoUrl={patient.photoFileName ? `/api/patients/${patient.id}/photo?v=${patient.photoFileName}` : null}
       />
     </div>
   );

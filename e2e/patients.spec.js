@@ -34,7 +34,7 @@ async function fillRegistration(page, { name, mobile }) {
   await page.getByLabel(/^Date of birth/).fill("1990-05-05");
   await choose(page, "Patient category", "General");
   await page.getByLabel(/^Mobile number/).fill(mobile);
-  await page.getByLabel(/Address line 1/).fill("12 Temple Road");
+  await page.getByLabel(/Present address/).fill("12 Temple Road");
   // The first consultation: the doctor, then the session (a token is given).
   await page.getByRole("combobox", { name: /^Doctor/ }).click();
   await page.getByRole("option", { name: new RegExp(DOCTOR) }).click();
@@ -200,5 +200,24 @@ test.describe.serial("patients (Super Administrator)", () => {
     await page.getByRole("button", { name: "Reactivate" }).last().click();
     await expect(page.getByText("Active", { exact: true })).toBeVisible();
     expect(await scalar("SELECT is_active FROM patients WHERE uhid = ?", [uhid])).toBe(1);
+  });
+
+  // Tab 2 and tab 3 of the form (migration 0104): an Aadhaar number is stored encrypted (only its last four in clear) and a document is attached.
+  test("saves an Aadhaar number encrypted and shows it masked, then attaches a document", async ({ page }) => {
+    await open(page, `/clinic/patients?q=${encodeURIComponent(uhid)}`);
+    await page.getByRole("link", { name: uhid }).click();
+    await page.getByRole("link", { name: /Edit/ }).first().click();
+    await page.getByRole("tab", { name: /Address and statutory information/ }).click();
+    await page.getByLabel("Aadhaar number").fill("2345 6789 0123");
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page).toHaveURL(new RegExp(`/clinic/patients/\d+$`));
+    expect(await scalar("SELECT aadhaar_last4 FROM patients WHERE uhid = ?", [uhid])).toBe("0123");
+    expect(String(await scalar("SELECT aadhaar_enc FROM patients WHERE uhid = ?", [uhid]))).toMatch(/^v1:/); // encrypted, not the number
+
+    await page.getByRole("link", { name: /Edit/ }).first().click();
+    await page.getByRole("tab", { name: /Address and statutory information/ }).click();
+    await expect(page.getByLabel("Aadhaar number")).toHaveAttribute("placeholder", /••••0123/);
+    await page.getByRole("tab", { name: /Document and photo/ }).click();
+    await expect(page.getByText("Attach with this save")).toBeVisible();
   });
 });

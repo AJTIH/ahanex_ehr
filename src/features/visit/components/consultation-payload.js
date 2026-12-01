@@ -3,7 +3,19 @@ import { bookVisitSchema } from "../validations/visit-validation.js";
 // The booking forms keep what was typed / chosen as text. This turns the "consultation" part of a form into the payload the service takes,
 // and runs the same zod schema the server runs, so the form shows the server's own messages.
 
-export const emptyConsultation = (today = "") => ({ doctorId: "", visitDate: today, sessionId: "", slotStart: "", overLimit: false, payments: [] });
+// tokenNo and appointmentId stay empty unless the booking checks in a held appointment (then they hold that appointment's token and its id).
+export const emptyConsultation = (today = "") => ({ doctorId: "", visitDate: today, sessionId: "", slotStart: "", tokenNo: "", appointmentId: "", overLimit: false, payments: [] });
+
+// The starting consultation of a form that checks in the held appointment `a`.
+export const consultationFromAppointment = (a, today = "") => ({
+  ...emptyConsultation(today),
+  doctorId: String(a.doctorId),
+  visitDate: a.visitDate,
+  sessionId: String(a.sessionId),
+  slotStart: a.slotStart ?? "",
+  tokenNo: a.tokenNo == null ? "" : String(a.tokenNo),
+  appointmentId: String(a.id),
+});
 
 export const emptyPayment = (amount = "") => ({ mode: "CASH", amount, reference: "" });
 
@@ -19,6 +31,8 @@ export function toConsultationPayload(c) {
     visitDate: consultation.visitDate,
     sessionId: consultation.sessionId,
     slotStart: blank(consultation.slotStart) ? null : consultation.slotStart,
+    tokenNo: blank(consultation.tokenNo) ? null : consultation.tokenNo,
+    appointmentId: blank(consultation.appointmentId) ? null : consultation.appointmentId,
     overLimit: Boolean(consultation.overLimit),
     payments: (consultation.payments ?? []).filter(usedPayment).map((p) => ({ mode: p.mode, amount: p.amount, reference: blank(p.reference) ? null : p.reference })),
   };

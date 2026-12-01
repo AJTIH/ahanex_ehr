@@ -50,3 +50,12 @@ export function isPlausibleDob(dateOfBirth, today = new Date()) {
   if (Number.isNaN(dob.getTime()) || dob > new Date(today)) return false;
   return (new Date(today) - dob) / MS_PER_YEAR <= 120;
 }
+
+// "34 y · Male", "~34 y" or "Not recorded": a patient quick-registered at the Appointment screen may have no birth date or gender yet.
+const GENDER_WORD = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
+export function ageSexText(patient, today = new Date(), { unit = "y" } = {}) {
+  const parts = [];
+  if (patient.dateOfBirth) parts.push(`${patient.dobIsEstimated ? "~" : ""}${ageInYears(patient.dateOfBirth, today)} ${unit}`);
+  if (patient.gender) parts.push(GENDER_WORD[patient.gender] ?? patient.gender);
+  return parts.length ? parts.join(" · ") : "Not recorded";
+}

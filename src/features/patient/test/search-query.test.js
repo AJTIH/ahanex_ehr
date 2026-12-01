@@ -14,13 +14,19 @@ describe("parseSearchText", () => {
   });
 
   it("recognises the start of a mobile number and drops +91 and a leading 0", () => {
-    expect(parseSearchText("98470")).toEqual({ kind: "MOBILE", mobilePrefix: "98470" });
     expect(parseSearchText("+91 98470 12345")).toEqual({ kind: "MOBILE", mobilePrefix: "9847012345" });
-    expect(parseSearchText("098470")).toEqual({ kind: "MOBILE", mobilePrefix: "98470" });
+    expect(parseSearchText("98470 12")).toEqual({ kind: "MOBILE", mobilePrefix: "9847012" });
   });
 
-  it("refuses too few digits", () => {
-    expect(parseSearchText("98")).toMatchObject({ kind: "TOO_SHORT" });
+  it("treats only digits as the number of a UHID, and from 4 digits also as the start of a mobile number", () => {
+    expect(parseSearchText("10")).toEqual({ kind: "NUMBER", uhidNumber: "10", mobilePrefix: null });
+    expect(parseSearchText("000010")).toEqual({ kind: "NUMBER", uhidNumber: "10", mobilePrefix: "00010" });
+    expect(parseSearchText("98470")).toEqual({ kind: "NUMBER", uhidNumber: "98470", mobilePrefix: "98470" });
+    expect(parseSearchText("098470")).toEqual({ kind: "NUMBER", uhidNumber: "98470", mobilePrefix: "98470" });
+  });
+
+  it("does not treat a full-length mobile number typed as digits only as a UHID number", () => {
+    expect(parseSearchText("9847012345")).toEqual({ kind: "MOBILE", mobilePrefix: "9847012345" });
   });
 
   it("searches names by word prefixes, at least 3 letters each", () => {

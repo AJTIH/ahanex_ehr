@@ -6,7 +6,9 @@ const optionalText = (max) => z.string().trim().max(max).optional().nullable().t
 export const createDoctorSchema = z.object({
   fullName: z.string().trim().min(2, "Enter the doctor's name.").max(120).transform(cleanName),
   qualification: optionalText(150),
-  speciality: optionalText(100),
+  // Chosen from the Specialities and Specializations masters (the service checks they exist on the campus and are in use).
+  specialityId: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().int().positive().optional()).transform((v) => v ?? null),
+  specializationId: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().int().positive().optional()).transform((v) => v ?? null),
   registrationNo: z.string().trim().toUpperCase().max(40).optional().nullable().transform((v) => (v ? v : null)),
   mobileNo: z
     .string()

@@ -24,10 +24,14 @@ import { doctorsPath } from "../constants/doctor-constants";
 
 const REQUIRED = "after:ml-0.5 after:text-destructive after:content-['*']";
 const NO_LOGIN = "none";
+const NONE = "none";
+
+// A master choice list for a doctor: the active ones, plus the doctor's own current one even if it was deactivated since.
+const choices = (list, currentId) => list.filter((o) => o.isActive || o.id === currentId);
 
 // doctor: the existing doctor when editing. users: the logins that can be linked ({ id, username, displayName }). readOnly: may look, not change.
 // The photo is added after the doctor exists, on the edit page.
-export function DoctorForm({ doctor, users, readOnly = false, canEditPhoto = false }) {
+export function DoctorForm({ doctor, users, options = { specialities: [], specializations: [] }, readOnly = false, canEditPhoto = false }) {
   const online = useOnlineStatus();
   const router = useRouter();
   const isEdit = Boolean(doctor);
@@ -40,11 +44,12 @@ export function DoctorForm({ doctor, users, readOnly = false, canEditPhoto = fal
     control,
     formState: { errors },
   } = useForm({
-    resolver: zodResolver((isEdit ? updateDoctorSchema : createDoctorSchema).extend({ userId: z.string().optional() })), // the login is a text choice here; it becomes a number below
+    resolver: zodResolver((isEdit ? updateDoctorSchema : createDoctorSchema).extend({ userId: z.string().optional(), specialityId: z.string().optional(), specializationId: z.string().optional() })), // the choices are text here; they become numbers below
     defaultValues: {
       fullName: doctor?.fullName ?? "",
       qualification: doctor?.qualification ?? "",
-      speciality: doctor?.speciality ?? "",
+      specialityId: doctor?.specialityId ? String(doctor.specialityId) : NONE,
+      specializationId: doctor?.specializationId ? String(doctor.specializationId) : NONE,
       registrationNo: doctor?.registrationNo ?? "",
       mobileNo: doctor?.mobileNo ?? "",
       userId: doctor?.userId ? String(doctor.userId) : NO_LOGIN,
@@ -52,12 +57,16 @@ export function DoctorForm({ doctor, users, readOnly = false, canEditPhoto = fal
     },
   });
   const typedName = useWatch({ control, name: "fullName" });
+  const pickedSpeciality = useWatch({ control, name: "specialityId" });
 
   function onSubmit(data) {
     setSubmitError(null);
     startTransition(async () => {
       try {
-        const payload = { ...data, userId: data.userId && data.userId !== NO_LOGIN ? Number(data.userId) : null };
+        const payload = { ...data, userId: data.userId && data.userId !== NO_LOGIN ? Number(data.userId) : null,
+          specialityId: data.specialityId && data.specialityId !== NONE ? Number(data.specialityId) : null,
+          specializationId: data.specializationId && data.specializationId !== NONE ? Number(data.specializationId) : null,
+        };
         if (isEdit) await unwrapAction(updateDoctorAction(doctor.id, payload));
         else await unwrapAction(createDoctorAction(payload));
         notifySaved({ entity: "doctor", name: data.fullName, isEdit });
@@ -118,7 +127,50 @@ export function DoctorForm({ doctor, users, readOnly = false, canEditPhoto = fal
         <CardContent className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="sm:col-span-2">{text("fullName", "Doctor name", { maxLength: 120, placeholder: "Dr. A. Kumar" }, { required: true })}</div>
           {text("qualification", "Qualification", { maxLength: 150, placeholder: "MBBS, MD" })}
-          {text("speciality", "Speciality", { maxLength: 100, placeholder: "General Medicine" })}
+          <Controller
+            control={control}
+            name="specialityId"
+            render={({ field }) => (
+              <Field className="gap-1">
+                <FieldLabel htmlFor="specialityId" className="text-xs">Speciality</FieldLabel>
+                <Select value={field.value || NONE} onValueChange={field.onChange} disabled={readOnly}>
+                  <SelectTrigger id="specialityId" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>Not set</SelectItem>
+                    {choices(options.specialities, doctor?.specialityId).map((o) => (
+                      <SelectItem key={o.id} value={String(o.id)}>{o.name}{o.isActive ? "" : " (no longer in use)"}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription className="text-xs">The department, from Masters → Specialities.</FieldDescription>
+              </Field>
+            )}
+          />
+          <Controller
+            control={control}
+            name="specializationId"
+            render={({ field }) => (
+              <Field className="gap-1">
+                <FieldLabel htmlFor="specializationId" className="text-xs">Specialization</FieldLabel>
+                <Select value={field.value || NONE} onValueChange={field.onChange} disabled={readOnly}>
+                  <SelectTrigger id="specializationId" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>Not set</SelectItem>
+                    {choices(options.specializations, doctor?.specializationId)
+                      .filter((o) => !pickedSpeciality || pickedSpeciality === NONE || o.specialityId == null || String(o.specialityId) === pickedSpeciality || o.id === doctor?.specializationId)
+                      .map((o) => (
+                      <SelectItem key={o.id} value={String(o.id)}>{o.name}{o.isActive ? "" : " (no longer in use)"}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FieldDescription className="text-xs">The kind of doctor, from Masters → Specializations.</FieldDescription>
+              </Field>
+            )}
+          />
           {text("registrationNo", "Registration number", { maxLength: 40, className: "uppercase" }, { hint: "Medical council number." })}
           {text("mobileNo", "Mobile number", { type: "tel", inputMode: "numeric", placeholder: "10 digits" })}
 

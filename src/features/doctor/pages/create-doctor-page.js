@@ -13,7 +13,7 @@ export default async function CreateDoctorPage() {
   const actor = await requireUser();
   await requirePagePermission(actor, "CLINIC.DOCTOR.ACCESS"); // the menu itself
   if (!holdsAnywhere(actor, "CLINIC.DOCTOR.ADD")) forbidden();
-  const users = await doctorService.linkableUsers(actor); // the service checks the right again
+  const [users, options] = await Promise.all([doctorService.linkableUsers(actor), doctorService.formOptions(actor)]); // the service checks the right again
 
   return (
     <div className="flex flex-col gap-5">
@@ -29,7 +29,7 @@ export default async function CreateDoctorPage() {
         </div>
       </header>
 
-      <DoctorForm users={users} />
+      <DoctorForm users={users} options={options} />
     </div>
   );
 }

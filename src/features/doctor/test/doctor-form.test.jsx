@@ -20,7 +20,7 @@ const { DoctorForm } = await import("@/features/doctor/components/doctor-form");
 
 const users = [{ id: 12, username: "akumar", displayName: "A Kumar" }];
 const doctor = (patch = {}) => ({
-  id: 4, fullName: "Dr. A. Kumar", qualification: "MBBS", speciality: "General Medicine", registrationNo: "KMC1", mobileNo: "9847012345", userId: null, photoFileName: null, isActive: true, ...patch,
+  id: 4, fullName: "Dr. A. Kumar", qualification: "MBBS", speciality: "General Medicine", specialityId: 3, specializationId: null, registrationNo: "KMC1", mobileNo: "9847012345", userId: null, photoFileName: null, isActive: true, ...patch,
 });
 
 beforeEach(() => {
@@ -76,13 +76,12 @@ describe("DoctorForm — edit", () => {
   it("starts with the doctor's values and saves through the update action", async () => {
     actions.updateDoctorAction.mockResolvedValue({ ok: true });
     const user = userEvent.setup();
-    render(<DoctorForm doctor={doctor()} users={users} canEditPhoto />);
+    const options = { specialities: [{ id: 3, name: "General Medicine", isActive: true }], specializations: [] };
+    render(<DoctorForm doctor={doctor()} users={users} options={options} canEditPhoto />);
     expect(screen.getByLabelText(/Doctor name/).value).toBe("Dr. A. Kumar");
-    expect(screen.getByLabelText("Speciality").value).toBe("General Medicine");
-    await user.clear(screen.getByLabelText("Speciality"));
-    await user.type(screen.getByLabelText("Speciality"), "Paediatrics");
+    expect(screen.getByLabelText("Speciality").textContent).toContain("General Medicine");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(actions.updateDoctorAction).toHaveBeenCalledWith(4, expect.objectContaining({ speciality: "Paediatrics", isActive: true, userId: null })));
+    await waitFor(() => expect(actions.updateDoctorAction).toHaveBeenCalledWith(4, expect.objectContaining({ specialityId: 3, specializationId: null, isActive: true, userId: null })));
     expect(push).toHaveBeenCalledWith("/clinic/masters/doctors");
   });
 

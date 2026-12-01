@@ -31,10 +31,11 @@ default shown for each; tell me if you want any of them different.
 | D3 | The clinic's real UHID format | **Answered 2026-11-28 (owner): the prefix is a master setting, 1 or 2 letters** (Clinic -> Masters -> Numbering, migration `0088`). Default `UH` + 7 digits (`UH0000001`). A new prefix applies only to numbers issued afterwards; the counter keeps going, so nothing collides or is renumbered. |
 | D4 | Age entered or computed? | Computed from `date_of_birth`. Only an age known = estimated date (1 January of the birth year), flagged. |
 | D5 | Patient categories | General, Senior citizen, Staff, Insured (editable master). |
-| D6 | Government ID (Aadhaar etc.) | Not collected. Add only on request, with its own permission. |
+| D6 | Government ID (Aadhaar etc.) | **Answered 2026-12-01 (owner): collected, all optional.** Aadhaar, ABHA and one other ID (Passport, Voter ID, Driving licence, PAN) on tab 2 of the registration / edit form (migration `0104`). Stored encrypted (last four in clear); the full number only through an audited Show that needs `PATIENT.ID.VIEW` (Super admin, Admin). **Assumed, owner to confirm:** the ID types listed, Aadhaar must be 12 digits not starting with 0 or 1, ABHA 14 digits, no duplicate check across patients. |
 | D7 | Who may see / edit allergies and medical history | Anyone who can view the patient sees them; only `PATIENT.CLINICAL.EDIT` (Doctor, Administrator) edits. |
 | D8 | Patient photo (requirements §3.1 "optional") | **Built 2026-11-28 as a plain upload (owner: no file engine)**, kept like profile pictures: a generated file name in protected storage, served by an authorized route. This is an owner-approved exception to "files go through the file engine" (rule 12): photos are small (under 1 MB), not documents. |
 | D9 | Clinic business decisions (requirements §8): billing style, pharmacy operation, consultation workflow | Not decided; they do not affect patient registration. Needed before the next clinic modules are designed. |
+| D10 | Patient documents (2026-12-01) | Tab 3 of the form: ID proof, address proof, referral letter, previous report, other; PDF or image up to 10 MB, through the file engine (`PATIENT_DOCUMENT` purpose, never deleted, Remove only hides). At most 20 active per patient. **Assumed, owner to confirm:** the document types, the size limit, the 20-document bound, that Receptionist may upload and open them, and that retention follows the file-engine default (open document-retention question). |
 
 ## Added during scaffolding
 

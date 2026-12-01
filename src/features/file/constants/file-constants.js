@@ -101,6 +101,17 @@ export const FILE_PURPOSES = {
     sourceModule: "PERSON",
     deletable: false,
   },
+  // A patient's documents (ID proof, address proof, referral letter, reports; migration 0104). Uploaded first (also while the patient is still
+  // being registered), then claimed by the patient service for the patient (source module PATIENT). Never deleted: "Remove" only hides the row.
+  PATIENT_DOCUMENT: {
+    label: "Patient document",
+    permission: "PATIENT.DOCUMENT.VIEW",
+    uploadPermission: "PATIENT.DOCUMENT.ADD",
+    extensions: ["pdf", "png", "jpg", "jpeg", "webp"],
+    maxMb: 10,
+    sourceModule: "PATIENT",
+    deletable: false,
+  },
   // ID proofs (Aadhaar card, passport...): the sensitive-data right AND the user's own switch (requiresSensitiveAccess, enforced
   // by the file engine itself because the generic upload and access routes call it directly), and view-only: no download.
   PROFILE_ID_DOCUMENT: {

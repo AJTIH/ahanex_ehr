@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { CalendarDays, UserRound } from "lucide-react";
+import { CalendarDays, ChevronRight, UserRound } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved } from "@/lib/notify";
+import { VisitReceiptDialog } from "@/features/visit/components/visit-receipt-dialog";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -18,10 +19,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SavingOverlay } from "@/components/common/saving-overlay";
 import { SearchableSelect } from "@/components/common/searchable-select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { isValidMobile } from "../rules/patient-normalize";
-import { addressLocalitiesAction, addressPincodeAction, checkPatientDuplicatesAction, registerPatientAction, updatePatientAction } from "../actions/patient-actions";
-import { emptyConsultation } from "@/features/visit/components/consultation-payload";
+import { addressLocalitiesAction, addressPincodeAction, checkPatientDuplicatesAction, registerPatientAction, revealPatientIdAction, updatePatientAction, uploadPatientPhotoAction } from "../actions/patient-actions";
+import { OTHER_ID_TYPES } from "../constants/patient-constants";
+import { PatientDocumentsPanel } from "./patient-documents-panel";
+import { PatientPhotoField } from "./patient-photo-field";
+import { consultationFromAppointment, emptyConsultation } from "@/features/visit/components/consultation-payload";
+import { CheckInBanner } from "@/features/visit/components/check-in-dialog";
 import { useDesk } from "@/features/visit/components/desk-panel";
 import { ConsultationFields, PaymentSection } from "@/features/visit/components/consultation-fields";
 import { toPaise } from "@/features/visit/rules/visit-rules";
@@ -34,6 +40,19 @@ const REQUIRED = "after:ml-0.5 after:text-destructive after:content-['*']";
 const LABEL = "text-xs";
 const CHECK_DELAY_MS = 500;
 const formatVisitDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+// The three tabs of the "Patient details" card, and which tab each field belongs to (an error on a hidden tab opens that tab).
+const DETAIL_KEYS = ["fullName", "gender", "dateOfBirth", "ageYears", "categoryId", "mobileNo", "altMobileNo", "email", "address"];
+const tabOfErrors = (errors) => {
+  const keys = Object.keys(errors ?? {});
+  if (keys.some((k) => DETAIL_KEYS.includes(k))) return "details";
+  if (keys.some((k) => k === "permanentAddress" || k === "ids")) return "address";
+  return keys.includes("documents") ? "documents" : null;
+};
+const ID_PLACEHOLDER = { aadhaar: "12 digits", abha: "14 digits", otherId: "ID number" };
+// The selected tab is filled with the theme colour (the shared tab only lifts it).
+const TAB_TRIGGER = "flex-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:shadow-sm dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary";
+const TAB_GRID = "grid gap-x-2 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 data-[state=inactive]:hidden";
 
 // One section of the form: the title, and an "Optional" tag when it may be left empty.
 function FormSection({ title, optional = false, children }) {
@@ -62,7 +81,13 @@ function FormSection({ title, optional = false, children }) {
 // patient already has a UHID and editing never creates a second record.
 // booking: { doctors, today, lastDate, canTakePayments } to register (the Consultation card and the doctor card); null when editing.
 // canOpenRecord: the user may open the patient record page; without it saving returns to the list instead.
-export function PatientForm({ options, initial = null, booking = null, canOpenRecord = true }) {
+// checkIn: a held appointment (of a person not registered yet) being checked in: the name, mobile number, doctor, session and token or time start filled in,
+// and the new visit keeps that token or time.
+// rights: { canPhoto, canAddDocuments, canRevealIds } what the user may do on tab 3 and with the stored identifiers (the server checks again).
+// savedDocuments: the patient's documents on file (patientDocumentService.list), edit form only. savedPhotoUrl: the photo on the record, if any.
+// initial.ids: { aadhaar, abha, otherId } each { present, last4 } (otherId also has type): which identifiers are already stored (never the number).
+export function PatientForm({ options, initial = null, booking = null, canOpenRecord = true, checkIn = null, rights = {}, savedDocuments = null, savedPhotoUrl = null, viewerName = "" }) {
+  const [receipt, setReceipt] = useState(null); // the saved visit whose receipt PDF is shown
   const desk = useDesk(); // inside the registration desk, Cancel returns to today's list
   const isEdit = Boolean(initial);
   const online = useOnlineStatus();
@@ -73,6 +98,9 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
   const [confirmed, setConfirmed] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   const [payError, setPayError] = useState(null);
+  const [tab, setTab] = useState("details");
+  const [photo, setPhoto] = useState(null); // the cropped photo File, uploaded right after the patient is saved
+  const [revealed, setRevealed] = useState({}); // identifier -> the number shown in clear (after an audited "Show")
 
   const {
     register,
@@ -84,7 +112,11 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
     formState: { errors },
   } = useForm({
     resolver: isEdit ? patientEditResolver : patientFormResolver,
-    defaultValues: initial?.values ?? { ...EMPTY_VALUES, consultation: emptyConsultation(booking?.today ?? "") },
+    defaultValues:
+      initial?.values ??
+      (checkIn
+        ? { ...EMPTY_VALUES, fullName: checkIn.name, mobileNo: checkIn.mobileNo, consultation: consultationFromAppointment(checkIn, booking?.today ?? "") }
+        : { ...EMPTY_VALUES, consultation: emptyConsultation(booking?.today ?? "") }),
   });
 
   const values = useWatch({ control });
@@ -125,6 +157,12 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
   const quoteTotal = consult.quote?.totalAmount ?? null;
   const needsPayment = Boolean(booking?.canTakePayments && quoteTotal && toPaise(quoteTotal) > 0);
 
+  // A field that is wrong on a tab the user is not looking at: open that tab so the message is seen.
+  function onInvalid(formErrors) {
+    const target = tabOfErrors(formErrors);
+    if (target) setTab(target);
+  }
+
   function onSubmit(data) {
     setSubmitError(null);
     if (!isEdit && strong && !confirmed) {
@@ -157,20 +195,51 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
     }
     setPayError(null);
     save(data);
-  });
+  }, onInvalid);
+
+  // The photo is uploaded once the patient exists. A failure here never undoes the saved patient: say so and carry on.
+  async function uploadPhoto(patientId) {
+    if (!photo) return;
+    try {
+      const body = new FormData();
+      body.set("photo", photo);
+      await unwrapAction(uploadPatientPhotoAction(patientId, body));
+    } catch (error) {
+      notifyError("The patient was saved, but the photo was not", error?.message ?? "Add the photo again from the patient record.");
+    }
+  }
+
+  async function showId(key) {
+    try {
+      const result = await unwrapAction(revealPatientIdAction(initial.id, key));
+      setRevealed((current) => ({ ...current, [key]: result.value }));
+    } catch (error) {
+      notifyError("Couldn't show the number", error?.message ?? "Try again.");
+    }
+  }
+
+  // Closing the receipt modal ends the registration: inside the desk back to today's list (refreshed by the save), otherwise to the registration page.
+  function closeReceipt() {
+    setReceipt(null);
+    if (desk) desk.close();
+    else router.push("/clinic/registration");
+  }
 
   function save(data) {
     startTransition(async () => {
       try {
         if (isEdit) {
           await unwrapAction(updatePatientAction(initial.id, toRegisterPayload(data)));
+          await uploadPhoto(initial.id);
           notifySaved({ entity: "patient", name: initial.uhid, isEdit: true });
           router.push(canOpenRecord ? `/clinic/patients/${initial.id}` : `/clinic/patients?q=${encodeURIComponent(initial.uhid)}`);
           return;
         }
         const result = await unwrapAction(registerPatientAction(toRegisterPayload(data, { confirmDuplicate: strong && confirmed })));
+        await uploadPhoto(result.id);
         notifySaved({ entity: "patient", name: `${result.uhid} · ${result.visit.tokenNo ? `token ${result.visit.tokenNo}` : `${result.visit.slotStart}`}`, isEdit: false });
-        router.push(canOpenRecord ? `/clinic/patients/${result.id}?tab=visits` : `/clinic/patients?q=${encodeURIComponent(result.uhid)}`);
+        // The receipt PDF opens in a modal; closing it returns to the registration page (see closeReceipt).
+        setReceipt({ visitId: result.visit.visitId, visitNo: result.visit.visitNo });
       } catch (error) {
         const message = error?.message ?? "Something went wrong. Try again.";
         setSubmitError(message);
@@ -313,8 +382,99 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
     );
   };
 
+  // The permanent address (tab 2). While "Same as the present address" is ticked it shows the present address (read only); unticked it starts from
+  // the present address and can be changed. State and District are chosen from the lists when they are given, like the present address.
+  const permSame = values.permanentSame !== false;
+  const perm = permSame ? (values.address ?? {}) : (values.permanentAddress ?? {});
+  const permState = perm.state ?? "";
+  const permDistricts = (places?.districts ?? []).filter((d) => d.state === permState).map((d) => ({ value: d.name, label: d.name }));
+  const permFieldError = (key) => errors.permanentAddress?.[key];
+  const permField = (key, label, props = {}) => (
+    <Field className="gap-1" data-invalid={Boolean(permFieldError(key))}>
+      <FieldLabel htmlFor={`permanentAddress.${key}`} className={LABEL}>{label}</FieldLabel>
+      <Input
+        id={`permanentAddress.${key}`}
+        {...(permSame ? { value: perm[key] ?? "", readOnly: true } : register(`permanentAddress.${key}`))}
+        autoComplete="off"
+        disabled={permSame}
+        aria-invalid={Boolean(permFieldError(key))}
+        {...props}
+      />
+      <FieldError className="text-xs" errors={[permFieldError(key)]} />
+    </Field>
+  );
+  const permPlace = (key, label, items) => {
+    if (!places) return permField(key, label);
+    const current = perm[key] ?? "";
+    return (
+      <Field className="gap-1" data-invalid={Boolean(permFieldError(key))}>
+        <FieldLabel htmlFor={`permanentAddress.${key}`} className={LABEL}>{label}</FieldLabel>
+        <Select
+          value={current}
+          disabled={permSame}
+          onValueChange={(v) => {
+            setValue(`permanentAddress.${key}`, v, { shouldDirty: true });
+            if (key === "state") setValue("permanentAddress.district", "", { shouldDirty: true });
+          }}
+        >
+          <SelectTrigger id={`permanentAddress.${key}`} className="w-full" aria-invalid={Boolean(permFieldError(key))}>
+            <SelectValue placeholder={`Choose the ${label.toLowerCase()}`} />
+          </SelectTrigger>
+          <SelectContent>
+            {withSaved(items, current).map((item) => (
+              <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <FieldError className="text-xs" errors={[permFieldError(key)]} />
+      </Field>
+    );
+  };
+
+  // A statutory identifier box. Stored numbers are never sent to the browser: a saved one shows as "••••1234" in the placeholder, a blank box keeps
+  // it, a typed number replaces it, and "Remove" takes it off the record. Users with PATIENT.ID.VIEW can show the full number (audited).
+  const idField = (key, label, name, props = {}) => {
+    const stored = initial?.ids?.[key];
+    const has = Boolean(isEdit && stored?.present);
+    const clearing = (values.clearIds ?? []).includes(key);
+    const clear = (on) => setValue("clearIds", on ? [...(getValues("clearIds") ?? []), key] : (getValues("clearIds") ?? []).filter((k) => k !== key), { shouldDirty: true });
+    const error = name.split(".").reduce((node, k) => node?.[k], errors);
+    return (
+      <Field className="gap-1" data-invalid={Boolean(error)}>
+        <FieldLabel htmlFor={name} className={LABEL}>{label}</FieldLabel>
+        <Input
+          id={name}
+          {...register(name)}
+          inputMode={key === "otherId" ? "text" : "numeric"}
+          autoComplete="off"
+          disabled={clearing}
+          aria-invalid={Boolean(error)}
+          placeholder={has ? `Saved ${stored.last4 ? `••••${stored.last4}` : "(on file)"}. Leave blank to keep.` : ID_PLACEHOLDER[key]}
+          {...props}
+        />
+        {has && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {revealed[key] ? (
+              <>
+                <span className="font-mono text-xs" aria-live="polite">{revealed[key]}</span>
+                <Button type="button" variant="link" size="xs" className="h-auto p-0 text-xs" onClick={() => setRevealed((c) => ({ ...c, [key]: undefined }))}>Hide</Button>
+              </>
+            ) : (
+              rights.canRevealIds && <Button type="button" variant="link" size="xs" className="h-auto p-0 text-xs" onClick={() => showId(key)}>Show number</Button>
+            )}
+            <label className="flex items-center gap-1.5 text-xs font-normal">
+              <Checkbox checked={clearing} onCheckedChange={(checked) => clear(checked === true)} aria-label={`Remove the saved ${label}`} />
+              Remove from the record
+            </label>
+          </div>
+        )}
+        <FieldError className="text-xs" errors={[error]} />
+      </Field>
+    );
+  };
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="flex flex-col gap-4" noValidate>
       <SavingOverlay show={pending} />
 
       <div className="flex flex-col gap-4">
@@ -337,7 +497,17 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
         )}
       </div>
 
-      <FormSection title="Patient details">
+      <Card size="sm">
+        <Tabs value={tab} onValueChange={setTab} className="gap-0">
+          <CardHeader className="border-b [.border-b]:pb-2">
+            <TabsList className="h-auto w-full flex-wrap justify-start sm:w-fit" aria-label="Patient details sections">
+              <TabsTrigger value="details" className={TAB_TRIGGER}><ChevronRight aria-hidden="true" /> Patient details</TabsTrigger>
+              <TabsTrigger value="address" className={TAB_TRIGGER}><ChevronRight aria-hidden="true" /> Address and statutory information</TabsTrigger>
+              <TabsTrigger value="documents" className={TAB_TRIGGER}><ChevronRight aria-hidden="true" /> Document and photo</TabsTrigger>
+            </TabsList>
+          </CardHeader>
+          <CardContent>
+        <TabsContent value="details" forceMount className={TAB_GRID}>
           <div className="sm:col-span-2">{field("fullName", "Full name", { autoComplete: "off", maxLength: 120 }, { required: true })}</div>
           {select("gender", "Gender", [{ value: "MALE", label: "Male" }, { value: "FEMALE", label: "Female" }, { value: "OTHER", label: "Other" }], "Choose", { required: true })}
 
@@ -362,16 +532,15 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
           </Field>
           {dobMode === "dob"
             ? field("dateOfBirth", "Date of birth", { type: "date", max: today }, { required: true })
-            : field("ageYears", "Age in years", { type: "number", min: 0, max: 120, inputMode: "numeric" }, { required: true, hint: "Saved as an estimated birth date (1 January of that year)." })}
+            : field("ageYears", "Age in years", { type: "number", min: 0, max: 120, inputMode: "numeric" }, { required: true })}
           {select("categoryId", "Patient category", options.categories.map((c) => ({ value: c.id, label: c.name })), "Choose", { required: true })}
           {field("mobileNo", "Mobile number", { type: "tel", inputMode: "numeric", autoComplete: "off", placeholder: "10 digits" }, { required: true })}
           {field("altMobileNo", "Alternate mobile", { type: "tel", inputMode: "numeric", autoComplete: "off" })}
           {field("email", "Email", { type: "email", autoComplete: "off" })}
-          <div className="sm:col-span-2 lg:col-span-3">{field("address.line1", "Address line 1", { autoComplete: "off" }, { required: true })}</div>
-          {field("address.line2", "Landmark", { autoComplete: "off", maxLength: 150, placeholder: "Near ..." })}
+          <div className="sm:col-span-2 lg:col-span-3">{field("address.line1", "Present address", { autoComplete: "off" }, { required: true })}</div>
           {places ? (
             <>
-              {field("address.pincode", "Pincode", { inputMode: "numeric", maxLength: 6, autoComplete: "off" }, { hint: pinKnown ? "District and state filled from the pincode." : pinUnknown ? "This pincode is not in the lists. Choose the place below, or type it." : "Type the pincode to fill the rest of the address." })}
+              {field("address.pincode", "Pincode", { inputMode: "numeric", maxLength: 6, autoComplete: "off" }, { hint: pinUnknown ? "This pincode is not in the lists. Choose the place below, or type it." : undefined })}
               {towns.length > 0 ? (
                 <Field className="gap-1" data-invalid={Boolean(errors.address?.city)}>
                   <FieldLabel htmlFor="address.city" className={LABEL}>City / town</FieldLabel>
@@ -410,6 +579,7 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
                 setValue("address.city", "", { shouldDirty: true });
                 setValue("address.pincode", "", { shouldDirty: true });
               })}
+              {field("address.line2", "Landmark", { autoComplete: "off", maxLength: 150, placeholder: "Near ..." })}
             </>
           ) : (
             <>
@@ -417,11 +587,83 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
               {field("address.city", "City / town")}
               {field("address.district", "District")}
               {field("address.state", "State")}
+              {field("address.line2", "Landmark", { autoComplete: "off", maxLength: 150, placeholder: "Near ..." })}
             </>
           )}
-      </FormSection>
+
+        </TabsContent>
+
+        <TabsContent value="address" forceMount className={TAB_GRID}>
+          <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
+            <h3 className="text-sm font-medium">Permanent address</h3>
+          </div>
+          <Controller
+            control={control}
+            name="permanentSame"
+            render={({ field: f }) => (
+              <Field orientation="horizontal" className="sm:col-span-2 lg:col-span-3">
+                <Checkbox
+                  id="permanentSame"
+                  checked={f.value !== false}
+                  onCheckedChange={(checked) => {
+                    // Unticked: the permanent address starts as a copy of the present one, ready to be changed.
+                    if (checked !== true) setValue("permanentAddress", { ...EMPTY_VALUES.address, ...(getValues("address") ?? {}) }, { shouldDirty: true });
+                    f.onChange(checked === true);
+                  }}
+                />
+                <FieldLabel htmlFor="permanentSame" className="text-xs font-normal">Same as the present address</FieldLabel>
+              </Field>
+            )}
+          />
+          <div className="sm:col-span-2 lg:col-span-3">{permField("line1", "Permanent address")}</div>
+          {permField("pincode", "Permanent pincode", { inputMode: "numeric", maxLength: 6 })}
+          {permField("city", "Permanent city / town")}
+          {permPlace("district", "Permanent district", permDistricts)}
+          {permPlace("state", "Permanent state", states)}
+          {permField("line2", "Permanent landmark", { placeholder: "Near ..." })}
+
+          <div className="mt-2 flex items-center gap-3 sm:col-span-2 lg:col-span-3">
+            <h3 className="text-sm font-medium">Statutory information</h3>
+            <Badge variant="outline" className="shrink-0 text-muted-foreground">Optional</Badge>
+          </div>
+          {idField("aadhaar", "Aadhaar number", "ids.aadhaar", { maxLength: 14 })}
+          {idField("abha", "ABHA number", "ids.abha", { maxLength: 17 })}
+          <div className="hidden lg:block" aria-hidden="true" />
+          {select("ids.otherIdType", "Other ID type", OTHER_ID_TYPES, "Choose")}
+          {idField("otherId", "Other ID number", "ids.otherIdNo", { maxLength: 30, autoCapitalize: "characters" })}
+        </TabsContent>
+
+        <TabsContent value="documents" forceMount className={TAB_GRID}>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <PatientPhotoField file={photo} onFile={setPhoto} savedUrl={savedPhotoUrl} canPhoto={Boolean(rights.canPhoto)} />
+          </div>
+          <PatientDocumentsPanel
+            patientId={isEdit ? initial.id : null}
+            saved={savedDocuments}
+            documents={values.documents ?? []}
+            onChange={(next) => setValue("documents", next, { shouldDirty: true, shouldValidate: false })}
+            referenceDocuments={values.referenceDocuments ?? []}
+            onReferenceChange={(next) => setValue("referenceDocuments", next, { shouldDirty: true, shouldValidate: false })}
+            allowReference={!isEdit}
+            viewerName={viewerName}
+            canAdd={Boolean(rights.canAddDocuments)}
+          />
+        </TabsContent>
+          </CardContent>
+        </Tabs>
+      </Card>
 
       <PatientDuplicatePanel duplicates={duplicates} confirmed={confirmed} onConfirmedChange={setConfirmed} warnOnly={isEdit} />
+
+      {!isEdit && checkIn && consultation.appointmentId && (
+        <CheckInBanner
+          appointment={checkIn}
+          onDetach={() => {
+            setValue("consultation.appointmentId", "");
+            setValue("consultation.tokenNo", "");
+          }}
+        />
+      )}
 
       {!isEdit && booking && <ConsultationFields control={control} errors={errors} setValue={setValue} values={consultation} options={booking} data={consult} compact showDoctorInfo todayOnly paymentInDialog />}
 
@@ -487,6 +729,7 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <VisitReceiptDialog visitId={receipt?.visitId ?? null} visitNo={receipt?.visitNo} onClose={closeReceipt} />
     </form>
   );
 }
