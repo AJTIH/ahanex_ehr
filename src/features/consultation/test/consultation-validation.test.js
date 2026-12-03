@@ -62,3 +62,62 @@ describe("addendumSchema", () => {
     expect(addendumSchema.parse({ note: " Culture result: negative " }).note).toBe("Culture result: negative");
   });
 });
+
+describe("procedure requests", () => {
+  const base = { chiefComplaint: "Knee pain", diagnoses: ["OA knee"], prescriptions: [] };
+
+  it("accepts a procedure with a schedule, sessions and instructions", () => {
+    const parsed = consultationSchema.parse({ ...base, procedures: [{ procedureId: "4", schedule: "DAILY", sessions: "5", instructions: " after food " }] });
+    expect(parsed.procedures).toEqual([{ procedureId: 4, schedule: "DAILY", sessions: 5, instructions: "after food" }]);
+  });
+
+  it("has no procedures when none are sent, and ignores an empty row", () => {
+    expect(consultationSchema.parse(base).procedures).toEqual([]);
+    expect(consultationSchema.parse({ ...base, procedures: [{ procedureId: "", schedule: "ONCE", sessions: "", instructions: "" }] }).procedures).toEqual([]);
+  });
+
+  it("refuses an unknown schedule and the same procedure twice with the same schedule", () => {
+    expect(consultationSchema.safeParse({ ...base, procedures: [{ procedureId: "4", schedule: "HOURLY", sessions: "" }] }).success).toBe(false);
+    const twice = [
+      { procedureId: "4", schedule: "ONCE", sessions: "" },
+      { procedureId: "4", schedule: "ONCE", sessions: "" },
+    ];
+    expect(consultationSchema.safeParse({ ...base, procedures: twice }).success).toBe(false);
+  });
+});
+
+describe("investigation requests", () => {
+  const base = { chiefComplaint: "Fever", diagnoses: ["Viral fever"], prescriptions: [] };
+
+  it("accepts an investigation with an investigation schedule", () => {
+    const parsed = consultationSchema.parse({ ...base, investigations: [{ procedureId: "8", schedule: "FASTING", sessions: "", instructions: " before breakfast " }] });
+    expect(parsed.investigations).toEqual([{ procedureId: 8, schedule: "FASTING", sessions: null, instructions: "before breakfast" }]);
+  });
+
+  it("has none when none are sent, and refuses a procedure-only schedule", () => {
+    expect(consultationSchema.parse(base).investigations).toEqual([]);
+    expect(consultationSchema.safeParse({ ...base, investigations: [{ procedureId: "8", schedule: "THRICE_DAILY", sessions: "3" }] }).success).toBe(false);
+  });
+});
+
+describe("IP admission request", () => {
+  const base = { chiefComplaint: "Fever", diagnoses: ["Pneumonia"], prescriptions: [] };
+  const admission = { admissionType: "EMERGENCY", priority: "URGENT", departmentId: "", bedCategory: "ICU", provisionalDiagnosis: "", reason: "", expectedStayDays: "3", insuranceType: "INSURANCE", remarks: "" };
+
+  it("is none unless advised, and a draft may leave the reason empty", () => {
+    expect(consultationSchema.parse(base).admission).toBeNull();
+    const parsed = consultationSchema.parse({ ...base, admission });
+    expect(parsed.admission).toMatchObject({ admissionType: "EMERGENCY", departmentId: null, expectedStayDays: 3, reason: null });
+  });
+
+  it("asks for the reason and the provisional diagnosis when completing", () => {
+    const result = completeConsultationSchema.safeParse({ ...base, admission });
+    expect(result.success).toBe(false);
+    expect(result.error.issues.map((i) => i.path.join("."))).toEqual(expect.arrayContaining(["admission.reason", "admission.provisionalDiagnosis"]));
+    expect(completeConsultationSchema.safeParse({ ...base, admission: { ...admission, reason: "Needs ICU care", provisionalDiagnosis: "Pneumonia" } }).success).toBe(true);
+  });
+
+  it("refuses an unknown bed category", () => {
+    expect(consultationSchema.safeParse({ ...base, admission: { ...admission, bedCategory: "PENTHOUSE" } }).success).toBe(false);
+  });
+});

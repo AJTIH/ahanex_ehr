@@ -1,17 +1,23 @@
 import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
-import { ClipboardPlus, FileText, Lock, UserRound } from "lucide-react";
-import { BackButton } from "@/components/common/back-button";
+import { ClipboardList, ClipboardPlus, FileText, Lock, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { patientService } from "@/features/patient/services/patientService";
 import { PatientRecordHeader } from "@/features/patient/components/patient-record-header";
+import { assessmentService } from "@/features/assessment/services/assessmentService";
+import { KnownAllergyAlert } from "@/features/assessment/components/known-allergy-alert";
+import { AssessmentSummary } from "@/features/assessment/components/assessment-summary";
+import { ageInYears } from "@/features/patient/rules/patient-normalize";
 import { consultationService } from "@/features/consultation/services/consultationService";
 import { StartConsultationButton } from "../components/start-consultation-button";
 import { AddendumForm, ConsultationForm } from "../components/consultation-form";
-import { AddendaList, ConsultationHistory, ConsultationView } from "../components/consultation-view";
+import { AddendaList, ConsultationHistory, ConsultationReadTabs } from "../components/consultation-view";
+import { ConsultationSectionNav } from "../components/consultation-tabs";
+import { ConsultationOverview } from "../components/consultation-overview";
+import { AssessmentHistory } from "@/features/assessment/components/assessment-history";
 import { paths } from "../constants/consultation-constants";
 
 export const metadata = { title: "Consultation — Ahanex" };
@@ -37,29 +43,54 @@ export default async function ConsultationRecordPage({ params }) {
   let patientRecord;
   let history;
   let items = [];
+  let masters = null;
+  let procedureChoices = null;
+  let admissionDepartments = [];
   try {
     record = await consultationService.get(actor, visitId); // View right and campus checked in the service
     [patientRecord, history] = await Promise.all([patientService.get(actor, record.visit.patientId), consultationService.history(actor, record.visit.patientId, { excludeVisitId: record.visit.id })]);
-    if (record.canEdit) items = await consultationService.prescribableItems(actor);
+    if (record.canEdit) [items, masters, procedureChoices, admissionDepartments] = await Promise.all([consultationService.prescribableItems(actor), consultationService.prescriptionMasters(actor), consultationService.procedureChoices(actor), consultationService.admissionDepartments(actor)]);
   } catch (error) {
     if (error?.code === "VISIT_NOT_FOUND" || error?.code === "PATIENT_NOT_FOUND") notFound();
     if (error?.code === "FORBIDDEN") forbidden();
     throw error;
   }
   const { visit, consultation } = record;
+  // The nursing initial assessment of this visit (needs the assessment View right; without it the summary is left out).
+  let assessment = null;
+  let canSeeAssessment = holdsAnywhere(actor, "OPD.ASSESS.VIEW");
+  if (canSeeAssessment) {
+    try {
+      assessment = await assessmentService.summaryForVisit(actor, visit.id);
+    } catch (error) {
+      if (error?.code !== "FORBIDDEN") throw error;
+      canSeeAssessment = false; // no right at the active campus: leave the summary out
+    }
+  }
   const { patient, allergies } = patientRecord;
+  const knownAllergies = await assessmentService.knownAllergies(actor, patient.id);
+
+  const noRight = <Card size="sm"><CardContent className="py-8 text-center text-sm text-muted-foreground">You do not have the right to view the initial assessment.</CardContent></Card>;
+  const overviewNode = <ConsultationOverview patient={patient} visit={visit} consultation={consultation} assessment={canSeeAssessment ? assessment : null} knownAllergies={knownAllergies} statusBadge={stateBadge(visit, consultation)} />;
+  const historyNode = canSeeAssessment ? <AssessmentHistory assessment={assessment} /> : noRight;
+  const assessmentNode = canSeeAssessment ? (
+    <AssessmentSummary
+      assessment={assessment}
+      patient={patient}
+      visit={{ id: visit.id, visitDate: visit.visitDate }}
+      ageYears={patient.dateOfBirth ? ageInYears(patient.dateOfBirth) : null}
+      canOpen={holdsAnywhere(actor, "OPD.ASSESS.ACCESS")}
+    />
+  ) : noRight;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <BackButton href={paths.queue} label="Back to the queue" />
-        <span className="text-sm text-muted-foreground">Emr / Consultations</span>
-      </div>
-
-      <PatientRecordHeader patient={patient} allergies={allergies} canDeactivate={false} />
-
-      <Card size="sm">
-        <CardContent className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <KnownAllergyAlert allergies={knownAllergies} />
+      <div className="flex min-w-0 flex-col gap-3">
+      {/* Fixed at the top of the column while the page scrolls. */}
+      <div className="sticky top-0 z-20">
+      <PatientRecordHeader patient={patient} allergies={allergies} canDeactivate={false} closeHref={paths.queue} compact>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm">
           <span className="flex items-center gap-2">
             <span className="text-xs tracking-wide text-muted-foreground uppercase">Visit</span>
             <span className="font-mono font-medium">{visit.visitNo}</span>
@@ -72,60 +103,96 @@ export default async function ConsultationRecordPage({ params }) {
           <span className="text-muted-foreground">
             {dmy(visit.visitDate)} · {visit.sessionName} · {visit.tokenNo ? `Token ${visit.tokenNo}` : visit.slotStart}
           </span>
-        </CardContent>
-      </Card>
+        </div>
+      </PatientRecordHeader>
+      {consultation && <div className="mt-1"><ConsultationSectionNav /></div>}
+      </div>
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-        <div className="flex flex-col gap-3">
           {!consultation && (
-            <Card size="sm">
-              <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-                <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                  {record.canStart ? <ClipboardPlus className="size-6" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
-                </span>
-                <div className="flex flex-col gap-1">
-                  <p className="font-medium">{record.canStart ? "Ready to start" : "No consultation recorded"}</p>
-                  <p className="max-w-md text-sm text-muted-foreground">
-                    {record.canStart ? "Starting opens the working screen for vitals, diagnosis and the prescription." : record.startBlockedReason}
-                  </p>
-                </div>
-                {record.canStart && <StartConsultationButton visitId={visit.id} />}
-              </CardContent>
-            </Card>
-          )}
-          {consultation && record.canEdit && <ConsultationForm consultation={consultation} items={items} visit={{ id: visit.id, visitNo: visit.visitNo, visitDate: visit.visitDate }} />}
-          {consultation && !record.canEdit && (
             <>
-              <ConsultationView consultation={consultation} />
-              <AddendaList addenda={consultation.addenda} />
-              {record.canAddendum && (
-                <Card size="sm">
-                  <CardContent>
-                    <AddendumForm consultationId={consultation.id} visitId={visit.id} />
-                  </CardContent>
-                </Card>
-              )}
+              {overviewNode}
+              <Card size="sm">
+                <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                    {record.canStart ? <ClipboardPlus className="size-6" aria-hidden="true" /> : <Lock className="size-6" aria-hidden="true" />}
+                  </span>
+                  <div className="flex flex-col gap-1">
+                    <p className="font-medium">{record.canStart ? "Ready to start" : "No consultation recorded"}</p>
+                    <p className="max-w-md text-sm text-muted-foreground">
+                      {record.canStart ? "Starting opens the working screen for vitals, diagnosis and the prescription." : record.startBlockedReason}
+                    </p>
+                  </div>
+                  {record.canStart && <StartConsultationButton visitId={visit.id} />}
+                </CardContent>
+              </Card>
             </>
           )}
+          {consultation && record.canEdit && (
+            <ConsultationForm
+              consultation={consultation}
+              items={items}
+              masters={masters}
+              procedureChoices={procedureChoices}
+              admissionDepartments={admissionDepartments}
+              rights={record.rights}
+              visit={{ id: visit.id, visitNo: visit.visitNo, visitDate: visit.visitDate }}
+              overview={overviewNode}
+              history={historyNode}
+              assessment={assessmentNode}
+            />
+          )}
+          {consultation && !record.canEdit && (
+            <ConsultationReadTabs
+              consultation={consultation}
+              printHref={record.rights.prescription.print ? `${paths.record(visit.id)}/prescription` : null}
+              rights={record.rights}
+              overview={overviewNode}
+              history={historyNode}
+              assessment={assessmentNode}
+              addenda={
+                <>
+                  <AddendaList addenda={consultation.addenda} />
+                  {record.canAddendum && (
+                    <Card size="sm">
+                      <CardContent>
+                        <AddendumForm consultationId={consultation.id} visitId={visit.id} />
+                      </CardContent>
+                    </Card>
+                  )}
+                </>
+              }
+            />
+          )}
         </div>
-        <aside className="flex flex-col gap-3 lg:sticky lg:top-4">
-          <ConsultationHistory history={history} />
-          {consultation?.status === "COMPLETED" && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={`${paths.record(visit.id)}/prescription`}>
-                <FileText /> Print the prescription
-              </Link>
-            </Button>
-          )}
-          {holdsAnywhere(actor, "PATIENT.RECORD.ACCESS") && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/clinic/patients/${patient.id}`}>
-                <UserRound /> Open the patient record
-              </Link>
-            </Button>
-          )}
-        </aside>
-      </div>
+      <aside className="max-lg:order-first lg:sticky lg:top-0 lg:h-[calc(100svh-5rem)] lg:self-start">
+        {/* Fixed beside the form, like the initial assessment card: it does not scroll with the page, only inside itself if the window is short. */}
+        <Card size="sm" className="h-full">
+          <CardContent className="no-scrollbar flex flex-col gap-3 overflow-y-auto">
+            <ConsultationHistory history={history} bare />
+            {consultation?.status === "COMPLETED" && record.rights.prescription.print && (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`${paths.record(visit.id)}/prescription`}>
+                  <FileText /> Print the prescription
+                </Link>
+              </Button>
+            )}
+            {consultation?.status === "COMPLETED" && record.rights.summary.view && (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`${paths.record(visit.id)}/summary`}>
+                  <ClipboardList /> OP treatment summary
+                </Link>
+              </Button>
+            )}
+            {holdsAnywhere(actor, "PATIENT.RECORD.ACCESS") && (
+              <Button asChild variant="outline" size="sm">
+                <Link href={`/clinic/patients/${patient.id}`}>
+                  <UserRound /> Open the patient record
+                </Link>
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      </aside>
     </div>
   );
 }

@@ -24,6 +24,7 @@ import { parseSearchText } from "@/features/patient/rules/search-query";
 import {
   addressDistrictSchema,
   addressPincodeSchema,
+  addressCitySearchSchema,
   duplicateCheckSchema,
   medicalHistorySchema,
   quickRegisterSchema,
@@ -184,6 +185,14 @@ export const patientService = {
     const { pincode } = addressPincodeSchema.parse(input);
     const rows = await hrMasterRepository.listActiveLocalitiesByPincode(actor.activeCampusId, pincode);
     return rows.map((r) => ({ name: r.name, pincode: r.pincode, district: r.district, state: r.state }));
+  },
+
+  // Cities / towns matching typed text, each with its pincode, district and state, so a pick fills the whole address. Same rights as the form.
+  async searchLocalities(actor, input) {
+    if (!hasPermission(actor, "PATIENT.EDIT")) await requirePermission(actor, "PATIENT.ADD");
+    const { q } = addressCitySearchSchema.parse(input);
+    const rows = await hrMasterRepository.searchActiveLocalities(actor.activeCampusId, q);
+    return rows.map((r) => ({ name: r.name, pincode: r.pincode ?? "", district: r.district, state: r.state }));
   },
 
   // The live duplicate panel on the register form (and, as a warning only, on the edit form). Read-only; needs the right to register or edit.

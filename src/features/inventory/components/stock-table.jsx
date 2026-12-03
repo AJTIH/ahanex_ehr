@@ -27,7 +27,7 @@ const ITEM_STATUS = (i) =>
 
 // The stock screen. Items = totals per item; Low stock = items at or below their reorder level; Batches = every batch with stock;
 // Expiry = batches that are expired or expire within the warning window. `overview` is stockService.overview(); `rights` = { canIssue, canAdjust }.
-export function StockTable({ overview, rights }) {
+export function StockTable({ overview, rights, departments = [] }) {
   const [tab, setTab] = useState("items");
   const lowItems = useMemo(() => overview.items.filter((i) => i.isLow), [overview.items]);
   const expiring = useMemo(() => overview.batches.filter((b) => b.expiryState === "EXPIRED" || b.expiryState === "NEAR"), [overview.batches]);
@@ -99,7 +99,7 @@ export function StockTable({ overview, rights }) {
     { accessorKey: "unitCost", header: "Cost", meta: { hideBelow: "md" }, cell: ({ getValue }) => <span className="tabular-nums">{formatRupees(getValue())}</span> },
     { accessorKey: "mrp", header: "MRP", meta: { hideBelow: "md" }, cell: ({ getValue }) => <span className="tabular-nums">{formatRupees(getValue())}</span> },
     { accessorKey: "value", header: "Value", meta: { hideBelow: "lg" }, cell: ({ getValue }) => <span className="tabular-nums">{formatRupees(getValue())}</span> },
-    ...(rights.canIssue || rights.canAdjust ? [{ id: "actions", header: "", cell: ({ row }) => <div className="flex justify-end"><StockMoveButton batch={row.original} rights={rights} /></div> }] : []),
+    ...(rights.canIssue || rights.canAdjust ? [{ id: "actions", header: "", cell: ({ row }) => <div className="flex justify-end"><StockMoveButton batch={row.original} rights={rights} departments={departments} /></div> }] : []),
   ];
 
   const view = {

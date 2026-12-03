@@ -6,6 +6,7 @@ import { withTransaction } from "@/lib/db/transaction";
 import { AppError, errors, isDuplicateEntryError } from "@/lib/errors";
 import * as departmentRepository from "@/features/department/repositories/departmentRepository";
 import { auditService } from "@/services/auditService";
+import { stockService } from "@/features/inventory/services/stockService";
 import { sequenceService } from "@/services/sequenceService";
 import { createDepartmentSchema, updateDepartmentSchema } from "@/features/department/validations/department-validation";
 
@@ -26,6 +27,7 @@ function snapshot(department) {
     name: department.name,
     description: department.description ?? null,
     costCentre: department.cost_centre ?? null,
+    isStockable: Boolean(Number(department.is_stockable)),
     parentDepartmentId: department.parent_department_id == null ? null : Number(department.parent_department_id),
     headUserId: department.head_user_id == null ? null : Number(department.head_user_id),
     isActive: Boolean(Number(department.is_active)),
@@ -123,7 +125,7 @@ export const departmentService = {
           entityType: "departments",
           entityId: id,
           summary: `Department ${code} created`,
-          newValues: { organizationId: data.organizationId, code, name: data.name, parentDepartmentId: data.parentDepartmentId ?? null, headUserId: data.headUserId ?? null },
+          newValues: { organizationId: data.organizationId, code, name: data.name, isStockable: Boolean(data.isStockable), parentDepartmentId: data.parentDepartmentId ?? null, headUserId: data.headUserId ?? null },
         });
         return { id, code };
       });
@@ -148,6 +150,10 @@ export const departmentService = {
       if (!hasPermission(actor, "USER.VIEW")) throw errors.forbidden("You cannot change the department head without the right to view users.");
       await assertHead(data.headUserId);
     }
+    // A department that holds stock cannot stop being stockable or be deactivated: move or write the stock off first.
+    if (before.isStockable && (!data.isStockable || (before.isActive && !data.isActive)) && (await stockService.departmentHoldsStock(id))) {
+      throw errors.conflict("This department still holds stock. Move or write it off before switching off Stockable or deactivating it.");
+    }
     if (before.isActive && !data.isActive) {
       const children = await departmentRepository.countActiveChildren(id);
       if (children > 0) {
@@ -161,7 +167,7 @@ export const departmentService = {
 
     await withTransaction(async (conn) => {
       await departmentRepository.updateDepartment(id, { ...data, updatedBy: actor.id }, conn);
-      const after = { ...snapshot(department), ...data, description: data.description ?? null, costCentre: data.costCentre ?? null, parentDepartmentId: data.parentDepartmentId ?? null, headUserId: data.headUserId ?? null };
+      const after = { ...snapshot(department), ...data, isStockable: Boolean(data.isStockable), description: data.description ?? null, costCentre: data.costCentre ?? null, parentDepartmentId: data.parentDepartmentId ?? null, headUserId: data.headUserId ?? null };
       await audit(actor, conn, {
         eventType: "UPDATE",
         entityType: "departments",

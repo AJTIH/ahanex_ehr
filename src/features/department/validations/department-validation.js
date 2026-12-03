@@ -18,6 +18,8 @@ const fields = {
   costCentre: optionalText(30),
   parentDepartmentId: optionalId,
   headUserId: optionalId,
+  // A stockable department keeps its own stock (separate from the central store). Off unless chosen.
+  isStockable: z.boolean().optional().default(false),
 };
 
 export const createDepartmentSchema = z.object({

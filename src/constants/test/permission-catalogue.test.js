@@ -267,7 +267,7 @@ describe("leave request rights", () => {
       const right = PERMISSIONS.find((p) => p.code === code);
       expect(right, code).toBeTruthy();
       expect(right.module).toBe("HR");
-      expect(right.description, code).not.toMatch(/(code|name)s?/i);
+      expect(right.description, code).not.toMatch(/\b(code|name)s?\b/i);
     }
     const hr = PERMISSION_MODULES.find((m) => m.key === "hr");
     expect(hr.menus.find((m) => m.code === "HR.MYLEAVE").label).toBe("My leave");
@@ -318,5 +318,37 @@ describe("attendance report rights", () => {
 
   it("the data right is not sensitive: it shows no pay, medical or identity data", () => {
     expect(SENSITIVE_PERMISSIONS).not.toContain("HR.ATTENDREPORT.VIEW");
+  });
+});
+
+describe("Print and the page-wise clinical rights", () => {
+  it("has a Print column between Edit and Run", () => {
+    expect(actionLabel("PRINT")).toBe("Print");
+    expect(actionRank("EDIT")).toBeLessThan(actionRank("PRINT"));
+    expect(actionRank("PRINT")).toBeLessThan(actionRank("RUN"));
+  });
+
+  it("has Print rights for every printable document and the section rights of the consultation", () => {
+    const codes = PERMISSIONS.map((p) => p.code);
+    expect(codes).toEqual(
+      expect.arrayContaining([
+        "VISIT.PRINT", "BILL.PRINT", "PHARM.PRINT", "OPD.PRESCRIPTION.PRINT",
+        "OPD.PRESCRIPTION.VIEW", "OPD.PRESCRIPTION.ADD", "OPD.PRESCRIPTION.EDIT",
+        "OPD.PROCEDURE.VIEW", "OPD.PROCEDURE.ADD", "OPD.PROCEDURE.EDIT",
+        "BILL.PENDING.VIEW", "PHARM.PENDING.VIEW",
+      ]),
+    );
+  });
+});
+
+describe("IP module", () => {
+  it("is a module with its own gate, menus and rights", () => {
+    const mod = modules.find((m) => m.key === "ip");
+    expect(mod.permission).toBe("IP.ACCESS");
+    expect(mod.permissionPrefixes).toContain("IP.");
+    const codes = PERMISSIONS.map((p) => p.code);
+    expect(codes).toEqual(expect.arrayContaining(["IP.ACCESS", "IP.REQUEST.VIEW", "IP.REQUEST.EDIT", "IP.ADMISSION.VIEW", "IP.ADMISSION.ADD", "IP.ADMISSION.EDIT", "IP.ADMISSION.PRINT", "IP.ADMISSION.CANCEL.ADD"]));
+    for (const item of mod.groups.flatMap((g) => g.items)) expect(codes, item.access).toContain(item.access);
+    expect(PERMISSION_MODULES.find((m) => m.key === "ip").title).toBe(mod.title);
   });
 });

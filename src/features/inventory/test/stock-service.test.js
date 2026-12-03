@@ -20,6 +20,12 @@ vi.mock("@/features/inventory/repositories/stockRepository", () => ({
   insertReceipt: vi.fn(),
   insertReceiptLine: vi.fn(),
   listReceipts: vi.fn(),
+  getStockableDepartment: vi.fn(),
+  addDepartmentStock: vi.fn(),
+  insertDepartmentLedger: vi.fn(),
+  listStockableDepartments: vi.fn(),
+  listDepartmentStock: vi.fn(),
+  departmentHoldsStock: vi.fn(),
 }));
 
 const numbering = await import("@/features/numbering-series/services/numberingService");
@@ -111,6 +117,31 @@ describe("receiptService.receive", () => {
   it("turns a repeated supplier invoice into a 409", async () => {
     stock.insertReceipt.mockRejectedValue(Object.assign(new Error("dup"), { code: "ER_DUP_ENTRY" }));
     await expect(receiptService.receive(manager, receipt())).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe("stockService.move to a department", () => {
+  const issue = (extra = {}) => ({ batchId: 9, kind: "ISSUE", quantity: 30, reason: "For the ward", departmentId: 4, ...extra });
+
+  it("takes the batch down and puts the same quantity into the department's own stock, with a ledger row on each side", async () => {
+    stock.getStockableDepartment.mockResolvedValue({ id: 4, code: "DEP0004", name: "Ward" });
+    stock.addDepartmentStock.mockResolvedValue(30);
+    await stockService.move(manager, issue());
+    expect(stock.setBatchQuantity).toHaveBeenCalledWith(9, 70, TX);
+    expect(stock.addDepartmentStock).toHaveBeenCalledWith({ campusId: 1, departmentId: 4, batchId: 9, quantity: 30 }, TX);
+    expect(stock.insertDepartmentLedger).toHaveBeenCalledWith(expect.objectContaining({ departmentId: 4, movementType: "TRANSFER_IN", quantity: 30, balanceAfter: 30, sourceType: "STOCK_ADJUSTMENT" }), TX);
+  });
+
+  it("refuses a department that is not stockable, and a department on anything but an issue", async () => {
+    stock.getStockableDepartment.mockResolvedValue(null);
+    await expect(stockService.move(manager, issue())).rejects.toThrow(/stockable department/);
+    await expect(stockService.move(manager, issue({ kind: "INCREASE" }))).rejects.toThrow(/Only an issue/);
+    expect(stock.addDepartmentStock).not.toHaveBeenCalled();
+  });
+
+  it("does not touch department stock for an ordinary issue", async () => {
+    await stockService.move(manager, { batchId: 9, kind: "ISSUE", quantity: 30, reason: "Used in dressing room" });
+    expect(stock.addDepartmentStock).not.toHaveBeenCalled();
   });
 });
 

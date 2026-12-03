@@ -71,6 +71,9 @@ function DoctorSummary({ doctors, doctorId, data }) {
   );
 }
 
+// A clearly visible outline for the payment inputs in both the light and the dark theme (the default input border is faint).
+const OUTLINE = "border-foreground/40 dark:border-foreground/45";
+
 // The payment rows of a booking: what was received, by which mode, with a reference for modes that need one. It lives in the card of the
 // new-visit form, and in the payment dialog of the registration form (required: true).
 //   control, errors, setValue   from useForm        values: the watched `consultation` values        total: the bill, or null
@@ -110,7 +113,7 @@ export function PaymentSection({ control, errors, setValue, values, total, requi
                 <Field className="gap-1">
                   <FieldLabel htmlFor={`payment-mode-${index}`} className={LABEL}>Paid by</FieldLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger id={`payment-mode-${index}`} className="w-full">
+                    <SelectTrigger id={`payment-mode-${index}`} className={`w-full ${OUTLINE}`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -128,7 +131,7 @@ export function PaymentSection({ control, errors, setValue, values, total, requi
               render={({ field }) => (
                 <Field className="gap-1" data-invalid={Boolean(rowErr.amount)}>
                   <FieldLabel htmlFor={`payment-amount-${index}`} className={LABEL}>Amount (₹)</FieldLabel>
-                  <Input id={`payment-amount-${index}`} inputMode="decimal" autoComplete="off" value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} aria-invalid={Boolean(rowErr.amount)} />
+                  <Input id={`payment-amount-${index}`} className={OUTLINE} inputMode="decimal" autoComplete="off" value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} aria-invalid={Boolean(rowErr.amount)} />
                   <FieldError className="text-xs" errors={[rowErr.amount]} />
                 </Field>
               )}
@@ -140,7 +143,7 @@ export function PaymentSection({ control, errors, setValue, values, total, requi
                 render={({ field }) => (
                   <Field className="gap-1" data-invalid={Boolean(rowErr.reference)}>
                     <FieldLabel htmlFor={`payment-ref-${index}`} className={LABEL}>{PAYMENT_MODES[mode].referenceLabel}</FieldLabel>
-                    <Input id={`payment-ref-${index}`} autoComplete="off" maxLength={40} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} aria-invalid={Boolean(rowErr.reference)} />
+                    <Input id={`payment-ref-${index}`} className={OUTLINE} autoComplete="off" maxLength={40} value={field.value ?? ""} onChange={(e) => field.onChange(e.target.value)} aria-invalid={Boolean(rowErr.reference)} />
                     <FieldError className="text-xs" errors={[rowErr.reference]} />
                   </Field>
                 )}

@@ -103,6 +103,8 @@ export const moveStockSchema = z.object({
   kind: z.enum(MOVE_KIND_VALUES, { error: "Choose what to do." }),
   quantity,
   reason: z.string({ error: "Give a reason." }).trim().min(3, "Give a reason.").max(250),
+  // An ISSUE can go to a stockable department (its own stock goes up); empty = issued for use, as before.
+  departmentId: z.preprocess((v) => (v === "" || v === null || v === undefined ? null : v), z.coerce.number().int().positive().nullable()).default(null),
 });
 
 // ---- ledger filter (query string; anything unusable is dropped, never an error) ----

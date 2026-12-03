@@ -22,6 +22,7 @@ import { computeBill, rateInRange, toPaise } from "../rules/bill-rules";
 import { BillPaymentDialog } from "./bill-payment-dialog";
 import { DiscountTypeSelect, NONE, Totals, describeDiscount, readDiscount } from "./discount-parts";
 import { PatientLookup } from "./patient-lookup";
+import { PendingRequests } from "./pending-requests";
 
 const ALL = "all";
 
@@ -61,6 +62,35 @@ export function BillingScreen({ options }) {
       ? `Bill discount: ${billDiscountRead.error}`
       : (worked.problems[0] ?? null);
 
+  // "Add to bill" on a pending request block: the patient and the requested procedures go onto the bill (merged by procedure, quantity = days or
+  // sessions). Another patient's lines are cleared first; a procedure already on the bill is left as it is.
+  function usePending(group) {
+    const sameParty = mode === "patient" && patient?.id === group.patientId;
+    let next = sameParty ? lines : [];
+    const skipped = [];
+    for (const r of group.requests) {
+      const procedure = byId.get(r.procedureId);
+      if (!procedure) {
+        skipped.push(r.procedureName);
+        continue;
+      }
+      const qty = Math.min(Math.max(r.sessions ?? 1, 1), 99);
+      const existing = next.find((l) => l.procedureId === r.procedureId);
+      if (existing && !(existing.requestIds ?? []).length) {
+        skipped.push(`${r.procedureName} (already on the bill)`);
+        continue;
+      }
+      if (existing) next = next.map((l) => (l === existing ? { ...l, quantity: Math.min(l.quantity + qty, 99), requestIds: [...l.requestIds, r.id] } : l));
+      else next = [...next, { procedureId: r.procedureId, quantity: qty, rate: procedure.rate, discount: null, discountReason: null, requestIds: [r.id] }];
+    }
+    setMode("patient");
+    setPatient({ id: group.patientId, uhid: group.uhid, fullName: group.patientName, mobileNo: "" });
+    setLines(next);
+    setSubmitError(null);
+    if (skipped.length) notifyError("Some requests were not added", skipped.join(", "));
+  }
+  const usedIds = new Set(lines.flatMap((l) => l.requestIds ?? []));
+
   function resetAll() {
     setPatient(null);
     setWalkIn({ name: "", mobile: "" });
@@ -75,7 +105,7 @@ export function BillingScreen({ options }) {
         patientId: mode === "patient" ? patient?.id : null,
         walkInName: mode === "direct" ? walkIn.name : null,
         walkInMobile: mode === "direct" ? walkIn.mobile : null,
-        lines: lines.map((l) => ({ procedureId: l.procedureId, quantity: l.quantity, rate: l.rate, discount: l.discount, discountReason: l.discountReason })),
+        lines: lines.map((l) => ({ procedureId: l.procedureId, quantity: l.quantity, rate: l.rate, discount: l.discount, discountReason: l.discountReason, requestIds: l.requestIds ?? [] })),
         discount: billDiscountRead.discount,
         discountReason: billDiscountRead.discount ? billDiscountRead.reason : null,
         payments,
@@ -106,6 +136,8 @@ export function BillingScreen({ options }) {
   return (
     <div className="flex flex-col gap-3">
       <SavingOverlay show={pending} />
+
+      <PendingRequests pending={options.pending ?? []} usedIds={usedIds} onUse={usePending} canPrint={Boolean(options.canPrint)} />
 
       <Card size="sm">
         <CardHeader className="border-b">

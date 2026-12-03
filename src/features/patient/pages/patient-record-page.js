@@ -61,6 +61,7 @@ export default async function PatientRecordPage({ params, searchParams }) {
               canBook={holdsAnywhere(actor, "VISIT.ADD") && holdsAnywhere(actor, "VISIT.NEW.ACCESS") && patient.isActive}
               canCancel={holdsAnywhere(actor, "VISIT.CANCEL.ADD")}
               canRefund={holdsAnywhere(actor, "VISIT.REFUND.ADD")}
+              canSummary={holdsAnywhere(actor, "OPD.SUMMARY.VIEW") && holdsAnywhere(actor, "OPD.CONSULT.VIEW")}
             />
           ) : (
             <p className="flex items-center gap-2 rounded-md border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">

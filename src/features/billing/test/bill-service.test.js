@@ -8,6 +8,7 @@ vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransact
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
 vi.mock("@/features/numbering-series/services/numberingService", () => ({ numberingService: { issue: vi.fn() } }));
 vi.mock("@/features/patient/repositories/patientRepository", () => ({ getPatientById: vi.fn() }));
+vi.mock("@/features/consultation/services/consultationService", () => ({ consultationService: { pendingProcedureRequests: vi.fn(async () => []), claimProcedureRequests: vi.fn() } }));
 vi.mock("@/features/procedure/repositories/procedureRepository", () => ({ listProcedures: vi.fn(), getProceduresForBill: vi.fn() }));
 vi.mock("@/features/billing/repositories/billRepository", () => ({
   insertBill: vi.fn(),
@@ -26,8 +27,9 @@ const procedures = await import("@/features/procedure/repositories/procedureRepo
 const bills = await import("@/features/billing/repositories/billRepository");
 const { auditService } = await import("@/services/auditService");
 const { billService } = await import("@/features/billing/services/billService");
+const { consultationService } = await import("@/features/consultation/services/consultationService");
 
-const cashier = makeActor({ permissions: ["BILL.ACCESS", "BILL.VIEW", "BILL.ADD"] });
+const cashier = makeActor({ permissions: ["BILL.ACCESS", "BILL.VIEW", "BILL.ADD", "BILL.PENDING.VIEW"] });
 const ecg = { id: 5, campusId: 1, code: "ECG", name: "ECG", groupId: 1, groupName: "Procedures", categoryId: 2, categoryName: "Cardiology", rate: "250.00", minAmount: "200.00", maxAmount: "300.00", isActive: true };
 const dressing = { ...ecg, id: 6, code: "DRESS", name: "Dressing", categoryName: "Nursing", rate: "300.00", minAmount: "200.00", maxAmount: "400.00" };
 const direct = { patientId: null, walkInName: "Ravi", walkInMobile: "", lines: [{ procedureId: 5, quantity: 2, rate: "250" }] };
@@ -109,5 +111,28 @@ describe("billService.create", () => {
     await expect(billService.create(cashier, { ...direct, lines: [] })).rejects.toThrow();
     await expect(billService.create(cashier, { ...direct, lines: [direct.lines[0], direct.lines[0]] })).rejects.toThrow();
     expect(bills.insertBill).not.toHaveBeenCalled();
+  });
+});
+
+describe("billing the doctors' procedure requests", () => {
+  it("marks the requests billed on the line just made, for the patient's bill", async () => {
+    bills.insertLine.mockResolvedValue(88);
+    await billService.create(cashier, { ...direct, patientId: 9, lines: [{ procedureId: 5, quantity: 3, rate: "250", requestIds: [11, 12] }] });
+    expect(consultationService.claimProcedureRequests).toHaveBeenCalledWith(cashier, TX, { patientId: 9, procedureId: 5, requestIds: [11, 12], billLineId: 88 });
+  });
+
+  it("does not claim anything for a bill with no requests", async () => {
+    await billService.create(cashier, direct);
+    expect(consultationService.claimProcedureRequests).not.toHaveBeenCalled();
+  });
+
+  it("refuses requests on a direct bill (no registered patient)", async () => {
+    await expect(billService.create(cashier, { ...direct, lines: [{ procedureId: 5, quantity: 1, rate: "250", requestIds: [11] }] })).rejects.toThrow(/registered patient/);
+    expect(bills.insertBill).not.toHaveBeenCalled();
+  });
+
+  it("gives the pending requests with the form options", async () => {
+    consultationService.pendingProcedureRequests.mockResolvedValueOnce([{ id: 11, patientId: 9 }]);
+    expect((await billService.formOptions(cashier)).pending).toEqual([{ id: 11, patientId: 9 }]);
   });
 });

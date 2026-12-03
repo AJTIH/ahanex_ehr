@@ -164,6 +164,41 @@ export async function listPrescriptionsToDispense(campusId, patientId, since, co
   }));
 }
 
+// Prescription lines of completed consultations since a date that still have something to dispense (nothing dispensed yet when the quantity is not
+// set, otherwise dispensed less than prescribed), across patients, newest first. Only what the counter needs. Bounded (rule 16).
+export async function listPendingPrescriptions(campusId, since, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT c.id AS consultation_id, c.patient_id, c.visit_id, pt.uhid, pt.full_name AS patient_name, v.visit_no, v.visit_date, d.full_name AS doctor_name,
+            p.id AS prescription_id, p.item_id, p.medicine_name, p.quantity AS qty,
+            (SELECT COALESCE(SUM(l.quantity), 0) FROM pharmacy_sale_lines l JOIN pharmacy_sales s ON s.id = l.sale_id
+              WHERE l.prescription_id = p.id AND s.status = 'ACTIVE') AS dispensed
+       FROM consultations c
+       JOIN op_visits v ON v.id = c.visit_id
+       JOIN patients pt ON pt.id = c.patient_id
+       JOIN doctors d ON d.id = c.doctor_id
+       JOIN consultation_prescriptions p ON p.consultation_id = c.id
+      WHERE c.campus_id = ? AND c.status = 'COMPLETED' AND v.visit_date >= ?
+     HAVING (qty IS NULL AND dispensed = 0) OR qty > dispensed
+      ORDER BY v.visit_date DESC, c.id DESC, p.line_no LIMIT 400`,
+    [campusId, since],
+  );
+  return rows.map((r) => ({
+    consultationId: Number(r.consultation_id),
+    patientId: Number(r.patient_id),
+    visitId: Number(r.visit_id),
+    uhid: r.uhid,
+    patientName: r.patient_name,
+    visitNo: r.visit_no,
+    visitDate: isoDate(r.visit_date),
+    doctorName: r.doctor_name,
+    prescriptionId: Number(r.prescription_id),
+    itemId: r.item_id == null ? null : Number(r.item_id),
+    medicineName: r.medicine_name,
+    quantity: r.qty == null ? null : Number(r.qty),
+    dispensed: Number(r.dispensed),
+  }));
+}
+
 // The prescription lines a sale dispenses, locked (two sales of one prescription queue up here), with how much was dispensed so far.
 export async function lockPrescriptionsForDispense(ids, conn = db) {
   if (ids.length === 0) return [];

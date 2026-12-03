@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TX, fakeWithTransaction, makeActor } from "../../../../test-support/actors.js";
+import { TX, fakeWithTransaction, grantAlso, makeActor } from "../../../../test-support/actors.js";
 import { authorizationCases } from "../../../../test-support/authorization-cases.js";
 
 vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
@@ -22,6 +22,7 @@ vi.mock("@/features/pharmacy/repositories/pharmacyRepository", () => ({
   listSalesOn: vi.fn(),
   getConsultationForDispense: vi.fn(),
   listPrescriptionsToDispense: vi.fn(),
+  listPendingPrescriptions: vi.fn(),
   lockPrescriptionsForDispense: vi.fn(),
   getSaleDetail: vi.fn(),
 }));
@@ -37,7 +38,7 @@ const { todayInClinic } = await import("@/features/consultation-fee/rules/fee-ru
 const { addDays } = await import("@/features/inventory/rules/stock-rules");
 
 const today = todayInClinic();
-const ALL = ["PHARM.ACCESS", "PHARM.VIEW", "PHARM.ADD", "PHARM.DISCOUNT.ADD", "PHARM.PAYMENT.ADD", "PHARM.CANCEL.ADD", "PHARM.REFUND.ADD"];
+const ALL = ["PHARM.ACCESS", "PHARM.VIEW", "PHARM.ADD", "PHARM.DISCOUNT.ADD", "PHARM.PAYMENT.ADD", "PHARM.CANCEL.ADD", "PHARM.REFUND.ADD", "PHARM.PENDING.VIEW"];
 const manager = makeActor({ permissions: ALL });
 const counter = makeActor({ permissions: ["PHARM.ACCESS", "PHARM.ADD"] });
 
@@ -47,6 +48,7 @@ const standing = (extra = {}) => ({ id: 70, campusId: 1, saleNo: "PS0000007", to
 
 beforeEach(() => {
   vi.clearAllMocks();
+  repo.listPendingPrescriptions.mockResolvedValue([]);
   stockService.lockBatches.mockResolvedValue(new Map([[9, batch()]]));
   stockService.sell.mockResolvedValue(90);
   numbering.numberingService.issue.mockImplementation(async (_c, { documentType }) => ({ number: 1, formatted: { PHARMACY_SALE: "PS0000007", PAYMENT: "RC0000003", REFUND: "RF0000002" }[documentType] }));
@@ -250,5 +252,25 @@ describe("get (the sale page and the printed copy)", () => {
     await expect(pharmacyService.get(counter, 70)).rejects.toMatchObject({ status: 403 });
     repo.getSaleDetail.mockResolvedValue(detail({ campusId: 2 }));
     await expect(pharmacyService.get(manager, 70)).rejects.toMatchObject({ code: "SALE_NOT_FOUND", status: 404 });
+  });
+});
+
+describe("pendingPrescriptions", () => {
+  authorizationCases({ name: "pharmacyService.pendingPrescriptions", right: "PHARM.PENDING.VIEW", call: (a) => pharmacyService.pendingPrescriptions(grantAlso(a, ["PHARM.ADD"])), untouched: () => expect(repo.listPendingPrescriptions).not.toHaveBeenCalled() });
+
+  it("groups the medicines by patient and says how much is left", async () => {
+    repo.listPendingPrescriptions.mockResolvedValue([
+      { consultationId: 3, patientId: 9, uhid: "UH1", patientName: "Asha", visitNo: "OP1", visitDate: today, doctorName: "Dr. Rao", prescriptionId: 31, itemId: 4, medicineName: "Paracetamol", quantity: 10, dispensed: 4 },
+      { consultationId: 3, patientId: 9, uhid: "UH1", patientName: "Asha", visitNo: "OP1", visitDate: today, doctorName: "Dr. Rao", prescriptionId: 32, itemId: null, medicineName: "Herbal tonic", quantity: null, dispensed: 0 },
+    ]);
+    const groups = await pharmacyService.pendingPrescriptions(manager);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].lines.map((l) => [l.medicineName, l.remaining])).toEqual([["Paracetamol", 6], ["Herbal tonic", null]]);
+  });
+
+  it("is part of the form options", async () => {
+    stockRepo.listStockedBatches.mockResolvedValue([]);
+    repo.listPendingPrescriptions.mockResolvedValue([]);
+    expect((await pharmacyService.formOptions(manager)).pending).toEqual([]);
   });
 });

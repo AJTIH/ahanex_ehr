@@ -17,12 +17,13 @@ export async function insertBill(d, conn = db) {
 }
 
 export async function insertLine(d, conn = db) {
-  await conn.execute(
+  const [result] = await conn.execute(
     `INSERT INTO bill_lines (bill_id, line_no, procedure_id, procedure_code, procedure_name, group_name, category_name, quantity, rate, amount,
                              discount_amount, discount_reason, net_amount)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [d.billId, d.lineNo, d.procedureId, d.procedureCode, d.procedureName, d.groupName, d.categoryName, d.quantity, d.rate, d.amount, d.discountAmount, d.discountReason, d.netAmount],
   );
+  return result.insertId;
 }
 
 // Payments, cancellation and refunds of one bill queue up on this lock.

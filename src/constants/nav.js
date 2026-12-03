@@ -11,6 +11,7 @@ import {
   Wallet,
   GraduationCap,
   FileText,
+  LogOut,
   Ticket,
   ClipboardList,
   Boxes,
@@ -75,8 +76,11 @@ import {
   Warehouse,
   BookText,
   ClipboardPlus,
+  Activity,
+  FlaskConical,
   Store,
   FileBarChart2,
+  BedDouble,
 } from "lucide-react";
 import {CrmIcon} from "@/components/icons/crm-icon";
 import {HrmIcon} from "@/components/icons/hrm-icon";
@@ -332,16 +336,29 @@ export const modules = [
           {title: "Appointments", url: "/clinic/appointments", icon: CalendarDays, access: "VISIT.NEW.ACCESS"},
           {title: "New registration", url: "/clinic/registration", icon: UserPlus, access: "PATIENT.REGISTER.ACCESS"},
           {title: "Visit registration", url: "/clinic/visits/new", icon: CalendarPlus, access: "VISIT.NEW.ACCESS"},
-          {title: "Pharmacy sales", url: "/clinic/pharmacy/sales", icon: Store, access: "PHARM.ACCESS"},
-          {title: "Procedure billing", url: "/clinic/billing", icon: Receipt, access: "BILL.ACCESS"},
         ],
       },
       {
         label: "Emr",
         icon: ClipboardPlus,
         items: [
+          {title: "Initial assessment", url: "/clinic/assessments", icon: Activity, access: "OPD.ASSESS.ACCESS"},
           {title: "Consultations", url: "/clinic/consultations", icon: ClipboardPlus, access: "OPD.QUEUE.ACCESS"},
           {title: "Patient file", url: "/clinic/patients", icon: Users, access: "PATIENT.ACCESS"},
+        ],
+      },
+      {
+        label: "Billing",
+        icon: Receipt,
+        items: [
+          {title: "Procedure billing", url: "/clinic/billing", icon: Receipt, access: "BILL.ACCESS"},
+        ],
+      },
+      {
+        label: "Pharmacy",
+        icon: Store,
+        items: [
+          {title: "Pharmacy sales", url: "/clinic/pharmacy/sales", icon: Store, access: "PHARM.ACCESS"},
         ],
       },
       {
@@ -350,6 +367,7 @@ export const modules = [
         items: [
           {title: "Stock", url: "/clinic/inventory/stock", icon: Warehouse, access: "INV.STOCK.ACCESS"},
           {title: "Purchase receipts", url: "/clinic/inventory/receipts", icon: PackagePlus, access: "INV.RECEIPT.ACCESS"},
+          {title: "Department stock", url: "/clinic/inventory/department-stock", icon: Warehouse, access: "INV.DEPTSTOCK.ACCESS"},
           {title: "Stock ledger", url: "/clinic/inventory/ledger", icon: BookText, access: "INV.STOCK.ACCESS"},
         ],
       },
@@ -367,6 +385,8 @@ export const modules = [
           {title: "Procedure categories", url: "/clinic/masters/procedure-categories", icon: Split, access: "CLINIC.PROCCAT.ACCESS"},
           {title: "Procedures", url: "/clinic/masters/procedures", icon: Syringe, access: "CLINIC.PROCEDURE.ACCESS"},
           {title: "Item categories", url: "/clinic/masters/item-categories", icon: Tags, access: "INV.CATEGORY.ACCESS"},
+          {title: "Dosages", url: "/clinic/masters/dosages", icon: Pill, access: "CLINIC.DOSAGE.ACCESS"},
+          {title: "Frequencies", url: "/clinic/masters/frequencies", icon: Split, access: "CLINIC.FREQUENCY.ACCESS"},
           {title: "Items", url: "/clinic/masters/items", icon: Pill, access: "INV.ITEM.ACCESS"},
           {title: "Suppliers", url: "/clinic/masters/suppliers", icon: Truck, access: "INV.SUPPLIER.ACCESS"},
           {title: "Consultation settings", url: "/clinic/masters/consultation", icon: CalendarClock, access: "CLINIC.CONSULT.ACCESS"},
@@ -378,6 +398,77 @@ export const modules = [
       {title: "OP visits", icon: CalendarDays},
       {title: "Reports", icon: FileText},
     ],
+  },
+  {
+    key: "ip",
+    title: "IP",
+    heading: "Ahanex IP",
+    icon: BedDouble,
+    url: "/ip",
+    permission: "IP.ACCESS",
+    // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
+    permissionPrefixes: ["IP."],
+    prefixes: ["/ip"],
+    landing: {title: "IP", url: "/ip", icon: BedDouble},
+    groups: [
+      {
+        label: "Admission",
+        icon: BedDouble,
+        items: [
+          {title: "Admission requests", url: "/ip/requests", icon: ClipboardList, access: "IP.REQUEST.ACCESS"},
+          {title: "Admissions", url: "/ip/admissions", icon: BedDouble, access: "IP.ADMISSION.ACCESS"},
+        ],
+      },
+      {
+        label: "Beds",
+        icon: BedDouble,
+        items: [
+          {title: "Bed board", url: "/ip/beds", icon: LayoutDashboard, access: "IP.BED.ACCESS"},
+          {title: "Bed setup", url: "/ip/beds/setup", icon: Wrench, access: "IP.BED.ACCESS"},
+        ],
+      },
+      {
+        label: "Room rent",
+        icon: Wallet,
+        items: [
+          {title: "Room rent", url: "/ip/room-rent", icon: Wallet, access: "IP.ROOMRENT.ACCESS"},
+          {title: "Room tariff", url: "/ip/room-rent/tariffs", icon: Coins, access: "IP.RENTTARIFF.ACCESS"},
+          {title: "Billing policy", url: "/ip/room-rent/policy", icon: Settings2, access: "IP.RENTTARIFF.ACCESS"},
+        ],
+      },
+      {
+        label: "Services",
+        icon: ClipboardList,
+        items: [{title: "Service entry", url: "/ip/services", icon: ClipboardList, access: "IP.SERVICE.ACCESS"}],
+      },
+      {
+        label: "Investigation",
+        icon: FlaskConical,
+        items: [{title: "Investigations", url: "/ip/investigations", icon: FlaskConical, access: "IP.INVEST.ACCESS"}],
+      },
+      {
+        label: "Medicines",
+        icon: Pill,
+        items: [{title: "Medicine usage", url: "/ip/medicines", icon: Pill, access: "IP.MEDICINE.ACCESS"}],
+      },
+      {
+        label: "Billing",
+        icon: Receipt,
+        items: [{title: "IP billing", url: "/ip/billing", icon: Receipt, access: "IP.BILL.ACCESS"}],
+      },
+      {
+        label: "Discharge",
+        icon: LogOut,
+        items: [{title: "Discharge", url: "/ip/discharges", icon: LogOut, access: "IP.DISCHARGE.ACCESS"}],
+      },
+      {
+        label: "Reports",
+        icon: FileBarChart2,
+        items: [{title: "IP reports", url: "/ip/reports", icon: FileBarChart2, access: "IP.REPORT.ACCESS"}],
+      },
+    ],
+    // Every part of the inpatient module (functional design 2) is built.
+    soon: [],
   },
   {
     key: "settings",

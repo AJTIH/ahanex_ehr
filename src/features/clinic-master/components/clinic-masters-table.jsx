@@ -77,6 +77,16 @@ export function ClinicMastersTable({ masterKey, items, canManage }) {
           },
         ]
       : []),
+    ...(master.amount
+      ? [
+          {
+            accessorKey: "amount",
+            header: master.amount.header,
+            meta: { hideBelow: "sm" },
+            cell: ({ getValue }) => (getValue() == null ? <span className="text-muted-foreground">Not set</span> : <span className="tabular-nums">{Number(getValue())}</span>),
+          },
+        ]
+      : []),
     ...(master.flag
       ? [
           {

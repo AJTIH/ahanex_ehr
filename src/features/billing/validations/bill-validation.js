@@ -37,6 +37,8 @@ const lineSchema = z.object({
     .transform((v) => normalizeAmount(v)),
   discount: discountSchema,
   discountReason: optionalText(150),
+  // The consultation's procedure requests this line bills (ids from the pending list); only for a bill of a registered patient.
+  requestIds: z.array(z.coerce.number().int().positive()).max(30).optional().default([]),
 });
 
 // A bill is for a registered patient (patientId) or a direct bill with no UHID (a name, and a mobile number if the patient gives one).

@@ -136,7 +136,7 @@ const SUB_ICON_ACCENTS = [
 ];
 
 // A menu group is one main row (icon + label + chevron) that folds its pages away as an indented sub menu. It opens by itself
-// while the current page is inside it. In the icon-only rail the sub menu cannot show, so a click widens the sidebar first.
+// while the current page is inside it. In the icon-only rail the sub menu cannot show, so a hover card lists the pages instead.
 function NavGroup({group, accent, pathname, landingUrl}) {
   const {state, setOpen, isMobile} = useSidebar();
   const hasActive = group.items.some((item) => isItemActive(pathname, item.url, landingUrl));
@@ -159,13 +159,13 @@ function NavGroup({group, accent, pathname, landingUrl}) {
     setOpenGroup(next);
   }
 
-  // Icon-only rail on desktop: hovering the icon opens a card listing the group's pages; a click still widens the sidebar.
+  // Icon-only rail on desktop: hovering the icon opens a card listing the group's pages; a click does not widen the sidebar.
   if (state === "collapsed" && !isMobile) {
     return (
       <SidebarMenuItem>
         <HoverCard openDelay={80} closeDelay={120}>
           <HoverCardTrigger asChild>
-            <SidebarMenuButton isActive={hasActive} className={ROW} onClick={() => handleOpenChange(true)}>
+            <SidebarMenuButton isActive={hasActive} className={ROW}>
               <GroupIcon className={`${accent.rest} ${accent.hover}`} />
               <span>{group.label}</span>
             </SidebarMenuButton>

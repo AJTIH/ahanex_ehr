@@ -109,6 +109,22 @@ export async function listActiveLocalitiesOf(campusId, stateName, districtName, 
   return rows;
 }
 
+// Active localities whose name starts with / contains the typed text, with district and state: typing a city / town on the registration form
+// offers these and a pick fills the pincode, district and state. Names starting with the text come first. Bounded.
+export async function searchActiveLocalities(campusId, text, conn = db) {
+  const like = `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+  const prefix = `${text.replace(/[\\%_]/g, "\\$&")}%`;
+  const [rows] = await conn.execute(
+    `SELECT l.name, l.pincode, d.name AS district, s.name AS state FROM localities l
+     JOIN districts d ON d.id = l.district_id
+     JOIN states s ON s.id = d.state_id
+     WHERE l.campus_id = ? AND l.is_active = 1 AND d.is_active = 1 AND s.is_active = 1 AND l.name LIKE ?
+     ORDER BY (l.name LIKE ?) DESC, l.name LIMIT 30`,
+    [campusId, like, prefix],
+  );
+  return rows;
+}
+
 // Every active locality that has this pincode, with its district and state: typing a pincode on the registration form fills the rest of the
 // address from these. A pincode belongs to one district, but the rows are returned as they are (nothing is guessed). Bounded.
 export async function listActiveLocalitiesByPincode(campusId, pincode, conn = db) {

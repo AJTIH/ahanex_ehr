@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useState } from "react";
 import Link from "next/link";
-import { CalendarCheck, CalendarPlus, UserPlus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, CalendarCheck, CalendarPlus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CheckInDialog } from "./check-in-dialog";
 
@@ -22,6 +23,7 @@ export function useDesk() {
 export function DeskPanel({ mode, list, children, canRegister = true, canRevisit = true, canCheckIn = false, startOpen = false }) {
   const [open, setOpen] = useState(startOpen);
   const [appointmentsOpen, setAppointmentsOpen] = useState(false);
+  const router = useRouter();
 
   if (open) {
     return (
@@ -61,6 +63,9 @@ export function DeskPanel({ mode, list, children, canRegister = true, canRevisit
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button type="button" variant="outline" className="mr-auto" onClick={() => router.back()}>
+          <ArrowLeft /> Back
+        </Button>
         {canCheckIn && (
           <Button type="button" variant="outline" onClick={() => setAppointmentsOpen(true)}>
             <CalendarCheck /> Appointment

@@ -60,6 +60,7 @@ export function DepartmentForm({ department, options, readOnly = false }) {
       name: department?.name ?? "",
       description: department?.description ?? "",
       costCentre: department?.cost_centre ?? "",
+      isStockable: department ? Boolean(Number(department.is_stockable)) : false,
       parentDepartmentId: department?.parent_department_id == null ? null : Number(department.parent_department_id),
       headUserId: department?.head_user_id == null ? null : Number(department.head_user_id),
       isActive: department ? Boolean(Number(department.is_active)) : true,
@@ -85,6 +86,7 @@ export function DepartmentForm({ department, options, readOnly = false }) {
           name: data.name,
           description: data.description ?? "",
           costCentre: data.costCentre ?? "",
+          isStockable: Boolean(data.isStockable),
           parentDepartmentId: data.parentDepartmentId ?? null,
           headUserId: data.headUserId ?? null,
         };
@@ -215,6 +217,19 @@ export function DepartmentForm({ department, options, readOnly = false }) {
             <Input id="costCentre" {...register("costCentre")} disabled={readOnly} placeholder="Optional" aria-invalid={Boolean(errors.costCentre)} />
             <FieldError className="text-xs" errors={[errors.costCentre]} />
           </Field>
+          <Controller
+            control={control}
+            name="isStockable"
+            render={({ field }) => (
+              <Field className="gap-1 self-end" data-disabled={readOnly}>
+                <Field orientation="horizontal" data-disabled={readOnly}>
+                  <Checkbox id="isStockable" checked={Boolean(field.value)} onCheckedChange={(checked) => field.onChange(checked === true)} disabled={readOnly} />
+                  <FieldLabel htmlFor="isStockable" className="text-xs font-normal">Stockable</FieldLabel>
+                </Field>
+                <FieldDescription className="text-xs">Keeps its own stock, separate from the central store. Stock reaches it by issuing from the central store.</FieldDescription>
+              </Field>
+            )}
+          />
           {isEdit && (
             <Controller
               control={control}

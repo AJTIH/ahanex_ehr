@@ -39,10 +39,6 @@ export default async function VisitRegistrationPage({ searchParams }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <header className="flex flex-col gap-0.5">
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Visit registration</h1>
-        <p className="text-sm text-muted-foreground">Today&apos;s visited patients. Choose Revisit to find a patient by UHID and book another visit.</p>
-      </header>
       <DeskPanel
         key={checkIn?.id ?? "none"}
         mode="visit"

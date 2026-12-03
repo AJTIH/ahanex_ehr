@@ -153,7 +153,7 @@ describe("PatientForm — register with the first consultation", () => {
     expect(await within(receipt).findByTestId("receipt-pdf")).toBeTruthy();
     expect(fetch).toHaveBeenCalledWith("/api/visits/21/receipt", { credentials: "same-origin" });
     expect(push).not.toHaveBeenCalled();
-    await user.click(within(receipt).getByRole("button", { name: "Close" }));
+    await user.click(within(receipt).getAllByRole("button", { name: "Close" }).find((b) => b.getAttribute("data-slot") !== "dialog-close"));
     expect(push).toHaveBeenCalledWith("/clinic/registration");
     expect(push).not.toHaveBeenCalledWith(expect.stringContaining("/clinic/patients/9"));
     expect(notifySaved).toHaveBeenCalledWith({ entity: "patient", name: "UH0000009 · token 13", isEdit: false });

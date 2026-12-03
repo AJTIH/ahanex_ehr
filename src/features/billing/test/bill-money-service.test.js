@@ -8,6 +8,7 @@ vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransact
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
 vi.mock("@/features/numbering-series/services/numberingService", () => ({ numberingService: { issue: vi.fn() } }));
 vi.mock("@/features/patient/repositories/patientRepository", () => ({ getPatientById: vi.fn() }));
+vi.mock("@/features/consultation/services/consultationService", () => ({ consultationService: { pendingProcedureRequests: vi.fn(async () => []), claimProcedureRequests: vi.fn() } }));
 vi.mock("@/features/procedure/repositories/procedureRepository", () => ({ listProcedures: vi.fn(), getProceduresForBill: vi.fn() }));
 vi.mock("@/features/billing/repositories/billRepository", () => ({
   insertBill: vi.fn(),

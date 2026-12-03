@@ -19,7 +19,7 @@ const PAYMENT_BADGE = {
 
 // The visits of one patient, newest first: when, with whom, the token or time, what it cost and how much of it is paid. A booked visit can be
 // cancelled (its place is freed). `visits` come from visitService.listForPatient.
-export function PatientVisitsPanel({ patientId, visits, canBook, canCancel, canRefund }) {
+export function PatientVisitsPanel({ patientId, visits, canBook, canCancel, canRefund, canSummary = false }) {
   return (
     <Card>
       <CardHeader className="border-b">
@@ -71,7 +71,14 @@ export function PatientVisitsPanel({ patientId, visits, canBook, canCancel, canR
                   <TableCell className="font-mono text-xs">{v.tokenNo ? `Token ${v.tokenNo}` : `${v.slotStart}–${v.slotEnd}`}</TableCell>
                   <TableCell className="text-right font-mono">{formatRupees(v.totalAmount)}</TableCell>
                   <TableCell>{PAYMENT_BADGE[v.paymentStatus]}</TableCell>
-                  <TableCell>{canCancel && v.status === "BOOKED" && <CancelVisitDialog visit={{ id: v.id, visitNo: v.visitNo, refundable: v.refundable, registrationFee: v.registrationFee }} canRefund={canRefund} />}</TableCell>
+                  <TableCell>
+                    {canSummary && v.status === "COMPLETED" && (
+                      <Link href={`/clinic/consultations/${v.id}/summary?from=patient`} className="mr-2 text-xs text-primary underline-offset-2 hover:underline">
+                        Summary
+                      </Link>
+                    )}
+                    {canCancel && v.status === "BOOKED" && <CancelVisitDialog visit={{ id: v.id, visitNo: v.visitNo, refundable: v.refundable, registrationFee: v.registrationFee }} canRefund={canRefund} />}
+                  </TableCell>
                 </TableRow>
               ))
             )}

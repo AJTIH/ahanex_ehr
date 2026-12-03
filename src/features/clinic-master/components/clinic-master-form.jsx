@@ -48,6 +48,7 @@ export function ClinicMasterForm({ masterKey, record, departments = [], speciali
       flag: record ? Boolean(Number(record.flag)) : false,
       departmentId: record?.department_id ? String(record.department_id) : "",
       specialityId: record?.speciality_id ? String(record.speciality_id) : "",
+      amount: record?.amount == null ? "" : String(Number(record.amount)),
       isActive: record ? Boolean(Number(record.is_active)) : true,
     },
   });
@@ -72,6 +73,7 @@ export function ClinicMasterForm({ masterKey, record, departments = [], speciali
           flag: data.flag,
           departmentId: data.departmentId ? Number(data.departmentId) : null,
           specialityId: data.specialityId ? Number(data.specialityId) : null,
+          amount: data.amount ?? "",
         };
         if (isEdit) await unwrapAction(updateClinicMasterAction(master.key, record.id, { ...payload, isActive: data.isActive }));
         else await unwrapAction(createClinicMasterAction(master.key, payload));
@@ -170,6 +172,14 @@ export function ClinicMasterForm({ masterKey, record, departments = [], speciali
                 </Field>
               )}
             />
+          )}
+          {master.amount && (
+            <Field className="gap-1 sm:col-span-2" data-invalid={Boolean(errors.amount)}>
+              <FieldLabel htmlFor="amount" className="text-xs">{master.amount.label}</FieldLabel>
+              <Input id="amount" inputMode="decimal" {...register("amount")} disabled={readOnly} placeholder={master.amount.placeholder} autoComplete="off" aria-invalid={Boolean(errors.amount)} />
+              <FieldDescription className="text-xs">{master.amount.help}</FieldDescription>
+              <FieldError className="text-xs" errors={[errors.amount]} />
+            </Field>
           )}
           {master.flag && (
             <Controller

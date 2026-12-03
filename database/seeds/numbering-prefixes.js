@@ -8,6 +8,9 @@ export const DEFAULT_PREFIXES = [
   ["REFUND", "RF"],
   ["GOODS_RECEIPT", "GR"],
   ["PHARMACY_SALE", "PS"],
+  ["IP_ADMISSION", "IP"],
+  ["IP_BILL", "IB"],
+  ["IP_FINAL_BILL", "FB"],
 ];
 
 export async function seedNumberingPrefixes(conn, campusId) {

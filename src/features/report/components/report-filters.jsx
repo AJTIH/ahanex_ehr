@@ -10,7 +10,7 @@ import { reportsPath } from "../constants/report-constants";
 
 // The date range of a report and the download. Showing sets the query string (the page reads it); Download is a plain link to the export
 // endpoint for the same range, which checks the export right itself.   reportKey, from, to, canExport
-export function ReportFilters({ reportKey, from, to, canExport }) {
+export function ReportFilters({ reportKey, from, to, canExport, basePath = reportsPath, exportBase = "/api/reports" }) {
   const router = useRouter();
   const [start, setStart] = useState(from);
   const [end, setEnd] = useState(to);
@@ -20,7 +20,7 @@ export function ReportFilters({ reportKey, from, to, canExport }) {
     const query = new URLSearchParams();
     if (start) query.set("from", start);
     if (end) query.set("to", end);
-    router.push(`${reportsPath}/${reportKey}?${query.toString()}`);
+    router.push(`${basePath}/${reportKey}?${query.toString()}`);
   }
 
   return (
@@ -36,7 +36,7 @@ export function ReportFilters({ reportKey, from, to, canExport }) {
       <Button type="submit">Show</Button>
       {canExport && (
         <Button asChild variant="outline">
-          <a href={`/api/reports/${reportKey}/export?from=${from ?? ""}&to=${to ?? ""}`} download>
+          <a href={`${exportBase}/${reportKey}/export?from=${from ?? ""}&to=${to ?? ""}`} download>
             <Download /> Download CSV
           </a>
         </Button>

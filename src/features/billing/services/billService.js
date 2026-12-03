@@ -6,6 +6,7 @@ import { AppError, errors, isDuplicateEntryError } from "@/lib/errors";
 import { auditService } from "@/services/auditService";
 import { numberingService } from "@/features/numbering-series/services/numberingService";
 import * as patientRepository from "@/features/patient/repositories/patientRepository";
+import { consultationService } from "@/features/consultation/services/consultationService";
 import * as procedureRepository from "@/features/procedure/repositories/procedureRepository";
 import { todayInClinic } from "@/features/consultation-fee/rules/fee-rules";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
@@ -79,6 +80,8 @@ export const billService = {
         minAmount: p.minAmount,
         maxAmount: p.maxAmount,
       })),
+      pending: hasPermission(actor, "BILL.PENDING.VIEW") ? await consultationService.pendingProcedureRequests(actor) : [],
+      canPrint: hasPermission(actor, "BILL.PRINT"),
       canDiscount: hasPermission(actor, "BILL.DISCOUNT.ADD"),
       canTakePayments: hasPermission(actor, "BILL.PAYMENT.ADD"),
     };
@@ -120,6 +123,7 @@ export const billService = {
     if (hasDiscount) await requirePermission(actor, "BILL.DISCOUNT.ADD");
     if (data.payments.length > 0) await requirePermission(actor, "BILL.PAYMENT.ADD");
 
+    if (data.patientId === null && data.lines.some((l) => l.requestIds.length > 0)) throw errors.validation("Procedure requests can only be billed to the registered patient.");
     if (data.patientId !== null) {
       const patient = await patientRepository.getPatientById(data.patientId);
       if (!patient || patient.campusId !== Number(actor.activeCampusId)) throw errors.validation("Patient not found.");
@@ -165,7 +169,7 @@ export const billService = {
         for (const [index, line] of data.lines.entries()) {
           const procedure = byId.get(line.procedureId);
           const w = worked.lines[index];
-          await billRepository.insertLine(
+          const lineId = await billRepository.insertLine(
             {
               billId,
               lineNo: index + 1,
@@ -183,6 +187,7 @@ export const billService = {
             },
             conn,
           );
+          if (line.requestIds.length > 0) await consultationService.claimProcedureRequests(actor, conn, { patientId: data.patientId, procedureId: procedure.id, requestIds: line.requestIds, billLineId: lineId });
         }
         // The audit row names the bill and the money, never the patient's details.
         await audit(actor, conn, {
@@ -195,6 +200,7 @@ export const billService = {
             patientId: data.patientId,
             direct: data.patientId === null,
             lineCount: data.lines.length,
+            requestCount: data.lines.reduce((t, l) => t + l.requestIds.length, 0),
             grossAmount: worked.gross,
             lineDiscountTotal: worked.lineDiscountTotal,
             billDiscountAmount: worked.billDiscount,

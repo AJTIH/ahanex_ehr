@@ -24,7 +24,7 @@ export const MOVE_KINDS = {
 };
 export const MOVE_KIND_VALUES = Object.keys(MOVE_KINDS);
 
-export const MOVEMENT_LABELS = { RECEIPT: "Received", ISSUE: "Issued", ADJUST_IN: "Adjusted up", ADJUST_OUT: "Adjusted down", SALE: "Sold", SALE_RETURN: "Sale returned" };
+export const MOVEMENT_LABELS = { RECEIPT: "Received", ISSUE: "Issued", ADJUST_IN: "Adjusted up", ADJUST_OUT: "Adjusted down", SALE: "Sold", SALE_RETURN: "Sale returned", IP_ISSUE: "Issued to a patient (IP)", IP_RETURN: "Returned from a patient (IP)" };
 
 export const paths = {
   items: "/clinic/masters/items",

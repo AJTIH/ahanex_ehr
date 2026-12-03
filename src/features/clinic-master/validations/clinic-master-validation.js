@@ -17,6 +17,17 @@ const departmentId = z.preprocess((v) => (v === "" || v === null ? undefined : v
 // `specialityId` is the same for the speciality link of a master that has one (Specializations).
 const specialityId = z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().int().positive().optional()).transform((v) => v ?? null);
 
-export const createClinicMasterSchema = z.object({ code, name, flag: z.boolean(), departmentId, specialityId });
+// `amount` is the number of a master that has one (Frequencies: units per day): blank = none, otherwise above 0 and at most 99.99, two decimals at most.
+const amount = z.preprocess(
+  (v) => (v === "" || v === undefined || v === null ? null : typeof v === "string" ? Number(v.trim().replace(",", ".")) : v),
+  z
+    .number({ error: "Enter a number, for example 1.5." })
+    .gt(0, "Enter a number above 0.")
+    .max(99.99, "Keep it at 99.99 or less.")
+    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-9, "Use two decimal places at most.")
+    .nullable(),
+);
 
-export const updateClinicMasterSchema = z.object({ code, name, flag: z.boolean(), departmentId, specialityId, isActive: z.boolean() });
+export const createClinicMasterSchema = z.object({ code, name, flag: z.boolean(), departmentId, specialityId, amount });
+
+export const updateClinicMasterSchema = z.object({ code, name, flag: z.boolean(), departmentId, specialityId, amount, isActive: z.boolean() });

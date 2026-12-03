@@ -34,3 +34,12 @@ export function makeActor({ id = 10, permissions = [], campusId = CAMPUS_ID, els
 // write and the audit row used the same transaction.
 export const TX = { tx: true };
 export const fakeWithTransaction = async (callback) => callback(TX);
+
+// The same actor with more rights at the campus: for an operation that needs two rights (for example a download needs the view right as well as the export
+// right). The right under test is NOT added, so the "refuses without it" cases still mean what they say.
+export function grantAlso(actor, codes) {
+  if (!actor) return actor;
+  const permissions = new Map(actor.permissions);
+  permissions.set(actor.activeCampusId, new Set([...(permissions.get(actor.activeCampusId) ?? []), ...codes]));
+  return { ...actor, permissions };
+}

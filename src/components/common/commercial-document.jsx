@@ -20,7 +20,7 @@ export function CommercialDocument({ doc }) {
   const t = doc.totals;
   const anyDiscount = doc.lines.some((l) => hasMoney(l.discount));
   return (
-    <PrintSheet campusName={doc.campusName} title={doc.title} number={doc.number} dateText={dmy(doc.date)} backHref={doc.backHref} backLabel={doc.backLabel} status={doc.cancelled ? "Cancelled" : null}>
+    <PrintSheet campusName={doc.campusName} title={doc.title} number={doc.number} dateText={dmy(doc.date)} backHref={doc.backHref} backLabel={doc.backLabel} status={doc.cancelled ? "Cancelled" : null} canPrint={doc.canPrint !== false}>
       <PrintFacts facts={doc.party} />
 
       <table className="w-full border-collapse text-sm">

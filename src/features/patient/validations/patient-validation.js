@@ -191,6 +191,9 @@ export const addressDistrictSchema = z.object({ state: z.string().trim().min(1).
 // A pincode typed in the address box (the same rule as the address itself: 6 digits, not starting with 0).
 export const addressPincodeSchema = z.object({ pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a 6 digit pincode.") });
 
+// A city / town typed in the address box (at least 2 characters).
+export const addressCitySearchSchema = z.object({ q: z.string().trim().min(2).max(100) });
+
 // The live duplicate panel only needs these.
 export const duplicateCheckSchema = z
   .object({

@@ -84,19 +84,19 @@ describe("profileAlerts", () => {
 
 describe("ProfileActivityRail", () => {
   it("says so when nothing needs attention", () => {
-    render(<ProfileActivityRail profile={profileOf()} />);
+    render(<ProfileActivityRail today={TODAY} profile={profileOf()} />);
     expect(screen.getByText("Nothing needs attention.")).toBeTruthy();
   });
 
   it("shows the places for tasks, notifications and monthly performance without any invented numbers", () => {
-    render(<ProfileActivityRail profile={profileOf()} />);
+    render(<ProfileActivityRail today={TODAY} profile={profileOf()} />);
     for (const title of ["Tasks", "Notifications", "Monthly performance"]) expect(screen.getByText(title)).toBeTruthy();
     expect(screen.getByText("Coming with the task engine")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/\d+ (pending|overdue)/i);
   });
 
   it("an alert with a card to go to is a link to it", () => {
-    render(<ProfileActivityRail profile={profileOf({ verification: { required: true, status: "PENDING" } })} />);
+    render(<ProfileActivityRail today={TODAY} profile={profileOf({ verification: { required: true, status: "PENDING" } })} />);
     expect(screen.getByRole("link", { name: "Background verification is pending" }).getAttribute("href")).toBe("#verification");
   });
 });
@@ -125,7 +125,7 @@ describe("recent changes", () => {
       { id: 2, summary: "Profile: bank details saved", at: "2026-11-22T11:00:00.000Z", actor: "Anu Admin" },
       { id: 1, summary: "Profile: relative added", at: "2026-11-20T10:00:00.000Z", actor: "System" },
     ];
-    const { unmount } = render(<ProfileActivityRail profile={profileOf()} changes={changes} />);
+    const { unmount } = render(<ProfileActivityRail today={TODAY} profile={profileOf()} changes={changes} />);
     expect(screen.getByText("Recent changes")).toBeTruthy();
     expect(screen.getByText("Bank details saved")).toBeTruthy();
     expect(screen.getByText("Relative added")).toBeTruthy();
@@ -133,7 +133,7 @@ describe("recent changes", () => {
     const items = screen.getAllByRole("listitem").map((item) => item.textContent);
     expect(items.findIndex((text) => text.includes("Bank details saved"))).toBeLessThan(items.findIndex((text) => text.includes("Relative added")));
     unmount();
-    render(<ProfileActivityRail profile={profileOf()} changes={[]} />);
+    render(<ProfileActivityRail today={TODAY} profile={profileOf()} changes={[]} />);
     expect(screen.getByText("No changes recorded yet.")).toBeTruthy();
   });
 });
@@ -216,11 +216,11 @@ describe("quickActions", () => {
 
   it("the rail shows them as links under Quick actions, and omits the heading when there are none", () => {
     const actions = quickActions({ profile: profileOf(), probation: null, employeeId: 41, today: TODAY, can: CAN });
-    const { unmount } = render(<ProfileActivityRail profile={profileOf()} actions={actions} />);
+    const { unmount } = render(<ProfileActivityRail today={TODAY} profile={profileOf()} actions={actions} />);
     expect(screen.getByText("Quick actions")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Open the employee record/ }).getAttribute("href")).toBe("/hr/employees/41/edit");
     unmount();
-    render(<ProfileActivityRail profile={profileOf()} actions={[]} />);
+    render(<ProfileActivityRail today={TODAY} profile={profileOf()} actions={[]} />);
     expect(screen.queryByText("Quick actions")).toBeNull();
   });
 });

@@ -84,6 +84,84 @@ export async function insertAdjustment(d, conn = db) {
   return result.insertId;
 }
 
+// ---- department stock (a stockable department keeps its own stock, by batch) ----
+
+// The active stockable departments of the campus: [{ id, code, name, organizationName }].
+export async function listStockableDepartments(campusId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT d.id, d.code, d.name, o.name AS organization_name
+       FROM departments d JOIN organizations o ON o.id = d.organization_id
+      WHERE o.campus_id = ? AND d.is_stockable = 1 AND d.is_active = 1 ORDER BY d.name LIMIT 200`,
+    [campusId],
+  );
+  return rows.map((r) => ({ id: Number(r.id), code: r.code, name: r.name, organizationName: r.organization_name }));
+}
+
+// One stockable, active department of the campus (or null).
+export async function getStockableDepartment(campusId, id, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT d.id, d.code, d.name FROM departments d JOIN organizations o ON o.id = d.organization_id
+      WHERE d.id = ? AND o.campus_id = ? AND d.is_stockable = 1 AND d.is_active = 1 LIMIT 1`,
+    [id, campusId],
+  );
+  return rows[0] ? { id: Number(rows[0].id), code: rows[0].code, name: rows[0].name } : null;
+}
+
+// Adds to a department's quantity of a batch (creating the row when new) and returns the new quantity. Locked for the rest of the transaction.
+export async function addDepartmentStock({ campusId, departmentId, batchId, quantity }, conn = db) {
+  await conn.execute(
+    `INSERT INTO department_stock (campus_id, department_id, batch_id, qty_on_hand) VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE qty_on_hand = qty_on_hand + VALUES(qty_on_hand)`,
+    [campusId, departmentId, batchId, quantity],
+  );
+  const [rows] = await conn.execute("SELECT qty_on_hand FROM department_stock WHERE department_id = ? AND batch_id = ? FOR UPDATE", [departmentId, batchId]);
+  return Number(rows[0].qty_on_hand);
+}
+
+export async function insertDepartmentLedger(d, conn = db) {
+  const [result] = await conn.execute(
+    `INSERT INTO department_stock_ledger (campus_id, department_id, item_id, batch_id, movement_type, quantity, balance_after, source_type, source_id, reason, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.campusId, d.departmentId, d.itemId, d.batchId, d.movementType, d.quantity, d.balanceAfter, d.sourceType, d.sourceId, d.reason, d.createdBy],
+  );
+  return result.insertId;
+}
+
+// The batches a department holds (quantity above 0), for one department or all stockable ones. Bounded.
+export async function listDepartmentStock(campusId, departmentId = null, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT ds.department_id, d.name AS department_name, ds.batch_id, ds.qty_on_hand, b.batch_no, b.expiry_date, b.unit_cost, b.mrp,
+            i.id AS item_id, i.code AS item_code, i.name AS item_name, i.unit
+       FROM department_stock ds
+       JOIN departments d ON d.id = ds.department_id
+       JOIN stock_batches b ON b.id = ds.batch_id
+       JOIN items i ON i.id = b.item_id
+      WHERE ds.campus_id = ? AND ds.qty_on_hand > 0 ${departmentId ? "AND ds.department_id = ?" : ""}
+      ORDER BY d.name, i.name, b.expiry_date, b.batch_no LIMIT ${BATCH_LIMIT}`,
+    departmentId ? [campusId, departmentId] : [campusId],
+  );
+  return rows.map((r) => ({
+    departmentId: Number(r.department_id),
+    departmentName: r.department_name,
+    batchId: Number(r.batch_id),
+    qtyOnHand: Number(r.qty_on_hand),
+    batchNo: r.batch_no,
+    expiryDate: r.expiry_date == null ? null : r.expiry_date instanceof Date ? r.expiry_date.toISOString().slice(0, 10) : String(r.expiry_date).slice(0, 10),
+    unitCost: String(r.unit_cost),
+    mrp: String(r.mrp),
+    itemId: Number(r.item_id),
+    itemCode: r.item_code,
+    itemName: r.item_name,
+    unit: r.unit,
+  }));
+}
+
+// Does a department hold any stock? (a stockable department that does cannot be switched off or deactivated)
+export async function departmentHoldsStock(departmentId, conn = db) {
+  const [rows] = await conn.execute("SELECT 1 FROM department_stock WHERE department_id = ? AND qty_on_hand > 0 LIMIT 1", [departmentId]);
+  return rows.length > 0;
+}
+
 // The ledger, newest first, for a date range (and an item when given). Bounded by date and by LIMIT.
 export async function listLedger(campusId, { itemId = null, from, to }, conn = db) {
   const [rows] = await conn.execute(

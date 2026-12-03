@@ -7,6 +7,7 @@ const LIST_LIMIT = 1000; // bounded list (rule 16)
 // A master with a `department` link also returns the department's id and name.
 const columns = (master) =>
   `m.id, m.campus_id, m.code, m.name, ${master.flag ? `m.${master.flag.column}` : "0"} AS flag, m.is_active` +
+  (master.amount ? `, m.${master.amount.column} AS amount` : "") +
   (master.department ? `, m.${master.department.column} AS department_id, dp.name AS department_name` : "") +
   (master.speciality ? `, m.${master.speciality.column} AS speciality_id, sp.name AS speciality_name` : "");
 const from = (master) =>
@@ -51,6 +52,10 @@ export async function insertRow(master, d, conn = db) {
     names.push(master.speciality.column);
     values.push(d.specialityId ?? null);
   }
+  if (master.amount) {
+    names.push(master.amount.column);
+    values.push(d.amount ?? null);
+  }
   names.push("created_by");
   values.push(d.createdBy);
   const [result] = await conn.execute(`INSERT INTO ${master.table} (${names.join(", ")}) VALUES (${names.map(() => "?").join(", ")})`, values);
@@ -71,6 +76,10 @@ export async function updateRow(master, id, d, conn = db) {
   if (master.speciality) {
     sets.push(`${master.speciality.column} = ?`);
     values.push(d.specialityId ?? null);
+  }
+  if (master.amount) {
+    sets.push(`${master.amount.column} = ?`);
+    values.push(d.amount ?? null);
   }
   sets.push("is_active = ?", "updated_by = ?");
   values.push(d.isActive ? 1 : 0, d.updatedBy, id);

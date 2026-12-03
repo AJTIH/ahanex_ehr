@@ -120,7 +120,7 @@ describe("NewVisitForm", () => {
     const receipt = await screen.findByTestId("visit-receipt");
     expect(await within(receipt).findByTestId("receipt-pdf")).toBeTruthy();
     expect(push).not.toHaveBeenCalled();
-    await user.click(within(receipt).getByRole("button", { name: "Close" }));
+    await user.click(within(receipt).getAllByRole("button", { name: "Close" }).find((b) => b.getAttribute("data-slot") !== "dialog-close"));
     expect(push).toHaveBeenCalledWith("/clinic/patients/7?tab=visits");
     expect(notifySaved).toHaveBeenCalledWith({ entity: "visit", name: "OP0000001 · token 13", isEdit: false });
   });

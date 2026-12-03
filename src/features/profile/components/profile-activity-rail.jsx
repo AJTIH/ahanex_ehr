@@ -159,8 +159,8 @@ const COMING = [
 // Server component. profile: profileService.get(...); probation: probationService.get(...) result or null;
 // changes: profileActivityService.recentChanges(...) ([{ id, summary, at, actor }], newest first);
 // actions: quickActions(...) ([{ key, label, hint, href, icon }]).
-export function ProfileActivityRail({ profile, probation = null, changes = [], actions = [], className = "" }) {
-  const alerts = profileAlerts(profile, probation);
+export function ProfileActivityRail({ profile, probation = null, changes = [], actions = [], className = "", today = undefined }) {
+  const alerts = profileAlerts(profile, probation, today);
   return (
     <aside aria-label="Activity" className={`flex flex-col gap-5 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-foreground/10 ${className}`}>
       <section aria-labelledby="rail-attention" className="flex flex-col gap-2">

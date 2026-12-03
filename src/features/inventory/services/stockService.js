@@ -88,6 +88,32 @@ export const stockService = {
     return balance;
   },
 
+  // Takes `quantity` out of a batch that lockBatches() returned, for medicine issued to an admitted patient, with its ledger row.
+  async issueToAdmission(conn, actor, { batch, quantity, issueId, ipNo }) {
+    if (expiryState(batch.expiryDate, todayInClinic()) === "EXPIRED") throw errors.validation(`Batch ${batch.batchNo} of ${batch.itemName} has expired and cannot be issued.`);
+    if (quantity > batch.qtyOnHand) throw errors.validation(`${batch.itemName}, batch ${batch.batchNo}: only ${batch.qtyOnHand} ${batch.unit} is available.`);
+    const balance = batch.qtyOnHand - quantity;
+    await stockRepository.setBatchQuantity(batch.id, balance, conn);
+    await stockRepository.insertLedger(
+      { campusId: actor.activeCampusId, itemId: batch.itemId, batchId: batch.id, movementType: "IP_ISSUE", quantity: -quantity, balanceAfter: balance, sourceType: "IP_MEDICINE", sourceId: issueId, reason: `Issued to ${ipNo}`, createdBy: actor.id },
+      conn,
+    );
+    return balance;
+  },
+
+  // Puts unused medicine returned from an admitted patient back into the batch it came from, with its ledger row.
+  async returnFromAdmission(conn, actor, { batchId, quantity, issueId, ipNo }) {
+    const batch = await stockRepository.getBatchForUpdate(batchId, conn);
+    if (!batch || batch.campusId !== Number(actor.activeCampusId)) throw batchNotFound();
+    const balance = batch.qtyOnHand + quantity;
+    await stockRepository.setBatchQuantity(batch.id, balance, conn);
+    await stockRepository.insertLedger(
+      { campusId: actor.activeCampusId, itemId: batch.itemId, batchId: batch.id, movementType: "IP_RETURN", quantity, balanceAfter: balance, sourceType: "IP_MEDICINE", sourceId: issueId, reason: `Returned from ${ipNo}`, createdBy: actor.id },
+      conn,
+    );
+    return balance;
+  },
+
   // Items with their totals, low-stock flag and nearest expiry, plus the batches with stock, each marked OK / NEAR / EXPIRED / NONE.
   async overview(actor) {
     await requirePermission(actor, "INV.STOCK.VIEW");
@@ -117,6 +143,29 @@ export const stockService = {
     return items.map((i) => ({ id: i.id, code: i.code, name: i.name }));
   },
 
+  // Does a department hold any stock? (the department service asks before it switches Stockable off or deactivates one)
+  async departmentHoldsStock(departmentId) {
+    return stockRepository.departmentHoldsStock(departmentId);
+  },
+
+  // The stock each stockable department holds, batch by batch, for the Department stock page (one department when `departmentId` is given).
+  async departmentStock(actor, { departmentId = null } = {}) {
+    await requirePermission(actor, "INV.DEPTSTOCK.VIEW");
+    const today = todayInClinic();
+    const [departments, rows] = await Promise.all([
+      stockRepository.listStockableDepartments(actor.activeCampusId),
+      stockRepository.listDepartmentStock(actor.activeCampusId, departmentId ? Number(departmentId) : null),
+    ]);
+    const batches = rows.map((b) => ({ ...b, expiryState: expiryState(b.expiryDate, today), value: fromPaise(b.qtyOnHand * toPaise(b.unitCost)) }));
+    return { today, departments, batches };
+  },
+
+  // The stockable departments an issue can go to (for the Move dialog of the stock page).
+  async issueTargets(actor) {
+    await requirePermission(actor, "INV.ISSUE.ADD");
+    return stockRepository.listStockableDepartments(actor.activeCampusId);
+  },
+
   // Issue for use, adjust up, adjust down. Each kind has its own right (authorization), a reason is required, and the quantity taken out
   // may not pass what the batch holds. An expired batch cannot be issued (it can be written off with "Adjust down").
   async move(actor, input) {
@@ -131,6 +180,13 @@ export const stockService = {
       }
       if (kind.sign < 0 && data.quantity > batch.qtyOnHand) throw errors.validation(`Only ${batch.qtyOnHand} ${batch.unit} is in this batch.`);
       const balance = batch.qtyOnHand + kind.sign * data.quantity;
+      // Only an issue can go to a department, and only to a stockable, active one of this campus.
+      let department = null;
+      if (data.departmentId !== null) {
+        if (data.kind !== "ISSUE") throw errors.validation("Only an issue can go to a department.");
+        department = await stockRepository.getStockableDepartment(actor.activeCampusId, data.departmentId, conn);
+        if (!department) throw errors.validation("Choose a stockable department of this campus.");
+      }
 
       const adjustmentId = await stockRepository.insertAdjustment({ campusId: actor.activeCampusId, itemId: batch.itemId, batchId: batch.id, kind: data.kind, quantity: data.quantity, reason: data.reason, createdBy: actor.id }, conn);
       await stockRepository.setBatchQuantity(batch.id, balance, conn);
@@ -149,12 +205,31 @@ export const stockService = {
         },
         conn,
       );
+      if (department) {
+        const deptBalance = await stockRepository.addDepartmentStock({ campusId: actor.activeCampusId, departmentId: department.id, batchId: batch.id, quantity: data.quantity }, conn);
+        await stockRepository.insertDepartmentLedger(
+          {
+            campusId: actor.activeCampusId,
+            departmentId: department.id,
+            itemId: batch.itemId,
+            batchId: batch.id,
+            movementType: "TRANSFER_IN",
+            quantity: data.quantity,
+            balanceAfter: deptBalance,
+            sourceType: "STOCK_ADJUSTMENT",
+            sourceId: adjustmentId,
+            reason: data.reason,
+            createdBy: actor.id,
+          },
+          conn,
+        );
+      }
       await audit(actor, conn, {
         eventType: `STOCK_${data.kind}`,
         entityType: "stock_adjustments",
         entityId: adjustmentId,
-        summary: `${kind.label}: ${data.quantity} ${batch.unit} of ${batch.itemCode} batch ${batch.batchNo}`,
-        newValues: { itemId: batch.itemId, batchId: batch.id, kind: data.kind, quantity: data.quantity, balanceAfter: balance, reason: data.reason },
+        summary: `${kind.label}: ${data.quantity} ${batch.unit} of ${batch.itemCode} batch ${batch.batchNo}${department ? ` to department ${department.code}` : ""}`,
+        newValues: { itemId: batch.itemId, batchId: batch.id, kind: data.kind, quantity: data.quantity, balanceAfter: balance, reason: data.reason, departmentId: department?.id ?? null },
       });
       return { adjustmentId, balance };
     });

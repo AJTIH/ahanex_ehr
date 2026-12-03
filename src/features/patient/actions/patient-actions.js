@@ -51,6 +51,11 @@ export async function addressPincodeAction(data) {
   return runAction((actor) => patientService.localitiesByPincode(actor, data));
 }
 
+// Cities / towns matching typed text, with pincode, district and state (read-only).
+export async function addressCitySearchAction(data) {
+  return runAction((actor) => patientService.searchLocalities(actor, data));
+}
+
 // The record page. Each revalidates the patient's own page and the list.
 function revalidateRecord(id) {
   revalidatePath(`/clinic/patients/${id}`);

@@ -2,7 +2,7 @@ import { forbidden, notFound } from "next/navigation";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PrintFacts, PrintSheet } from "@/components/common/print-sheet";
-import { requirePagePermission, requireUser } from "@/lib/auth";
+import { hasPermission, requirePagePermission, requireUser } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { patientService } from "@/features/patient/services/patientService";
@@ -33,16 +33,19 @@ export default async function VisitSlipPage({ params }) {
   const { patient } = record;
   const cancelled = visit.status === "CANCELLED";
   const hasReg = Number(visit.registrationFee) > 0;
+  const canPrint = hasPermission(actor, "VISIT.PRINT");
 
   return (
-    <PrintSheet campusName={campusNameOf(actor)} title="Visit slip and receipt" number={visit.visitNo} dateText={dmy(visit.visitDate)} backHref={`/clinic/patients/${patient.id}`} backLabel="Back to the patient" status={cancelled ? "Cancelled" : null}>
-      <div className="flex justify-end print:hidden">
-        <Button asChild variant="outline" size="sm">
-          <a href={`/api/visits/${visit.id}/receipt`} target="_blank" rel="noreferrer">
-            <FileText /> Receipt PDF
-          </a>
-        </Button>
-      </div>
+    <PrintSheet campusName={campusNameOf(actor)} title="Visit slip and receipt" number={visit.visitNo} dateText={dmy(visit.visitDate)} backHref={`/clinic/patients/${patient.id}`} backLabel="Back to the patient" status={cancelled ? "Cancelled" : null} canPrint={canPrint}>
+      {canPrint && (
+        <div className="flex justify-end print:hidden">
+          <Button asChild variant="outline" size="sm">
+            <a href={`/api/visits/${visit.id}/receipt`} target="_blank" rel="noreferrer">
+              <FileText /> Receipt PDF
+            </a>
+          </Button>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border p-4">
         <div className="flex flex-col">
           <span className="text-xs text-muted-foreground uppercase">{visit.tokenNo ? "Token" : "Time"}</span>

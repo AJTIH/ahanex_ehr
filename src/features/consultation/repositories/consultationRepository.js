@@ -89,6 +89,217 @@ export async function replacePrescriptions(consultationId, lines, conn = db) {
   }
 }
 
+// `kind`: "PROCEDURE" or "INVESTIGATION"; each kind keeps its own lines (one is replaced without touching the other).
+export async function replaceProcedures(consultationId, kind, lines, conn = db) {
+  await conn.execute("DELETE FROM consultation_procedures WHERE consultation_id = ? AND kind = ?", [consultationId, kind]);
+  for (const [index, l] of lines.entries()) {
+    await conn.execute("INSERT INTO consultation_procedures (consultation_id, kind, line_no, procedure_id, schedule, sessions, instructions) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+      consultationId,
+      kind,
+      index + 1,
+      l.procedureId,
+      l.schedule,
+      l.sessions,
+      l.instructions,
+    ]);
+  }
+}
+
+export async function listProcedures(consultationId, kind = "PROCEDURE", conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT cp.procedure_id, p.code, p.name, cp.schedule, cp.sessions, cp.instructions
+       FROM consultation_procedures cp JOIN procedures p ON p.id = cp.procedure_id
+      WHERE cp.consultation_id = ? AND cp.kind = ? ORDER BY cp.line_no LIMIT 100`,
+    [consultationId, kind],
+  );
+  return rows.map((r) => ({ procedureId: Number(r.procedure_id), code: r.code, name: r.name, schedule: r.schedule, sessions: num(r.sessions), instructions: r.instructions ?? null }));
+}
+
+// Procedure requests of completed consultations that are still to be billed: no bill line yet, or the bill they were billed on is cancelled.
+// `sinceDate` bounds the list by visit date. Bounded (rule 16).
+export async function listPendingProcedureRequests(campusId, sinceDate, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT cp.id, cp.kind, cp.procedure_id, p.code, p.name, cp.schedule, cp.sessions, cp.instructions,
+            c.patient_id, pt.uhid, pt.full_name AS patient_name, v.id AS visit_id, v.visit_date, v.visit_no, d.full_name AS doctor_name
+       FROM consultation_procedures cp
+       JOIN consultations c ON c.id = cp.consultation_id AND c.status = 'COMPLETED' AND c.campus_id = ?
+       JOIN op_visits v ON v.id = c.visit_id
+       JOIN patients pt ON pt.id = c.patient_id
+       JOIN doctors d ON d.id = c.doctor_id
+       JOIN procedures p ON p.id = cp.procedure_id
+       LEFT JOIN bill_lines bl ON bl.id = cp.bill_line_id
+       LEFT JOIN bills b ON b.id = bl.bill_id
+      WHERE (cp.bill_line_id IS NULL OR b.status <> 'ACTIVE') AND v.visit_date >= ?
+      ORDER BY v.visit_date DESC, cp.id LIMIT 300`,
+    [campusId, sinceDate],
+  );
+  return rows.map((r) => ({
+    id: Number(r.id),
+    kind: r.kind,
+    procedureId: Number(r.procedure_id),
+    procedureCode: r.code,
+    procedureName: r.name,
+    schedule: r.schedule,
+    sessions: num(r.sessions),
+    instructions: r.instructions ?? null,
+    patientId: Number(r.patient_id),
+    uhid: r.uhid,
+    patientName: r.patient_name,
+    visitId: Number(r.visit_id),
+    visitDate: isoDate(r.visit_date),
+    visitNo: r.visit_no,
+    doctorName: r.doctor_name,
+  }));
+}
+
+// Marks one request billed on a bill line. Only a request of this patient and campus, for this procedure, that is still pending; false = it is not
+// (someone billed it first, or it does not match).
+export async function claimProcedureRequest({ campusId, patientId, requestId, procedureId, billLineId }, conn = db) {
+  const [result] = await conn.execute(
+    `UPDATE consultation_procedures cp
+       JOIN consultations c ON c.id = cp.consultation_id
+       LEFT JOIN bill_lines bl ON bl.id = cp.bill_line_id
+       LEFT JOIN bills b ON b.id = bl.bill_id
+        SET cp.bill_line_id = ?
+      WHERE cp.id = ? AND cp.procedure_id = ? AND c.patient_id = ? AND c.campus_id = ? AND c.status = 'COMPLETED'
+        AND (cp.bill_line_id IS NULL OR b.status <> 'ACTIVE')`,
+    [billLineId, requestId, procedureId, patientId, campusId],
+  );
+  return result.affectedRows === 1;
+}
+
+// ---- IP admission request (one per consultation) ----
+
+export async function getAdmission(consultationId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT a.admission_type, a.priority, a.department_id, d.name AS department_name, a.bed_category, a.provisional_diagnosis, a.reason,
+            a.expected_stay_days, a.insurance_type, a.remarks, a.status
+       FROM consultation_admission_requests a LEFT JOIN departments d ON d.id = a.department_id WHERE a.consultation_id = ? LIMIT 1`,
+    [consultationId],
+  );
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    admissionType: r.admission_type,
+    priority: r.priority,
+    departmentId: r.department_id == null ? null : Number(r.department_id),
+    departmentName: r.department_name ?? null,
+    bedCategory: r.bed_category,
+    provisionalDiagnosis: r.provisional_diagnosis ?? null,
+    reason: r.reason ?? null,
+    expectedStayDays: num(r.expected_stay_days),
+    insuranceType: r.insurance_type,
+    remarks: r.remarks ?? null,
+    status: r.status,
+  };
+}
+
+// The request is replaced as a whole while the consultation is open (null = none / withdrawn).
+export async function replaceAdmission(consultation, admission, userId, conn = db) {
+  await conn.execute("DELETE FROM consultation_admission_requests WHERE consultation_id = ?", [consultation.id]);
+  if (!admission) return;
+  await conn.execute(
+    `INSERT INTO consultation_admission_requests (campus_id, consultation_id, patient_id, doctor_id, admission_type, priority, department_id, bed_category,
+            provisional_diagnosis, reason, expected_stay_days, insurance_type, remarks, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [consultation.campusId, consultation.id, consultation.patientId, consultation.doctorId, admission.admissionType, admission.priority, admission.departmentId, admission.bedCategory, admission.provisionalDiagnosis, admission.reason, admission.expectedStayDays, admission.insuranceType, admission.remarks, userId],
+  );
+}
+
+// Admission requests of COMPLETED consultations that the IP admission desk has not handled yet (status REQUESTED), oldest first. Bounded.
+export async function listPendingAdmissionRequests(campusId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT a.id, a.admission_type, a.priority, a.department_id, dp.name AS department_name, a.bed_category, a.provisional_diagnosis, a.reason,
+            a.expected_stay_days, a.insurance_type, a.remarks, a.created_at,
+            c.patient_id, c.visit_id, pt.uhid, pt.full_name AS patient_name, pt.mobile_no, v.visit_no, v.visit_date, d.full_name AS doctor_name
+       FROM consultation_admission_requests a
+       JOIN consultations c ON c.id = a.consultation_id AND c.status = 'COMPLETED'
+       JOIN patients pt ON pt.id = c.patient_id
+       JOIN op_visits v ON v.id = c.visit_id
+       JOIN doctors d ON d.id = a.doctor_id
+       LEFT JOIN departments dp ON dp.id = a.department_id
+      WHERE a.campus_id = ? AND a.status = 'REQUESTED'
+      ORDER BY (a.priority = 'URGENT') DESC, a.created_at LIMIT 200`,
+    [campusId],
+  );
+  return rows.map(mapAdmissionRequest);
+}
+
+export async function getAdmissionRequestById(id, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT a.id, a.campus_id, a.status, a.doctor_id, a.admission_type, a.priority, a.department_id, dp.name AS department_name, a.bed_category,
+            a.provisional_diagnosis, a.reason, a.expected_stay_days, a.insurance_type, a.remarks, a.created_at,
+            c.patient_id, c.visit_id, c.status AS consultation_status, pt.uhid, pt.full_name AS patient_name, pt.mobile_no, v.visit_no, v.visit_date, d.full_name AS doctor_name
+       FROM consultation_admission_requests a
+       JOIN consultations c ON c.id = a.consultation_id
+       JOIN patients pt ON pt.id = c.patient_id
+       JOIN op_visits v ON v.id = c.visit_id
+       JOIN doctors d ON d.id = a.doctor_id
+       LEFT JOIN departments dp ON dp.id = a.department_id
+      WHERE a.id = ? LIMIT 1 ${conn === db ? "" : "FOR UPDATE"}`,
+    [id],
+  );
+  return rows[0] ? { ...mapAdmissionRequest(rows[0]), campusId: Number(rows[0].campus_id), status: rows[0].status, consultationStatus: rows[0].consultation_status, doctorId: Number(rows[0].doctor_id) } : null;
+}
+
+// Moves a request out of REQUESTED (to ADMITTED or DECLINED). False = it was no longer REQUESTED (someone handled it first).
+export async function closeAdmissionRequest(id, { status, userId, declineReason = null }, conn = db) {
+  const [result] = await conn.execute(
+    "UPDATE consultation_admission_requests SET status = ?, handled_at = UTC_TIMESTAMP(3), handled_by = ?, decline_reason = ? WHERE id = ? AND status = 'REQUESTED'",
+    [status, userId, declineReason, id],
+  );
+  return result.affectedRows === 1;
+}
+
+const mapAdmissionRequest = (r) => ({
+  id: Number(r.id),
+  admissionType: r.admission_type,
+  priority: r.priority,
+  departmentId: r.department_id == null ? null : Number(r.department_id),
+  departmentName: r.department_name ?? null,
+  bedCategory: r.bed_category,
+  provisionalDiagnosis: r.provisional_diagnosis ?? null,
+  reason: r.reason ?? null,
+  expectedStayDays: num(r.expected_stay_days),
+  insuranceType: r.insurance_type,
+  remarks: r.remarks ?? null,
+  requestedAt: isoTime(r.created_at),
+  patientId: Number(r.patient_id),
+  visitId: Number(r.visit_id),
+  uhid: r.uhid,
+  patientName: r.patient_name,
+  mobileNo: r.mobile_no ?? null,
+  visitNo: r.visit_no,
+  visitDate: isoDate(r.visit_date),
+  doctorName: r.doctor_name,
+});
+
+// The active departments of the campus a doctor can name as the admitting department: [{ id, name }].
+export async function listAdmittingDepartments(campusId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT d.id, d.name FROM departments d JOIN organizations o ON o.id = d.organization_id
+      WHERE o.campus_id = ? AND d.is_active = 1 ORDER BY d.name LIMIT 300`,
+    [campusId],
+  );
+  return rows.map((r) => ({ id: Number(r.id), name: r.name }));
+}
+
+// A doctor's favourite procedures (the heart): the ids, in the order they were marked.
+export async function listFavoriteProcedureIds(doctorId, conn = db) {
+  const [rows] = await conn.execute("SELECT procedure_id FROM doctor_favorite_procedures WHERE doctor_id = ? ORDER BY id LIMIT 200", [doctorId]);
+  return rows.map((r) => Number(r.procedure_id));
+}
+
+export async function addFavoriteProcedure(campusId, doctorId, procedureId, conn = db) {
+  const [result] = await conn.execute("INSERT IGNORE INTO doctor_favorite_procedures (campus_id, doctor_id, procedure_id) VALUES (?, ?, ?)", [campusId, doctorId, procedureId]);
+  return result.affectedRows === 1;
+}
+
+export async function removeFavoriteProcedure(doctorId, procedureId, conn = db) {
+  const [result] = await conn.execute("DELETE FROM doctor_favorite_procedures WHERE doctor_id = ? AND procedure_id = ?", [doctorId, procedureId]);
+  return result.affectedRows === 1;
+}
+
 export async function listDiagnoses(consultationId, conn = db) {
   const [rows] = await conn.execute("SELECT diagnosis FROM consultation_diagnoses WHERE consultation_id = ? ORDER BY line_no LIMIT 50", [consultationId]);
   return rows.map((r) => r.diagnosis);
@@ -110,6 +321,32 @@ export async function listPrescriptions(consultationId, conn = db) {
   }));
 }
 
+// What became of each prescription line (in line order): how many units the pharmacy dispensed on sales that still stand.
+export async function listDispensedByLine(consultationId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT COALESCE(SUM(CASE WHEN s.status = 'ACTIVE' THEN l.quantity ELSE 0 END), 0) AS dispensed
+       FROM consultation_prescriptions p
+       LEFT JOIN pharmacy_sale_lines l ON l.prescription_id = p.id
+       LEFT JOIN pharmacy_sales s ON s.id = l.sale_id
+      WHERE p.consultation_id = ? GROUP BY p.id, p.line_no ORDER BY p.line_no LIMIT 100`,
+    [consultationId],
+  );
+  return rows.map((r) => Number(r.dispensed));
+}
+
+// What became of each procedure request (in line order): the bill number when it stands, null while pending (or when its bill was cancelled).
+export async function listBillNoByProcedureLine(consultationId, kind = "PROCEDURE", conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT b.bill_no, b.status
+       FROM consultation_procedures cp
+       LEFT JOIN bill_lines bl ON bl.id = cp.bill_line_id
+       LEFT JOIN bills b ON b.id = bl.bill_id
+      WHERE cp.consultation_id = ? AND cp.kind = ? ORDER BY cp.line_no LIMIT 100`,
+    [consultationId, kind],
+  );
+  return rows.map((r) => (r.status === "ACTIVE" ? r.bill_no : null));
+}
+
 export async function insertAddendum(d, conn = db) {
   const [result] = await conn.execute("INSERT INTO consultation_addenda (consultation_id, note, created_by) VALUES (?, ?, ?)", [d.consultationId, d.note, d.createdBy]);
   return Number(result.insertId);
@@ -126,25 +363,30 @@ export async function listAddenda(consultationId, conn = db) {
 }
 
 // The visits of one day with where the consultation stands (no consultation yet = WAITING), in the order the doctor sees them: by session
-// start, then token or slot. `doctorId` null = every doctor of the campus. Cancelled visits are left out. Bounded.
-export async function listQueue(campusId, visitDate, doctorId, conn = db) {
+// start, then token or slot. `doctorId` null = every doctor of the campus. Cancelled visits are left out. One page at a time (bounded).
+export async function listQueue(campusId, visitDate, doctorId, { limit = 25, offset = 0 } = {}, conn = db) {
+  const safeLimit = Math.min(Math.max(Number(limit) || 25, 1), 100);
+  const safeOffset = Math.max(Number(offset) || 0, 0);
   const [rows] = await conn.execute(
-    `SELECT v.id AS visit_id, v.visit_no, v.visit_type, v.token_no, v.slot_start, v.status AS visit_status, s.name AS session_name,
-            p.id AS patient_id, p.uhid, p.full_name, p.gender, p.date_of_birth, d.id AS doctor_id, d.full_name AS doctor_name,
-            c.id AS consultation_id, c.status AS consultation_status
+    `SELECT v.id AS visit_id, v.visit_no, v.visit_type, v.token_no, v.slot_start, v.status AS visit_status, v.visit_date, v.created_at AS visit_created_at,
+            s.name AS session_name, p.id AS patient_id, p.uhid, p.full_name, p.gender, p.date_of_birth, p.photo_file_name,
+            d.id AS doctor_id, d.full_name AS doctor_name, c.id AS consultation_id, c.status AS consultation_status, ia.status AS assessment_status
        FROM op_visits v
        JOIN patients p ON p.id = v.patient_id
        JOIN doctors d ON d.id = v.doctor_id
        JOIN consultation_sessions s ON s.id = v.session_id
        LEFT JOIN consultations c ON c.visit_id = v.id
+       LEFT JOIN initial_assessments ia ON ia.visit_id = v.id
       WHERE v.campus_id = ? AND v.visit_date = ? AND v.status <> 'CANCELLED' ${doctorId ? "AND v.doctor_id = ?" : ""}
-      ORDER BY s.start_time, COALESCE(v.token_no, 0), v.slot_start, v.id LIMIT 300`,
+      ORDER BY s.start_time, COALESCE(v.token_no, 0), v.slot_start, v.id LIMIT ${safeLimit} OFFSET ${safeOffset}`,
     doctorId ? [campusId, visitDate, doctorId] : [campusId, visitDate],
   );
   return rows.map((r) => ({
     visitId: Number(r.visit_id),
     visitNo: r.visit_no,
     visitType: r.visit_type,
+    visitDate: isoDate(r.visit_date),
+    visitAt: isoTime(r.visit_created_at),
     tokenNo: r.token_no == null ? null : Number(r.token_no),
     slotStart: r.slot_start == null ? null : String(r.slot_start).slice(0, 5),
     sessionName: r.session_name,
@@ -153,11 +395,27 @@ export async function listQueue(campusId, visitDate, doctorId, conn = db) {
     patientName: r.full_name,
     gender: r.gender,
     dateOfBirth: isoDate(r.date_of_birth),
+    photoFileName: r.photo_file_name ?? null,
     doctorId: Number(r.doctor_id),
     doctorName: r.doctor_name,
     consultationId: r.consultation_id == null ? null : Number(r.consultation_id),
     status: r.consultation_status ?? "WAITING",
+    assessmentCompleted: r.assessment_status === "COMPLETED", // the nursing initial assessment of the visit
   }));
+}
+
+// How many of the day's visits are in each consultation state (the whole day, not one page).
+export async function countQueueByStatus(campusId, visitDate, doctorId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT COALESCE(c.status, 'WAITING') AS status, COUNT(*) AS n
+       FROM op_visits v LEFT JOIN consultations c ON c.visit_id = v.id
+      WHERE v.campus_id = ? AND v.visit_date = ? AND v.status <> 'CANCELLED' ${doctorId ? "AND v.doctor_id = ?" : ""}
+      GROUP BY COALESCE(c.status, 'WAITING')`,
+    doctorId ? [campusId, visitDate, doctorId] : [campusId, visitDate],
+  );
+  const counts = { WAITING: 0, IN_PROGRESS: 0, COMPLETED: 0 };
+  for (const r of rows) counts[r.status] = Number(r.n);
+  return counts;
 }
 
 // A patient's completed consultations, newest first, each with its diagnoses on one line. Bounded.

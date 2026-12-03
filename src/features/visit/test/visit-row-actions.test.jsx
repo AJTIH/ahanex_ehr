@@ -26,7 +26,7 @@ describe("VisitRowActions reprint", () => {
     const modal = await screen.findByTestId("visit-receipt");
     expect(await within(modal).findByTestId("receipt-pdf")).toBeTruthy();
     expect(fetch).toHaveBeenCalledWith("/api/visits/21/receipt", { credentials: "same-origin" });
-    await user.click(within(modal).getByRole("button", { name: "Close" }));
+    await user.click(within(modal).getAllByRole("button", { name: "Close" }).find((b) => b.getAttribute("data-slot") !== "dialog-close"));
     expect(screen.queryByTestId("visit-receipt")).toBeNull();
   });
 

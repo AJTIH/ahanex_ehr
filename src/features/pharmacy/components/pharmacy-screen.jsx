@@ -24,6 +24,7 @@ import { computeBill, toPaise } from "@/features/billing/rules/bill-rules";
 import { UNITS } from "@/features/inventory/constants/inventory-constants";
 import { createSaleAction } from "../actions/pharmacy-actions";
 import { allocateFefo } from "../rules/pharmacy-rules";
+import { PendingPrescriptions } from "./pending-prescriptions";
 import { PrescriptionPanel } from "./prescription-panel";
 
 const AUTO = "auto";
@@ -156,11 +157,25 @@ export function PharmacyScreen({ options }) {
     });
   }
 
+  // "Open" on a pending block: the patient goes on the counter in prescription mode (another patient's lines are cleared first).
+  function openPending(group) {
+    if (patient?.id !== group.patientId) {
+      setLines([]);
+      setConsultationId(null);
+      setNotice(null);
+      setSubmitError(null);
+    }
+    setMode("prescription");
+    setPatient({ id: group.patientId, uhid: group.uhid, fullName: group.patientName, mobileNo: "" });
+  }
+
   const dispensing = Object.fromEntries(lines.filter((l) => l.prescriptionId).map((l) => [l.prescriptionId, true]));
 
   return (
     <div className="flex flex-col gap-3">
       <SavingOverlay show={pending} />
+
+      <PendingPrescriptions pending={options.pending ?? []} onOpen={openPending} canPrint={Boolean(options.canPrint)} />
 
       <Card size="sm">
         <CardHeader className="border-b">

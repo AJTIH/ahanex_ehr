@@ -1,6 +1,6 @@
 import { forbidden, notFound } from "next/navigation";
 import { CommercialDocument } from "@/components/common/commercial-document";
-import { requirePagePermission, requireUser } from "@/lib/auth";
+import { hasPermission, requirePagePermission, requireUser } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
 import { pharmacyService } from "@/features/pharmacy/services/pharmacyService";
 
@@ -27,6 +27,7 @@ export default async function SaleDocumentPage({ params }) {
     campusName: campusNameOf(actor),
     title: sale.saleType === "PRESCRIPTION" ? "Pharmacy sale (prescription)" : "Pharmacy sale (counter)",
     number: sale.saleNo,
+    canPrint: hasPermission(actor, "PHARM.PRINT"),
     date: sale.saleDate,
     backHref: "/clinic/pharmacy/sales",
     backLabel: "Back to pharmacy",

@@ -72,10 +72,36 @@ export const pharmacyService = {
     }
     return {
       today,
+      pending: hasPermission(actor, "PHARM.PENDING.VIEW") ? await pharmacyService.pendingPrescriptions(actor) : [],
+      canPrint: hasPermission(actor, "PHARM.PRINT"),
       items: [...items.values()].sort((a, b) => a.name.localeCompare(b.name)),
       canDiscount: hasPermission(actor, "PHARM.DISCOUNT.ADD"),
       canTakePayments: hasPermission(actor, "PHARM.PAYMENT.ADD"),
     };
+  },
+
+  // The medicines doctors prescribed (consultations completed in the last 30 days) that are not fully dispensed yet, one block per patient, for the
+  // pending list of the counter. Only what the counter needs (patient, visit, medicine, quantities). Reading it is audited.
+  async pendingPrescriptions(actor) {
+    await requirePermission(actor, "PHARM.ADD");
+    await requirePermission(actor, "PHARM.PENDING.VIEW");
+    const rows = await pharmacyRepository.listPendingPrescriptions(actor.activeCampusId, addDays(todayInClinic(), -PRESCRIPTION_WINDOW_DAYS));
+    const byPatient = new Map();
+    for (const r of rows) {
+      const group = byPatient.get(r.patientId) ?? { patientId: r.patientId, visitId: r.visitId, uhid: r.uhid, patientName: r.patientName, visitDate: r.visitDate, doctorName: r.doctorName, visitNo: r.visitNo, lines: [] };
+      group.lines.push({ prescriptionId: r.prescriptionId, itemId: r.itemId, medicineName: r.medicineName, remaining: remainingToDispense(r.quantity, r.dispensed), quantity: r.quantity });
+      byPatient.set(r.patientId, group);
+    }
+    const { ip } = await getRequestContext();
+    await auditService.recordSafe({
+      actorUserId: actor.id,
+      campusId: actor.activeCampusId,
+      ipAddress: ip,
+      eventType: "PENDING_PRESCRIPTIONS_VIEWED",
+      entityType: "pharmacy_sales",
+      summary: "Pending prescriptions listed at the pharmacy counter",
+    });
+    return [...byPatient.values()];
   },
 
   // The prescriptions of a registered patient that can still be dispensed: the medicines of consultations completed in the last 30 days, with

@@ -11,6 +11,7 @@ export default async function StockPage() {
   const actor = await requireUser();
   await requirePagePermission(actor, "INV.STOCK.ACCESS"); // the menu itself
   const overview = await stockService.overview(actor); // View right checked in the service
+  const departments = holdsAnywhere(actor, "INV.ISSUE.ADD") ? await stockService.issueTargets(actor) : [];
   const rights = { canIssue: holdsAnywhere(actor, "INV.ISSUE.ADD"), canAdjust: holdsAnywhere(actor, "INV.ADJUST.ADD") };
   const value = fromPaise(overview.items.reduce((t, i) => t + toPaise(i.stockValue), 0));
 
@@ -22,7 +23,7 @@ export default async function StockPage() {
           Stock on hand by item and by batch · valued at cost {formatRupees(value)}. Every change is recorded in the stock ledger.
         </p>
       </header>
-      <StockTable overview={overview} rights={rights} />
+      <StockTable overview={overview} rights={rights} departments={departments} />
     </div>
   );
 }

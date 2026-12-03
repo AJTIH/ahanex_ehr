@@ -10,7 +10,7 @@ export const metadata = { title: "Stock ledger — Ahanex" };
 
 const when = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-const TONE = { RECEIPT: "bg-chart-2/15 text-chart-2", ADJUST_IN: "bg-chart-2/15 text-chart-2", ISSUE: "bg-chart-4/15 text-chart-4", ADJUST_OUT: "bg-chart-3/15 text-chart-3", SALE: "bg-chart-4/15 text-chart-4", SALE_RETURN: "bg-chart-2/15 text-chart-2" };
+const TONE = { RECEIPT: "bg-chart-2/15 text-chart-2", ADJUST_IN: "bg-chart-2/15 text-chart-2", ISSUE: "bg-chart-4/15 text-chart-4", ADJUST_OUT: "bg-chart-3/15 text-chart-3", SALE: "bg-chart-4/15 text-chart-4", SALE_RETURN: "bg-chart-2/15 text-chart-2", IP_ISSUE: "bg-chart-4/15 text-chart-4", IP_RETURN: "bg-chart-2/15 text-chart-2" };
 
 // Every movement of stock, newest first, for an item and a date range (the last 30 days by default). The ledger is never edited.
 export default async function LedgerPage({ searchParams }) {
@@ -76,7 +76,7 @@ export default async function LedgerPage({ searchParams }) {
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{r.balanceAfter}</TableCell>
                   <TableCell className="max-w-64 truncate text-muted-foreground max-md:hidden" title={r.reason ?? undefined}>
-                    {r.reason ?? (r.sourceType === "PURCHASE_RECEIPT" ? "Purchase receipt" : r.sourceType === "PHARMACY_SALE" ? "Pharmacy sale" : "")}
+                    {r.reason ?? (r.sourceType === "PURCHASE_RECEIPT" ? "Purchase receipt" : r.sourceType === "PHARMACY_SALE" ? "Pharmacy sale" : r.sourceType === "IP_MEDICINE" ? "IP medicine" : "")}
                   </TableCell>
                   <TableCell className="text-muted-foreground max-lg:hidden">{r.createdByName}</TableCell>
                 </TableRow>

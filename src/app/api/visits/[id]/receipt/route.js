@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { withApi } from "@/lib/api/handler";
-import { requireUserOrThrow } from "@/lib/auth";
+import { requirePermission, requireUserOrThrow } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
 import { patientService } from "@/features/patient/services/patientService";
 import { ageSexText } from "@/features/patient/rules/patient-normalize";
@@ -11,6 +11,7 @@ import { buildVisitReceiptPdf } from "@/features/visit/lib/visit-receipt-pdf";
 // View right and the campus; the patient service checks the patient right. A URL never grants anything.
 export const GET = withApi(async (request, { params }) => {
   const actor = await requireUserOrThrow();
+  await requirePermission(actor, "VISIT.PRINT"); // printing the receipt has its own right
   const { id } = await params;
   const visit = await visitService.get(actor, id);
   const { patient } = await patientService.get(actor, visit.patientId);

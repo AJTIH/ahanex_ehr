@@ -24,7 +24,7 @@ function masterOf(key) {
 
 // A row of another campus does not exist as far as this user is concerned.
 const inCampus = (actor, row) => Number(row.campus_id) === Number(actor.activeCampusId);
-const snapshot = (row) => ({ code: row.code, name: row.name, flag: Boolean(Number(row.flag)), departmentId: row.department_id == null ? null : Number(row.department_id), specialityId: row.speciality_id == null ? null : Number(row.speciality_id), isActive: Boolean(Number(row.is_active)) });
+const snapshot = (row) => ({ code: row.code, name: row.name, flag: Boolean(Number(row.flag)), departmentId: row.department_id == null ? null : Number(row.department_id), specialityId: row.speciality_id == null ? null : Number(row.speciality_id), amount: row.amount == null ? null : Number(row.amount), isActive: Boolean(Number(row.is_active)) });
 
 // These lists belong to the whole campus, so their rights are campus-wide only.
 async function requireCampusWide(actor, permission) {
@@ -96,18 +96,19 @@ export const clinicMasterService = {
     const data = createClinicMasterSchema.parse(input);
     await requireCampusWide(actor, `${master.permission}.ADD`);
     const flag = master.flag ? data.flag : false;
+    const amount = master.amount ? data.amount : null;
     const departmentId = await resolveDepartment(actor, master, data);
     const specialityId = await resolveSpeciality(actor, master, data);
     await assertFree(master, actor.activeCampusId, data);
     try {
       return await withTransaction(async (conn) => {
-        const id = await clinicMasterRepository.insertRow(master, { ...data, flag, departmentId, specialityId, campusId: actor.activeCampusId, createdBy: actor.id }, conn);
+        const id = await clinicMasterRepository.insertRow(master, { ...data, flag, amount, departmentId, specialityId, campusId: actor.activeCampusId, createdBy: actor.id }, conn);
         await audit(actor, conn, {
           eventType: "CREATE",
           entityType: master.table,
           entityId: id,
           summary: `${master.title}: ${data.code} created`,
-          newValues: { code: data.code, name: data.name, flag, departmentId, specialityId },
+          newValues: { code: data.code, name: data.name, flag, amount, departmentId, specialityId },
         });
         return { id, code: data.code };
       });
@@ -127,20 +128,21 @@ export const clinicMasterService = {
     if (!row || !inCampus(actor, row)) throw notFound();
     const before = snapshot(row);
     const flag = master.flag ? data.flag : false;
+    const amount = master.amount ? data.amount : null;
     const departmentId = await resolveDepartment(actor, master, data, before.departmentId);
     const specialityId = await resolveSpeciality(actor, master, data, before.specialityId);
     if (data.code !== before.code || data.name !== before.name) await assertFree(master, actor.activeCampusId, data, id);
 
     try {
       await withTransaction(async (conn) => {
-        await clinicMasterRepository.updateRow(master, id, { ...data, flag, departmentId, specialityId, updatedBy: actor.id }, conn);
+        await clinicMasterRepository.updateRow(master, id, { ...data, flag, amount, departmentId, specialityId, updatedBy: actor.id }, conn);
         await audit(actor, conn, {
           eventType: "UPDATE",
           entityType: master.table,
           entityId: Number(id),
           summary: before.isActive && !data.isActive ? `${master.title}: ${row.code} deactivated` : `${master.title}: ${row.code} updated`,
           oldValues: before,
-          newValues: { code: data.code, name: data.name, flag, departmentId, specialityId, isActive: data.isActive },
+          newValues: { code: data.code, name: data.name, flag, amount, departmentId, specialityId, isActive: data.isActive },
         });
       });
     } catch (error) {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useForm, useWatch, Controller } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { CalendarDays, ChevronRight, UserRound } from "lucide-react";
+import { CalendarDays, ChevronRight, UserRound, X } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { VisitReceiptDialog } from "@/features/visit/components/visit-receipt-dialog";
@@ -34,6 +34,7 @@ import { toPaise } from "@/features/visit/rules/visit-rules";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { useConsultationData } from "@/features/visit/components/use-consultation-data";
 import { EMPTY_VALUES, patientEditResolver, patientFormResolver, toDuplicatePayload, toRegisterPayload } from "./patient-form-payload";
+import { CityTypeahead } from "./city-typeahead";
 import { PatientDuplicatePanel } from "./patient-duplicate-panel";
 
 const REQUIRED = "after:ml-0.5 after:text-destructive after:content-['*']";
@@ -495,6 +496,11 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
             <time dateTime={consultation.visitDate} className="font-medium">{formatVisitDate(consultation.visitDate)}</time>
           </div>
         )}
+        {!isEdit && (
+          <Button type="button" variant="ghost" size="icon" aria-label="Close" onClick={() => (desk ? desk.close() : router.back())}>
+            <X />
+          </Button>
+        )}
       </div>
 
       <Card size="sm">
@@ -564,7 +570,23 @@ export function PatientForm({ options, initial = null, booking = null, canOpenRe
                   <FieldError className="text-xs" errors={[errors.address?.city]} />
                 </Field>
               ) : (
-                field("address.city", "City / town")
+                <Field className="gap-1" data-invalid={Boolean(errors.address?.city)}>
+                  <FieldLabel htmlFor="address.city" className={LABEL}>City / town</FieldLabel>
+                  <CityTypeahead
+                    id="address.city"
+                    value={addrCity}
+                    onChange={(v) => setValue("address.city", v, { shouldDirty: true, shouldValidate: Boolean(errors.address?.city) })}
+                    onPick={(p) => {
+                      lastPin.current = p.pincode; // the pincode that comes from this pick needs no second lookup
+                      setValue("address.state", p.state, { shouldDirty: true });
+                      setValue("address.district", p.district, { shouldDirty: true });
+                      setValue("address.city", p.name, { shouldDirty: true });
+                      setValue("address.pincode", p.pincode, { shouldDirty: true });
+                    }}
+                    aria-invalid={Boolean(errors.address?.city)}
+                  />
+                  <FieldError className="text-xs" errors={[errors.address?.city]} />
+                </Field>
               )}
               {districts.length > 0 || !addrState
                 ? placeSelect("address.district", "District", districts, "Choose the district", (v) => {

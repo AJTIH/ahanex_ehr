@@ -4,7 +4,7 @@ import { db } from "@/lib/db/mysql";
 const LIST_LIMIT = 1000; // a campus has hundreds of departments at most; the list is bounded (rule 16)
 
 const COLUMNS = `d.id, d.organization_id, o.campus_id, o.name AS organization_name, d.parent_department_id, p.name AS parent_name,
-       d.code, d.name, d.description, d.cost_centre, d.head_user_id, u.display_name AS head_name, d.is_active`;
+       d.code, d.name, d.description, d.cost_centre, d.is_stockable, d.head_user_id, u.display_name AS head_name, d.is_active`;
 
 const FROM = `FROM departments d
        JOIN organizations o ON o.id = d.organization_id
@@ -33,9 +33,9 @@ export async function getDepartment(id, conn = db) {
 
 export async function insertDepartment(d, conn = db) {
   const [result] = await conn.execute(
-    `INSERT INTO departments (organization_id, parent_department_id, code, name, description, cost_centre, head_user_id, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.organizationId, d.parentDepartmentId ?? null, d.code, d.name, d.description ?? null, d.costCentre ?? null, d.headUserId ?? null, d.createdBy],
+    `INSERT INTO departments (organization_id, parent_department_id, code, name, description, cost_centre, is_stockable, head_user_id, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.organizationId, d.parentDepartmentId ?? null, d.code, d.name, d.description ?? null, d.costCentre ?? null, d.isStockable ? 1 : 0, d.headUserId ?? null, d.createdBy],
   );
   return result.insertId;
 }
@@ -43,9 +43,9 @@ export async function insertDepartment(d, conn = db) {
 export async function updateDepartment(id, d, conn = db) {
   await conn.execute(
     `UPDATE departments
-        SET name = ?, description = ?, cost_centre = ?, parent_department_id = ?, head_user_id = ?, is_active = ?, updated_by = ?
+        SET name = ?, description = ?, cost_centre = ?, is_stockable = ?, parent_department_id = ?, head_user_id = ?, is_active = ?, updated_by = ?
       WHERE id = ?`,
-    [d.name, d.description ?? null, d.costCentre ?? null, d.parentDepartmentId ?? null, d.headUserId ?? null, d.isActive ? 1 : 0, d.updatedBy, id],
+    [d.name, d.description ?? null, d.costCentre ?? null, d.isStockable ? 1 : 0, d.parentDepartmentId ?? null, d.headUserId ?? null, d.isActive ? 1 : 0, d.updatedBy, id],
   );
 }
 

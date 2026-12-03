@@ -1,6 +1,6 @@
 import { forbidden, notFound } from "next/navigation";
 import { CommercialDocument } from "@/components/common/commercial-document";
-import { requirePagePermission, requireUser } from "@/lib/auth";
+import { hasPermission, requirePagePermission, requireUser } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
 import { billService } from "@/features/billing/services/billService";
 
@@ -25,6 +25,7 @@ export default async function BillDocumentPage({ params }) {
   const doc = {
     campusName: campusNameOf(actor),
     title: "Procedure bill",
+    canPrint: hasPermission(actor, "BILL.PRINT"),
     number: bill.billNo,
     date: bill.billDate,
     backHref: "/clinic/billing",

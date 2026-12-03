@@ -8,7 +8,8 @@ import { PrintButton } from "@/components/common/print-button";
 //   campusName   the letterhead (the campus the document was issued at)
 //   title        what the document is ("Bill", "Prescription", ...)      number / dateText   shown top right
 //   backHref     where Back goes     status       an optional stamp ("Cancelled")
-export function PrintSheet({ campusName, title, number, dateText, backHref, backLabel = "Back", status = null, children }) {
+//   canPrint     false hides the Print button (the user lacks the Print right)
+export function PrintSheet({ campusName, title, number, dateText, backHref, backLabel = "Back", status = null, canPrint = true, children }) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
       <div className="flex items-center justify-between gap-2 print:hidden">
@@ -17,7 +18,7 @@ export function PrintSheet({ campusName, title, number, dateText, backHref, back
             <ArrowLeft /> {backLabel}
           </Link>
         </Button>
-        <PrintButton label="Print" />
+        {canPrint && <PrintButton label="Print" />}
       </div>
 
       <article className="flex flex-col gap-5 rounded-lg border bg-card p-6 text-card-foreground print:rounded-none print:border-0 print:p-0 print:text-black">

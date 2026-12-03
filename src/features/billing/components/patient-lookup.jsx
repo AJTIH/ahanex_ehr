@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { findPatientsForBillAction } from "../actions/bill-actions";
 
 // Finds a registered patient by UHID, mobile number or name (the patient service checks the View right and the campus).
+//   nested: the lookup sits inside another <form> (HTML does not allow a form in a form): it searches on Enter or on the button instead of submitting
 //   selected: the chosen patient or null    onSelect(patient)    onClear()    noneHint: what to suggest when nobody is found
-export function PatientLookup({ selected, onSelect, onClear, noneHint = "Use Direct billing." }) {
+export function PatientLookup({ selected, onSelect, onClear, noneHint = "Use Direct billing.", searchAction = findPatientsForBillAction, nested = false }) {
   const [text, setText] = useState("");
   const [matches, setMatches] = useState([]);
   const [message, setMessage] = useState(null);
@@ -23,14 +24,14 @@ export function PatientLookup({ selected, onSelect, onClear, noneHint = "Use Dir
   }
 
   function search(event) {
-    event.preventDefault();
+    event?.preventDefault();
     const q = text.trim();
     if (!q) return;
     setMessage(null);
     setMatches([]);
     startTransition(async () => {
       try {
-        const list = await unwrapAction(findPatientsForBillAction(q));
+        const list = await unwrapAction(searchAction(q));
         if (list.length === 0) setMessage(`No patient found. Check the UHID. ${noneHint}`);
         else if (list.length === 1 && list[0].uhid.toLowerCase() === q.toLowerCase()) choose(list[0]); // an exact UHID loads at once
         else setMatches(list);
@@ -39,6 +40,9 @@ export function PatientLookup({ selected, onSelect, onClear, noneHint = "Use Dir
       }
     });
   }
+
+  // A plain form, or a div when the lookup is already inside a form.
+  const Wrapper = nested ? "div" : "form";
 
   if (selected) {
     return (
@@ -57,7 +61,7 @@ export function PatientLookup({ selected, onSelect, onClear, noneHint = "Use Dir
 
   return (
     <div className="flex flex-col gap-2">
-      <form onSubmit={search} className="flex flex-col gap-2 sm:flex-row" role="search">
+      <Wrapper onSubmit={search} className="flex flex-col gap-2 sm:flex-row" role="search">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -67,12 +71,13 @@ export function PatientLookup({ selected, onSelect, onClear, noneHint = "Use Dir
             aria-label="Find the patient"
             className="pl-8"
             autoComplete="off"
+            onKeyDown={nested ? (e) => { if (e.key === "Enter") { e.preventDefault(); search(); } } : undefined}
           />
         </div>
-        <Button type="submit" disabled={pending || !text.trim()}>
+        <Button type={nested ? "button" : "submit"} onClick={nested ? () => search() : undefined} disabled={pending || !text.trim()}>
           {pending ? "Searching..." : "Find patient"}
         </Button>
-      </form>
+      </Wrapper>
       {message && (
         <p role="status" className="text-sm text-muted-foreground">
           {message}

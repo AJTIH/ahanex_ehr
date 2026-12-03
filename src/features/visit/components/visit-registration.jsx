@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { Search, UserRound, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Search, UserRound, X } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { VisitReceiptDialog } from "./visit-receipt-dialog";
@@ -127,6 +128,14 @@ function PatientLookup({ selected, onSelect, onClear, today }) {
   const [matches, setMatches] = useState([]);
   const [message, setMessage] = useState(null);
   const [pending, startTransition] = useTransition();
+  const desk = useDesk();
+  const router = useRouter();
+
+  // Back to today's list: closes the desk panel, or goes to the previous page when the form is a page of its own.
+  function goBack() {
+    if (desk) desk.close();
+    else router.back();
+  }
 
   function choose(p) {
     setMatches([]);
@@ -171,6 +180,10 @@ function PatientLookup({ selected, onSelect, onClear, today }) {
           </div>
           <Button type="submit" disabled={pending || !text.trim()}>
             {pending ? "Searching..." : "Find patient"}
+          </Button>
+          <Button type="button" variant="outline" onClick={goBack}>
+            <ArrowLeft />
+            Back
           </Button>
         </form>
 

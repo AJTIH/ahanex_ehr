@@ -15,9 +15,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { moveStockAction } from "../actions/inventory-actions";
 import { MOVE_KINDS, UNITS } from "../constants/inventory-constants";
 
+const CENTRAL = "central"; // not a department
+
 // Issue for use / adjust up / adjust down for one batch. Only the kinds the user holds the right for are offered (the server checks again).
 //   batch: a row of stockService.overview().batches      rights: { canIssue, canAdjust }
-export function StockMoveButton({ batch, rights }) {
+export function StockMoveButton({ batch, rights, departments = [] }) {
   const kinds = Object.values(MOVE_KINDS).filter((k) => (k.value === "ISSUE" ? rights.canIssue : rights.canAdjust));
   const [open, setOpen] = useState(false);
   if (kinds.length === 0) return null;
@@ -26,17 +28,18 @@ export function StockMoveButton({ batch, rights }) {
       <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label={`Issue or adjust batch ${batch.batchNo} of ${batch.itemName}`}>
         <ArrowLeftRight /> Move
       </Button>
-      {open && <MoveDialog batch={batch} kinds={kinds} onClose={() => setOpen(false)} />}
+      {open && <MoveDialog batch={batch} kinds={kinds} departments={departments} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function MoveDialog({ batch, kinds, onClose }) {
+function MoveDialog({ batch, kinds, departments, onClose }) {
   const router = useRouter();
   const online = useOnlineStatus();
   const [kind, setKind] = useState(kinds[0].value);
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
+  const [departmentId, setDepartmentId] = useState(CENTRAL);
   const [error, setError] = useState(null);
   const [pending, startTransition] = useTransition();
   const unit = UNITS[batch.unit] ?? batch.unit;
@@ -51,7 +54,7 @@ function MoveDialog({ batch, kinds, onClose }) {
     setError(null);
     startTransition(async () => {
       try {
-        const result = await unwrapAction(moveStockAction({ batchId: batch.id, kind, quantity: qty, reason: reason.trim() }));
+        const result = await unwrapAction(moveStockAction({ batchId: batch.id, kind, quantity: qty, reason: reason.trim(), departmentId: kind === "ISSUE" && departmentId !== CENTRAL ? Number(departmentId) : null }));
         notifySaved({ entity: "stock movement", name: `${MOVE_KINDS[kind].label}: ${qty} ${unit} · balance ${result.balance}`, isEdit: false });
         onClose();
         router.refresh();
@@ -89,6 +92,25 @@ function MoveDialog({ batch, kinds, onClose }) {
             </Select>
             <FieldDescription className="text-xs">{MOVE_KINDS[kind].help}</FieldDescription>
           </Field>
+          {kind === "ISSUE" && departments.length > 0 && (
+            <Field className="gap-1">
+              <FieldLabel htmlFor="mvDepartment" className="text-xs">Issue to</FieldLabel>
+              <Select value={departmentId} onValueChange={setDepartmentId}>
+                <SelectTrigger id="mvDepartment" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={CENTRAL}>Used (not kept as stock)</SelectItem>
+                  {departments.map((d) => (
+                    <SelectItem key={d.id} value={String(d.id)}>
+                      {d.name} (department stock)
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldDescription className="text-xs">A stockable department keeps what it is issued as its own stock.</FieldDescription>
+            </Field>
+          )}
           <Field className="gap-1">
             <FieldLabel htmlFor="mvQty" className="text-xs">Quantity ({unit})</FieldLabel>
             <Input id="mvQty" inputMode="numeric" value={quantity} maxLength={7} autoComplete="off" onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} />

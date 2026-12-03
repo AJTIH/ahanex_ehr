@@ -60,6 +60,12 @@ export function DepartmentsTable({ items, canManage }) {
     },
     { accessorKey: "organization_name", header: "Organization", meta: { hideBelow: "sm" } },
     {
+      accessorKey: "is_stockable",
+      header: "Stockable",
+      meta: { hideBelow: "md" },
+      cell: ({ getValue }) => (Number(getValue()) ? <span className="font-medium">Yes</span> : <span className="text-muted-foreground">No</span>),
+    },
+    {
       accessorKey: "parent_name",
       header: "Parent",
       meta: { hideBelow: "md" },

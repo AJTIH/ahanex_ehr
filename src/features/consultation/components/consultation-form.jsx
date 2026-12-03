@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { CheckCheck, Plus, Save, Trash2 } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
@@ -14,14 +14,16 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SavingOverlay } from "@/components/common/saving-overlay";
-import { SearchableSelect } from "@/components/common/searchable-select";
 import { issuesToErrors } from "@/features/visit/components/consultation-payload";
+import { NOT_AVAILABLE_TEXT, NotAvailableTab } from "./consultation-tabs";
+import { PrescriptionTable } from "./prescription-table";
+import { ProcedureRequests } from "./procedure-requests";
+import { AdmissionRequest } from "./admission-request";
 import { addAddendumAction, completeConsultationAction, saveConsultationDraftAction } from "../actions/consultation-actions";
 import { paths } from "../constants/consultation-constants";
 import { completeConsultationSchema, consultationSchema } from "../validations/consultation-validation";
 
 const LABEL = "text-xs";
-const OTHER = "none"; // SearchableSelect's "none" row = a medicine typed by hand
 const blank = (v) => (v === null || v === undefined ? "" : String(v));
 
 // The values of the form as text, from the saved consultation (or empty).
@@ -39,6 +41,21 @@ export function toFormValues(c) {
     weightKg: blank(c?.weightKg),
     heightCm: blank(c?.heightCm),
     diagnoses: (c?.diagnoses?.length ? c.diagnoses : [""]).map((text) => ({ text })),
+    procedures: (c?.procedures ?? []).map((p) => ({ procedureId: String(p.procedureId), schedule: p.schedule, sessions: blank(p.sessions), instructions: blank(p.instructions) })),
+    admission: c?.admission
+      ? {
+          admissionType: c.admission.admissionType,
+          priority: c.admission.priority,
+          departmentId: c.admission.departmentId == null ? "" : String(c.admission.departmentId),
+          bedCategory: c.admission.bedCategory,
+          provisionalDiagnosis: blank(c.admission.provisionalDiagnosis),
+          reason: blank(c.admission.reason),
+          expectedStayDays: blank(c.admission.expectedStayDays),
+          insuranceType: c.admission.insuranceType,
+          remarks: blank(c.admission.remarks),
+        }
+      : null,
+    investigations: (c?.investigations ?? []).map((p) => ({ procedureId: String(p.procedureId), schedule: p.schedule, sessions: blank(p.sessions), instructions: blank(p.instructions) })),
     prescriptions: (c?.prescriptions ?? []).map((p) => ({
       itemId: p.itemId ? String(p.itemId) : "",
       medicineName: blank(p.medicineName),
@@ -51,13 +68,19 @@ export function toFormValues(c) {
   };
 }
 
+// Which section a field lives in, so a save with an error can scroll to it.
+const TAB_OF_FIELD = {
+  bpSystolic: "notes", bpDiastolic: "notes", pulse: "notes", temperatureC: "notes", spo2: "notes", weightKg: "notes", heightCm: "notes",
+  chiefComplaint: "notes", clinicalNotes: "notes", diagnoses: "diagnosis", prescriptions: "prescription", procedures: "procedures", investigations: "investigations", admission: "admission", advice: "followup", followUpDate: "followup",
+};
+const tabsWithErrors = (errors) => [...new Set(Object.keys(errors).map((k) => TAB_OF_FIELD[k]).filter(Boolean))];
+
 const toPayload = (v) => ({ ...v, diagnoses: v.diagnoses.map((d) => d.text) });
-const emptyRx = () => ({ itemId: "", medicineName: "", dose: "", frequency: "", duration: "", quantity: "", instructions: "" });
 
 // The doctor's working screen: vitals, complaint, diagnoses, notes, prescription, advice and follow-up. "Save draft" keeps it open;
 // "Complete consultation" locks it (after a confirmation) and completes the visit. The server checks everything again.
 //   consultation: { id, ... } the saved record    items: [{ id, code, name, unit }]    visit: { id, visitNo, visitDate }
-export function ConsultationForm({ consultation, items, visit }) {
+export function ConsultationForm({ consultation, items, masters, procedureChoices, admissionDepartments = [], rights, visit, overview, history, assessment }) {
   const online = useOnlineStatus();
   const router = useRouter();
   const mode = useRef("draft");
@@ -65,10 +88,13 @@ export function ConsultationForm({ consultation, items, visit }) {
   const [submitError, setSubmitError] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
+  // How many prescription lines / procedure requests are stored: those need the Edit right to change, lines added since need only Add.
+  const [saved, setSaved] = useState({ rx: consultation.prescriptions.length, proc: consultation.procedures.length, inv: consultation.investigations.length, adm: Boolean(consultation.admission) });
 
   const {
     register,
     control,
+    setValue,
     handleSubmit,
     getValues,
     formState: { errors },
@@ -83,8 +109,13 @@ export function ConsultationForm({ consultation, items, visit }) {
   });
   const diagnoses = useFieldArray({ control, name: "diagnoses" });
   const prescriptions = useFieldArray({ control, name: "prescriptions" });
-  const rxValues = useWatch({ control, name: "prescriptions" });
-  const itemOptions = items.map((i) => ({ value: String(i.id), label: `${i.name} (${i.code})` }));
+  const procedures = useFieldArray({ control, name: "procedures" });
+  const investigations = useFieldArray({ control, name: "investigations" });
+  // A save that fails validation scrolls to the first section that holds an error.
+  const showFirstError = (formErrors) => {
+    const first = tabsWithErrors(formErrors)[0];
+    if (first) document.getElementById(`sec-${first}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   function run(task, { toast } = {}) {
     setSubmitError(null);
@@ -100,16 +131,19 @@ export function ConsultationForm({ consultation, items, visit }) {
     });
   }
 
-  const saveDraft = handleSubmit((values) =>
-    run(async () => {
-      const result = await unwrapAction(saveConsultationDraftAction(consultation.id, toPayload(values)));
-      setSavedAt(new Date(result.savedAt));
-    }),
+  const saveDraft = handleSubmit(
+    (values) =>
+      run(async () => {
+        const result = await unwrapAction(saveConsultationDraftAction(consultation.id, toPayload(values)));
+        setSavedAt(new Date(result.savedAt));
+        setSaved({ rx: values.prescriptions.length, proc: values.procedures.length, inv: values.investigations.length, adm: Boolean(values.admission) });
+      }),
+    showFirstError,
   );
 
   function startComplete() {
     mode.current = "complete";
-    handleSubmit(() => setConfirmOpen(true))();
+    handleSubmit(() => setConfirmOpen(true), showFirstError)();
   }
 
   function confirmComplete() {
@@ -143,6 +177,12 @@ export function ConsultationForm({ consultation, items, visit }) {
     >
       <SavingOverlay show={pending} />
 
+      <div className="flex flex-col gap-3">
+      <section id="sec-overview" className="scroll-mt-44">{overview}</section>
+      <section id="sec-history" className="scroll-mt-44">{history}</section>
+      <section id="sec-assessment" className="scroll-mt-44">{assessment}</section>
+
+      <section id="sec-notes" className="scroll-mt-44 flex flex-col gap-3">
       <Card size="sm">
         <CardHeader className="border-b">
           <CardTitle>Vitals</CardTitle>
@@ -164,7 +204,7 @@ export function ConsultationForm({ consultation, items, visit }) {
 
       <Card size="sm">
         <CardHeader className="border-b">
-          <CardTitle>Complaint and findings</CardTitle>
+          <CardTitle>Complaint and examination</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <Field className="gap-1" data-invalid={Boolean(errors.chiefComplaint)}>
@@ -177,7 +217,16 @@ export function ConsultationForm({ consultation, items, visit }) {
             <Textarea id="clinicalNotes" rows={4} maxLength={4000} {...register("clinicalNotes")} aria-invalid={Boolean(errors.clinicalNotes)} />
             <FieldError className="text-xs" errors={[errors.clinicalNotes]} />
           </Field>
+        </CardContent>
+      </Card>
+      </section>
 
+      <section id="sec-diagnosis" className="scroll-mt-44">
+      <Card size="sm">
+        <CardHeader className="border-b">
+          <CardTitle>Diagnosis</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <span className={`${LABEL} font-medium after:ml-0.5 after:text-destructive after:content-['*']`}>Diagnosis</span>
@@ -210,93 +259,69 @@ export function ConsultationForm({ consultation, items, visit }) {
         </CardContent>
       </Card>
 
+      </section>
+
+      {rights.prescription.view && (
+      <section id="sec-prescription" className="scroll-mt-44">
       <Card size="sm">
         <CardHeader className="border-b">
           <CardTitle>Prescription</CardTitle>
-          <CardDescription>Pick a medicine from the stock list, or choose &ldquo;Other&rdquo; and type its name.</CardDescription>
-          <div className="ml-auto">
-            <Button type="button" variant="outline" size="sm" onClick={() => prescriptions.append(emptyRx())} disabled={prescriptions.fields.length >= 30}>
-              <Plus /> Add medicine
-            </Button>
-          </div>
+          <CardDescription>Add each medicine; use the pencil to change a line and the bin to remove it.</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {prescriptions.fields.length === 0 && <p className="text-sm text-muted-foreground">No medicines prescribed.</p>}
-          {prescriptions.fields.map((row, index) => {
-            const rowErr = errors.prescriptions?.[index] ?? {};
-            return (
-              <div key={row.id} className="grid gap-x-3 gap-y-2 rounded-md border bg-muted/20 p-3 sm:grid-cols-2 lg:grid-cols-6">
-                <Controller
-                  control={control}
-                  name={`prescriptions.${index}.itemId`}
-                  render={({ field }) => (
-                    <Field className="gap-1 lg:col-span-2">
-                      <FieldLabel htmlFor={`rx-item-${index}`} className={LABEL}>
-                        <span className="mr-1.5 inline-flex size-5 items-center justify-center rounded-full bg-primary/10 text-[11px] font-semibold text-primary">{index + 1}</span>
-                        Medicine
-                      </FieldLabel>
-                      <SearchableSelect
-                        id={`rx-item-${index}`}
-                        value={field.value ? field.value : OTHER}
-                        onValueChange={(v) => field.onChange(v === OTHER ? "" : v)}
-                        noneLabel="Other (type the name)"
-                        options={itemOptions}
-                        placeholder="Search the stock list"
-                      />
-                    </Field>
-                  )}
-                />
-                <Controller
-                  control={control}
-                  name={`prescriptions.${index}.medicineName`}
-                  render={({ field }) => {
-                    const picked = Boolean(rxValues?.[index]?.itemId); // a medicine from the list keeps the list's name
-                    return (
-                      <Field className="gap-1 lg:col-span-2" data-invalid={Boolean(rowErr.medicineName)}>
-                        <FieldLabel htmlFor={`rx-name-${index}`} className={LABEL}>Name (if not in the list)</FieldLabel>
-                        <Input id={`rx-name-${index}`} value={field.value} onChange={field.onChange} maxLength={150} autoComplete="off" disabled={picked} aria-invalid={Boolean(rowErr.medicineName)} />
-                        <FieldError className="text-xs" errors={[rowErr.medicineName]} />
-                      </Field>
-                    );
-                  }}
-                />
-                <Field className="gap-1">
-                  <FieldLabel htmlFor={`rx-dose-${index}`} className={LABEL}>Dose</FieldLabel>
-                  <Input id={`rx-dose-${index}`} maxLength={50} placeholder="500 mg" autoComplete="off" {...register(`prescriptions.${index}.dose`)} />
-                </Field>
-                <Field className="gap-1">
-                  <FieldLabel htmlFor={`rx-freq-${index}`} className={LABEL}>Frequency</FieldLabel>
-                  <Input id={`rx-freq-${index}`} maxLength={50} placeholder="1-0-1" autoComplete="off" {...register(`prescriptions.${index}.frequency`)} />
-                </Field>
-                <Field className="gap-1">
-                  <FieldLabel htmlFor={`rx-dur-${index}`} className={LABEL}>Duration</FieldLabel>
-                  <Input id={`rx-dur-${index}`} maxLength={50} placeholder="5 days" autoComplete="off" {...register(`prescriptions.${index}.duration`)} />
-                </Field>
-                <Field className="gap-1" data-invalid={Boolean(rowErr.quantity)}>
-                  <FieldLabel htmlFor={`rx-qty-${index}`} className={LABEL}>Quantity</FieldLabel>
-                  <Input id={`rx-qty-${index}`} inputMode="numeric" autoComplete="off" {...register(`prescriptions.${index}.quantity`)} aria-invalid={Boolean(rowErr.quantity)} />
-                  <FieldError className="text-xs" errors={[rowErr.quantity]} />
-                </Field>
-                <Field className="gap-1 sm:col-span-2 lg:col-span-4">
-                  <FieldLabel htmlFor={`rx-ins-${index}`} className={LABEL}>Instructions</FieldLabel>
-                  <Input id={`rx-ins-${index}`} maxLength={250} placeholder="After food" autoComplete="off" {...register(`prescriptions.${index}.instructions`)} />
-                </Field>
-                <div className="flex items-end justify-end">
-                  <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => prescriptions.remove(index)}>
-                    <Trash2 /> Remove
-                  </Button>
-                </div>
-              </div>
-            );
-          })}
-          {errors.prescriptions?.message && (
-            <p role="alert" className="text-xs text-destructive">
-              {errors.prescriptions.message}
-            </p>
-          )}
+        <CardContent className="flex flex-col gap-3">
+          <PrescriptionTable fields={prescriptions.fields} append={prescriptions.append} update={prescriptions.update} remove={prescriptions.remove} errors={errors} items={items} masters={masters} can={rights.prescription} savedCount={saved.rx} />
         </CardContent>
       </Card>
+      </section>
+      )}
 
+      {rights.investigation.view && (
+        <section id="sec-investigations" className="scroll-mt-44">
+          <Card size="sm">
+            <CardHeader className="border-b">
+              <CardTitle>Investigation requests</CardTitle>
+              <CardDescription>Lab, radiology and other tests. Tick a favourite, or request any investigation with when it is to be done. They go to procedure billing as pending requests.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <ProcedureRequests kind="INVESTIGATION" fields={investigations.fields} append={investigations.append} update={investigations.update} remove={investigations.remove} errors={errors} choices={procedureChoices} can={rights.investigation} savedCount={saved.inv} />
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {rights.procedure.view && (
+        <section id="sec-procedures" className="scroll-mt-44">
+          <Card size="sm">
+            <CardHeader className="border-b">
+              <CardTitle>Procedure requests</CardTitle>
+              <CardDescription>Tick a favourite, or request any procedure with when it is to be done. They go to procedure billing as pending requests.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <ProcedureRequests kind="PROCEDURE" fields={procedures.fields} append={procedures.append} update={procedures.update} remove={procedures.remove} errors={errors} choices={procedureChoices} can={rights.procedure} savedCount={saved.proc} />
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      <section id="sec-referral" className="scroll-mt-44">
+        <NotAvailableTab title={NOT_AVAILABLE_TEXT.referral[0]}>{NOT_AVAILABLE_TEXT.referral[1]}</NotAvailableTab>
+      </section>
+
+      {rights.admission.view && (
+        <section id="sec-admission" className="scroll-mt-44">
+          <Card size="sm">
+            <CardHeader className="border-b">
+              <CardTitle>IP admission request</CardTitle>
+              <CardDescription>Advise an admission from this consultation. It is saved with the consultation and sent to the IP admission desk when you complete it.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <AdmissionRequest control={control} register={register} setValue={setValue} errors={errors} departments={admissionDepartments} can={rights.admission} saved={saved.adm} firstDiagnosis={(getValues("diagnoses") ?? []).map((d) => d.text).find((t) => t?.trim()) ?? ""} />
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      <section id="sec-followup" className="scroll-mt-44">
       <Card size="sm">
         <CardHeader className="border-b">
           <CardTitle>Advice and follow-up</CardTitle>
@@ -315,6 +340,9 @@ export function ConsultationForm({ consultation, items, visit }) {
           </Field>
         </CardContent>
       </Card>
+
+      </section>
+      </div>
 
       {submitError && (
         <p role="alert" className="text-sm text-destructive">

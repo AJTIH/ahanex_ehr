@@ -6,6 +6,7 @@ vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.2" })) }));
 vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransaction) }));
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
+vi.mock("@/features/inventory/services/stockService", () => ({ stockService: { departmentHoldsStock: vi.fn(async () => false) } }));
 vi.mock("@/services/sequenceService", () => ({ sequenceService: { nextCode: vi.fn(async () => "DEP0007") } }));
 vi.mock("@/features/department/repositories/departmentRepository", () => ({
   listDepartments: vi.fn(),
@@ -161,6 +162,24 @@ describe("departmentService.create", () => {
   it("turns a duplicate code into a 409", async () => {
     repo.insertDepartment.mockRejectedValue(Object.assign(new Error("dup"), { code: "ER_DUP_ENTRY" }));
     await expect(departmentService.create(manager, validCreate)).rejects.toMatchObject({ code: "CONFLICT", status: 409 });
+  });
+});
+
+describe("stockable departments", () => {
+  it("saves the Stockable switch and audits it", async () => {
+    await departmentService.update(manager, 30, { ...validUpdate, isStockable: true });
+    expect(repo.updateDepartment).toHaveBeenCalledWith(30, expect.objectContaining({ isStockable: true }), TX);
+    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ newValues: expect.objectContaining({ isStockable: true }) }), TX);
+  });
+
+  it("will not switch Stockable off, or deactivate, a department that holds stock", async () => {
+    const { stockService } = await import("@/features/inventory/services/stockService");
+    repo.getDepartment.mockResolvedValue(dept({ is_stockable: 1 }));
+    stockService.departmentHoldsStock.mockResolvedValueOnce(true);
+    await expect(departmentService.update(manager, 30, { ...validUpdate, isStockable: false })).rejects.toMatchObject({ status: 409, message: expect.stringMatching(/still holds stock/) });
+    stockService.departmentHoldsStock.mockResolvedValueOnce(true);
+    await expect(departmentService.update(manager, 30, { ...validUpdate, isStockable: true, isActive: false })).rejects.toMatchObject({ status: 409 });
+    expect(repo.updateDepartment).not.toHaveBeenCalled();
   });
 });
 

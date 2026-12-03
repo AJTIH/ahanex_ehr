@@ -44,7 +44,7 @@ describe("VisitReceiptDialog", () => {
     const user = userEvent.setup();
     render(<VisitReceiptDialog visitId={21} onClose={onClose} />);
     await screen.findByTestId("receipt-pdf");
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    await user.click(screen.getAllByRole("button", { name: "Close" }).find((b) => b.getAttribute("data-slot") !== "dialog-close"));
     expect(onClose).toHaveBeenCalled();
   });
 

@@ -59,6 +59,30 @@ export const NUMBERING_SERIES = {
     width: 7,
     live: true,
   },
+  IP_ADMISSION: {
+    documentType: "IP_ADMISSION",
+    title: "IP number",
+    description: "The number of each inpatient admission (one patient can have many IP numbers, one per admission).",
+    defaultPrefix: "IP",
+    width: 6,
+    live: true,
+  },
+  IP_FINAL_BILL: {
+    documentType: "IP_FINAL_BILL",
+    title: "IP final bill number",
+    description: "The number of the final bill made when an inpatient is discharged.",
+    defaultPrefix: "FB",
+    width: 6,
+    live: true,
+  },
+  IP_BILL: {
+    documentType: "IP_BILL",
+    title: "IP interim bill number",
+    description: "The number of each interim bill of an inpatient account.",
+    defaultPrefix: "IB",
+    width: 6,
+    live: true,
+  },
 };
 
 export function getSeries(documentType) {

@@ -93,7 +93,7 @@
   --info: #0097eb;
   --info-foreground: #ffffff;
   --border: #cbd0dd;
-  --input: #cbd0dd;
+  --input: #dfe1e5;
   --ring: #3874ff;
   --chart-1: #3874ff;
   --chart-2: #25b003;
@@ -155,6 +155,22 @@
   --sidebar-ring: #85a9ff;
 }
 
+/* A sheet of paper (the consultation history window): always white with dark ink, whatever the app theme is. */
+.paper-sheet {
+  --card: #ffffff;
+  --card-foreground: #141824;
+  --foreground: #141824;
+  --muted: #eff2f6;
+  --muted-foreground: #525b75;
+  --border: #cbd0dd;
+  --primary: #3874ff;
+  --destructive: #fa3b1d;
+  --chart-2: #25b003;
+  --chart-3: #e5780b;
+  --chart-4: #0097eb;
+  background: #ffffff;
+  color: #141824;
+}
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -308,4 +324,14 @@
     min-height: 0 !important;
     overflow: visible !important;
   }
+}
+
+/* Text-input border: one colour in every theme (the colour themes in color-themes.css set their own --input, so this must out-rank them). */
+:root:root,
+:root:root[data-color-theme] {
+  --input: #dfe1e5;
+}
+:root:root.dark,
+:root:root[data-color-theme].dark {
+  --input: #373e53;
 }
