@@ -11,6 +11,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 
 
+
+## [1.1.15] - 2026-12-03 (build 26)
+
+- feat(ip): complete the inpatient module with integration tests
+
 ## [1.1.14] - 2026-12-01 (build 25)
 
 - feat(visit): add receipt dialog and row actions for visit management
