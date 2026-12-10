@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addonDays, amountOf, chargePeriods, discountOf, resolveRate } from "../rules/rent-rules.js";
+import { addonDays, amountOf, baseKey, chargePeriods, discountOf, headAmount, headKey, rentDetails, repricePlan, resolveHeadRate, resolveRate } from "../rules/rent-rules.js";
 
 const at = (iso) => new Date(`${iso}+05:30`); // the clinic's clock
 const stay = (bedId, category, start, end = null) => ({ bedId, category, start: at(start), end: end ? at(end) : null });
@@ -93,5 +93,109 @@ describe("add-ons, money and discounts", () => {
     expect(discountOf("2500.00", { type: "PERCENT", value: "10" })).toBe("250.00");
     expect(discountOf("2500.00", { type: "AMOUNT", value: "300" })).toBe("300.00");
     expect(discountOf("2500.00", { type: "AMOUNT", value: "2500.01" })).toBeNull();
+  });
+});
+
+describe("resolveHeadRate", () => {
+  const row = (id, extra) => ({ id, roomTypeId: 1, categoryId: 10, bedId: null, payer: "ALL", dayRate: "1000.00", hourlyRate: "0.00", effectiveFrom: "2026-01-01", ...extra });
+  const rows = [row(1, {}), row(2, { dayRate: "1200.00", effectiveFrom: "2026-12-10" }), row(3, { payer: "INSURANCE", dayRate: "900.00" }), row(4, { bedId: 7, dayRate: "1500.00" }), row(5, { categoryId: 11, dayRate: "300.00" }), row(6, { roomTypeId: 2, dayRate: "9999.00" })];
+  const day = (args) => resolveHeadRate(rows, { roomTypeId: 1, categoryId: 10, payer: "CASH", ...args })?.dayRate ?? null;
+
+  it("takes the rate in force on the day for that room type and head only", () => {
+    expect(day({ onDate: "2026-12-09" })).toBe("1000.00");
+    expect(day({ onDate: "2026-12-10" })).toBe("1200.00");
+    expect(day({ onDate: "2026-12-10", categoryId: 11 })).toBe("300.00");
+    expect(day({ onDate: "2026-12-10", categoryId: 12 })).toBeNull();
+  });
+  it("prefers the payer's rate, then a bed's own rate", () => {
+    expect(day({ onDate: "2026-12-12", payer: "INSURANCE" })).toBe("900.00");
+    expect(day({ onDate: "2026-12-12", payer: "INSURANCE", bedId: 7 })).toBe("1500.00");
+    expect(day({ onDate: "2026-12-12", bedId: 8 })).toBe("1200.00");
+  });
+  it("is null before the first rate starts", () => {
+    expect(day({ onDate: "2025-12-31" })).toBeNull();
+  });
+});
+
+describe("heads", () => {
+  it("keeps the old key for the room-rent head and adds the head to every other key", () => {
+    expect(headKey("D2026-12-03", 79, true)).toBe("D2026-12-03");
+    expect(headKey("D2026-12-03", 80, false)).toBe("D2026-12-03#80");
+    expect(headKey("P2026-12-03:12", 80, false)).toBe("P2026-12-03:12#80");
+  });
+  it("a full period is the day rate; a part of a day without an hourly rate is pro-rata", () => {
+    expect(headAmount({ dayRate: "3000.00", hourlyRate: "0.00" }, 1)).toBe("3000.00");
+    expect(headAmount({ dayRate: "3000.00", hourlyRate: "0.00" }, 0.25, { partDay: true })).toBe("750.00");
+  });
+  it("a part of a day with an hourly rate is hourly x hours, never more than the day rate", () => {
+    expect(headAmount({ dayRate: "3000.00", hourlyRate: "125.00" }, 0.25, { partDay: true })).toBe("750.00");
+    expect(headAmount({ dayRate: "3000.00", hourlyRate: "200.00" }, 0.75, { partDay: true })).toBe("3000.00");
+    expect(headAmount({ dayRate: "3000.00", hourlyRate: "200.00" }, 1)).toBe("3000.00");
+  });
+});
+
+describe("rentDetails", () => {
+  const stays = [
+    { bedId: 1, label: "Room 1 bed A", roomTypeName: "General ward", allocatedAt: "2026-12-01T06:00:00.000Z", releasedAt: "2026-12-02T05:00:00.000Z" },
+    { bedId: 2, label: "Room 9 bed B", roomTypeName: "ICU", allocatedAt: "2026-12-02T05:00:00.000Z", releasedAt: null },
+  ];
+  const line = (id, extra) => ({ id, kind: "ROOM", bedId: 1, chargeDate: "2026-12-01", headName: "Room rent", itemCode: "GENERAL", description: "x", fraction: 1, rate: "1000.00", amount: "1000.00", discountAmount: "0.00", netAmount: "1000.00", status: "ACTIVE", ...extra });
+
+  it("groups by bed stay and head, with the first and last day, the days and the money", () => {
+    const { rows, total } = rentDetails(stays, [
+      line(1, {}),
+      line(2, { chargeDate: "2026-12-02", bedId: 1 }),
+      line(3, { chargeDate: "2026-12-01", headName: "Nursing service", rate: "700.00", amount: "700.00", netAmount: "700.00" }),
+      line(4, { chargeDate: "2026-12-03", bedId: 2, rate: "5000.00", amount: "5000.00", discountAmount: "500.00", netAmount: "4500.00" }),
+    ]);
+    expect(rows.map((r) => [r.bed, r.head, r.fromDate, r.toDate, r.units, r.gross, r.discount, r.net])).toEqual([
+      ["Room 1 bed A", "Room rent", "2026-12-01", "2026-12-02", 2, "2000.00", "0.00", "2000.00"],
+      ["Room 1 bed A", "Nursing service", "2026-12-01", "2026-12-01", 1, "700.00", "0.00", "700.00"],
+      ["Room 9 bed B", "Room rent", "2026-12-03", "2026-12-03", 1, "5000.00", "500.00", "4500.00"],
+    ]);
+    expect(total).toBe("7200.00");
+  });
+
+  it("leaves out cancelled lines, shows add-ons on their own, and keeps a line that fits no stay under another bed", () => {
+    const { rows, total } = rentDetails(stays, [
+      line(1, {}),
+      line(2, { chargeDate: "2026-12-02", status: "CANCELLED" }),
+      line(3, { kind: "ADDON", bedId: null, itemCode: "EXTRA_BED", description: "Extra bed", rate: "300.00", amount: "300.00", netAmount: "300.00" }),
+      line(4, { bedId: 77, chargeDate: "2026-12-01", netAmount: "1000.00" }),
+    ]);
+    expect(rows.map((r) => [r.bed, r.roomType, r.head, r.net])).toEqual([
+      ["Room 1 bed A", "General ward", "Room rent", "1000.00"],
+      ["—", "Add-on", "Extra bed", "300.00"],
+      ["Other bed", "—", "Room rent", "1000.00"],
+    ]);
+    expect(total).toBe("2300.00");
+  });
+
+  it("shows a part of a day as hours and nothing for no lines", () => {
+    const { rows } = rentDetails(stays, [line(1, { fraction: 0.25, amount: "250.00", netAmount: "250.00" })]);
+    expect(rows[0]).toMatchObject({ units: 0.25, partial: true });
+    expect(rentDetails(stays, [])).toEqual({ rows: [], total: "0.00" });
+  });
+});
+
+describe("repricePlan", () => {
+  const wanted = [{ key: "D2026-12-08", chargeDate: "2026-12-08", bedId: 2, roomTypeId: 2, fraction: 1 }, { key: "D2026-12-09", chargeDate: "2026-12-09", bedId: 2, roomTypeId: 2, fraction: 1 }];
+  const line = (id, periodKey, bedId, roomTypeId, fraction = 1) => ({ id, periodKey, bedId, roomTypeId, fraction });
+
+  it("finds the period of a replacement line through its suffix", () => {
+    expect(baseKey("D2026-12-08~2")).toBe("D2026-12-08");
+    expect(baseKey("D2026-12-08#80~1")).toBe("D2026-12-08#80");
+    expect(baseKey("D2026-12-08")).toBe("D2026-12-08");
+  });
+
+  it("keeps a line still in the right bed and room type, and replaces one that is not", () => {
+    const plan = repricePlan({ wanted, lines: [line(1, "D2026-12-08", 1, 1), line(2, "D2026-12-09~1", 2, 2)] });
+    expect(plan.keep.map((l) => l.id)).toEqual([2]);
+    expect(plan.replace.map((r) => [r.line.id, r.wanted.key])).toEqual([[1, "D2026-12-08"]]);
+  });
+
+  it("replaces a line whose part of the day changed, and one whose period no longer exists (wanted is null)", () => {
+    const plan = repricePlan({ wanted: [{ ...wanted[0], fraction: 0.4 }], lines: [line(1, "D2026-12-08", 2, 2, 1), line(2, "D2026-12-08#80", 2, 2)] });
+    expect(plan.replace.map((r) => [r.line.id, r.wanted?.fraction ?? null])).toEqual([[1, 0.4], [2, null]]);
   });
 });

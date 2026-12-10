@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ADMISSION_PRIORITIES, ADMISSION_TYPES, BED_CATEGORIES, INSURANCE_TYPES, INVESTIGATION_SCHEDULES, MAX_PROCEDURE_LINES, PROCEDURE_SCHEDULES } from "../constants/consultation-constants";
+import { ADMISSION_PRIORITIES, ADMISSION_TYPES, INSURANCE_TYPES, INVESTIGATION_SCHEDULES, MAX_PROCEDURE_LINES, PROCEDURE_SCHEDULES } from "../constants/consultation-constants";
 
 // A number typed in a box: blank = not measured (null), anything else must be a number inside the range. Never coerced from "" to 0.
 const measure = (label, { min, max, decimals = 0 }) =>
@@ -54,7 +54,7 @@ const admissionRequest = z
     admissionType: z.enum(ADMISSION_TYPES.map((x) => x.value), { error: "Choose the type of admission." }),
     priority: z.enum(ADMISSION_PRIORITIES.map((x) => x.value), { error: "Choose the priority." }),
     departmentId: z.preprocess((v) => (blank(v) ? null : v), z.coerce.number().int().positive().nullable()),
-    bedCategory: z.enum(BED_CATEGORIES.map((x) => x.value), { error: "Choose the bed category." }),
+    bedCategory: z.string({ error: "Choose the room type." }).trim().min(1, "Choose the room type.").max(20, "Choose the room type.").transform((v) => v.toUpperCase()),
     provisionalDiagnosis: text(250),
     reason: text(500),
     expectedStayDays: measure("the expected stay in days", { min: 1, max: 365 }),

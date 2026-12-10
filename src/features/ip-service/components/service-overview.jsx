@@ -78,7 +78,7 @@ export function ServiceOverview({ pending, admissions, allowDirect, canSetPolicy
                   <TableCell>
                     <div className="flex justify-end">
                       <Button asChild size="sm" variant={canPerform ? "default" : "outline"}>
-                        <Link href={`/ip/admissions/${o.admissionId}/services${canPerform ? `?order=${o.id}` : ""}`}>{canPerform ? "Enter service" : "Open"}</Link>
+                        <Link href={`/ip/services?patient=${encodeURIComponent(o.ipNo)}${canPerform ? `&order=${o.id}` : ""}`}>{canPerform ? "Enter service" : "Open"}</Link>
                       </Button>
                     </div>
                   </TableCell>
@@ -128,7 +128,7 @@ export function ServiceOverview({ pending, admissions, allowDirect, canSetPolicy
               {admissions.map((a) => (
                 <TableRow key={a.id}>
                   <TableCell>
-                    <Link href={`/ip/admissions/${a.id}/services`} className="font-mono font-medium underline-offset-2 hover:underline">
+                    <Link href={`/ip/services?patient=${encodeURIComponent(a.ipNo)}`} className="font-mono font-medium underline-offset-2 hover:underline">
                       {a.ipNo}
                     </Link>
                   </TableCell>

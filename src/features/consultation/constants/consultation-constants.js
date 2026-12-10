@@ -58,20 +58,6 @@ export const ADMISSION_PRIORITIES = [
   { value: "ROUTINE", label: "Routine" },
   { value: "URGENT", label: "Urgent" },
 ];
-export const BED_CATEGORIES = [
-  { value: "GENERAL", label: "General ward" },
-  { value: "SEMI_PRIVATE", label: "Semi-private" },
-  { value: "PRIVATE", label: "Private room" },
-  { value: "DELUXE", label: "Deluxe room" },
-  { value: "ICU", label: "ICU" },
-  { value: "MICU", label: "MICU" },
-  { value: "SICU", label: "SICU" },
-  { value: "NICU", label: "NICU" },
-  { value: "PICU", label: "PICU" },
-  { value: "LABOUR", label: "Labour room" },
-  { value: "ISOLATION", label: "Isolation room" },
-  { value: "DAY_CARE", label: "Day care" },
-];
 export const INSURANCE_TYPES = [
   { value: "CASH", label: "Cash" },
   { value: "INSURANCE", label: "Insurance" },
@@ -82,6 +68,5 @@ const labelsOf = (list) => Object.fromEntries(list.map((x) => [x.value, x.label]
 export const ADMISSION_LABELS = {
   type: labelsOf(ADMISSION_TYPES),
   priority: labelsOf(ADMISSION_PRIORITIES),
-  bed: labelsOf(BED_CATEGORIES),
   insurance: labelsOf(INSURANCE_TYPES),
 };

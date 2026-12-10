@@ -9,7 +9,7 @@ import { paths } from "../constants/ip-admission-constants";
 
 export const metadata = { title: "Edit admission — Ahanex" };
 
-// What can change after the admission: the consultant, the referring doctor, the diagnosis and reason, the attender, the payment, the expected discharge.
+// What can change after the admission: the consultant, the referring doctor, the diagnosis and reason, the bystander, the payment, the expected discharge.
 export default async function EditAdmissionPage({ params }) {
   const { id } = await params;
   const actor = await requireUser();

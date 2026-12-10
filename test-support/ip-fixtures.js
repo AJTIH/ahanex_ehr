@@ -38,18 +38,37 @@ export async function createPatient(creatorId) {
   );
 }
 
-// A bed in its own room. `category` is the bed category (GENERAL ...).
+// A bed in its own room. `category` is the code of a room type (GENERAL, ICU ... are seeded by the migration).
 export async function createBed(category = "GENERAL") {
   const campus = await campusId();
+  const roomType = await one("SELECT id FROM room_types WHERE campus_id = ? AND code = ?", [campus, category]);
+  if (!roomType) throw new Error(`The test database has no room type ${category}.`);
   const building = await insert("INSERT INTO buildings (campus_id, code, name) VALUES (?, ?, ?)", [campus, unique("B").slice(0, 28), unique("Building")]);
   const floor = await insert("INSERT INTO floors (building_id, code, name) VALUES (?, ?, ?)", [building, "F1", "Floor 1"]);
   const room = await insert("INSERT INTO rooms (floor_id, code, name) VALUES (?, ?, ?)", [floor, "R1", "Room 1"]);
-  return insert("INSERT INTO beds (campus_id, room_id, bed_no, category) VALUES (?, ?, '1', ?)", [campus, room, category]);
+  return insert("INSERT INTO beds (campus_id, room_id, bed_no, category, room_type_id) VALUES (?, ?, '1', ?, ?)", [campus, room, category, roomType.id]);
 }
 
-// A rate in force for the bed category (room rent cannot be finished without one).
-export async function createTariff(actor, itemCode, rate = "1000.00") {
-  await db.execute("INSERT INTO room_tariffs (campus_id, item_code, payer, rate, effective_from, created_by) VALUES (?, ?, 'ALL', ?, '2020-01-01', ?)", [actor.activeCampusId, itemCode, rate, actor.id]);
+// The room a bed is in.
+export async function roomOfBed(bedId) {
+  return Number((await one("SELECT room_id FROM beds WHERE id = ?", [bedId])).room_id);
+}
+
+// A nursing station (in its own department) holding the given rooms.
+export async function createStation({ roomIds = [], isActive = true } = {}) {
+  const campus = await campusId();
+  const stationId = await insert("INSERT INTO ip_nursing_stations (campus_id, code, name, department_id, is_active) VALUES (?, ?, ?, ?, ?)", [campus, unique("NS").slice(0, 20), unique("Station"), await createDepartment(), isActive ? 1 : 0]);
+  for (const roomId of roomIds) await insert("INSERT INTO ip_nursing_station_rooms (station_id, room_id) VALUES (?, ?)", [stationId, roomId]);
+  return stationId;
+}
+
+// A room-rent rate in force for the room type with this code (room rent cannot be finished without one). `extraHeads`: [{ categoryId, dayRate }] adds other heads.
+export async function createTariff(actor, roomTypeCode, rate = "1000.00", extraHeads = []) {
+  const roomType = await one("SELECT id FROM room_types WHERE campus_id = ? AND code = ?", [actor.activeCampusId, roomTypeCode]);
+  const head = await one("SELECT room_rent_category_id AS id FROM room_rent_settings WHERE campus_id = ?", [actor.activeCampusId]);
+  const sql = "INSERT INTO room_type_rates (campus_id, room_type_id, procedure_category_id, payer, day_rate, hourly_rate, effective_from, created_by) VALUES (?, ?, ?, 'ALL', ?, 0, '2020-01-01', ?)";
+  await db.execute(sql, [actor.activeCampusId, roomType.id, head.id, rate, actor.id]);
+  for (const h of extraHeads) await db.execute(sql, [actor.activeCampusId, roomType.id, h.categoryId, h.dayRate, actor.id]);
 }
 
 // The input of ipAdmissionService.admit for a fresh patient, doctor and department (and a bed when given).
@@ -58,7 +77,7 @@ export async function admissionInput(actor, { bedId = null, overrides = {} } = {
   const today = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
   return {
     patientId, bedId, admittedDate: today, admittedTime: "00:01", admissionType: "DIRECT", admissionSource: "DIRECT", departmentId, admittingDoctorId: doctorId, consultantDoctorId: doctorId,
-    provisionalDiagnosis: "Fever", admissionReason: "Observation", attenderName: "Attender", attenderMobile: "9111111111", insuranceType: "CASH", ...overrides,
+    provisionalDiagnosis: "Fever", admissionReason: "Observation", bystanderName: "Bystander", bystanderMobile: "9111111111", insuranceType: "CASH", ...overrides,
   };
 }
 

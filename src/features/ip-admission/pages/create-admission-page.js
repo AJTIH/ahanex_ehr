@@ -37,7 +37,7 @@ export default async function CreateAdmissionPage({ searchParams }) {
         </Button>
         <div className="flex flex-col gap-0.5">
           <h1 className="font-heading text-2xl font-bold tracking-tight">New admission</h1>
-          <p className="text-sm text-muted-foreground">{requestId ? "Filled from the doctor's request: check it and complete the attender details." : "Find the patient, then fill the admission."}</p>
+          <p className="text-sm text-muted-foreground">{requestId ? "Filled from the doctor's request: check it and complete the bystander details." : "Find the patient, then fill the admission."}</p>
         </div>
       </header>
       {problem ? (

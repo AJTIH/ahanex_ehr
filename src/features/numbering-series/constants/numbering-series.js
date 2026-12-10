@@ -83,6 +83,22 @@ export const NUMBERING_SERIES = {
     width: 6,
     live: true,
   },
+  IP_SERVICE: {
+    documentType: "IP_SERVICE",
+    title: "IP service entry number",
+    description: "The number of each service entry saved on an inpatient admission (one entry can hold several services).",
+    defaultPrefix: "SE",
+    width: 6,
+    live: true,
+  },
+  IP_ADVANCE: {
+    documentType: "IP_ADVANCE",
+    title: "IP advance number",
+    description: "The number of each advance taken on an inpatient admission (one advance can be paid in cash, by cheque or transfer, and by card together).",
+    defaultPrefix: "AD",
+    width: 6,
+    live: true,
+  },
 };
 
 export function getSeries(documentType) {

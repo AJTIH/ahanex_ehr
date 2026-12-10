@@ -11,7 +11,7 @@ export const metadata = { title: "Admission form — Ahanex" };
 const dmy = (iso) => (iso ? iso.split("-").reverse().join("/") : null);
 const when = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-// The admission form on an A4 sheet (the patient, the admission, the doctors, the attender, the documents received and the signature lines).
+// The admission form on an A4 sheet (the patient, the admission, the doctors, the bystander, the documents received and the signature lines).
 export default async function AdmissionPrintPage({ params }) {
   const { id } = await params;
   const actor = await requireUser();
@@ -53,13 +53,13 @@ export default async function AdmissionPrintPage({ params }) {
         <p className="text-sm whitespace-pre-wrap">{a.admissionReason}</p>
       </section>
       <section className="flex flex-col gap-1">
-        <h2 className="text-sm font-semibold">Attender</h2>
+        <h2 className="text-sm font-semibold">Bystander</h2>
         <PrintFacts
           facts={[
-            ["Name", a.attenderName],
-            ["Relationship", a.attenderRelationship],
-            ["Mobile", a.attenderMobile],
-            ["Address", a.attenderAddress],
+            ["Name", a.bystanderName],
+            ["Relationship", a.bystanderRelationship],
+            ["Mobile", a.bystanderMobile],
+            ["Address", a.bystanderAddress],
           ]}
         />
       </section>
@@ -74,7 +74,7 @@ export default async function AdmissionPrintPage({ params }) {
         </ul>
       </section>
       <div className="mt-10 grid grid-cols-2 gap-8 text-center text-sm">
-        <div className="border-t pt-2">Patient / attender signature</div>
+        <div className="border-t pt-2">Patient / bystander signature</div>
         <div className="border-t pt-2">Admitting officer</div>
       </div>
     </PrintSheet>

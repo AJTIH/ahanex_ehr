@@ -62,3 +62,12 @@ describe("validation", () => {
     expect(authSchema.safeParse({ insurer: "", policyNo: "P1", status: "PENDING" }).success).toBe(false);
   });
 });
+
+describe("cancelBreaksLedger with several entries (an advance)", () => {
+  it("cancelling all the entries of an advance that was refunded breaks the ledger; one that was not does not", () => {
+    const ledger = [e(1, "ADVANCE", "1000.00"), e(2, "ADVANCE", "2000.00"), e(3, "REFUND_ADVANCE", "500.00")];
+    expect(cancelBreaksLedger(cats, ledger, [1, 2])).toBe(true);
+    expect(cancelBreaksLedger(cats, [e(1, "ADVANCE", "1000.00"), e(2, "ADVANCE", "2000.00")], [1, 2])).toBe(false);
+    expect(cancelBreaksLedger(cats, ledger, 1)).toBe(false); // a single id still works: 2000 left covers the 500 refund
+  });
+});

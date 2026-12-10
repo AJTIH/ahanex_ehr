@@ -8,7 +8,7 @@ import { ipBedService } from "@/features/ip-bed/services/ipBedService";
 
 const refresh = (admissionId = null) => {
   revalidatePath("/ip/beds");
-  revalidatePath("/ip/beds/setup");
+  revalidatePath("/settings/ip/beds");
   revalidatePath("/ip/admissions");
   revalidatePath("/ip");
   if (admissionId) revalidatePath(`/ip/admissions/${admissionId}`);

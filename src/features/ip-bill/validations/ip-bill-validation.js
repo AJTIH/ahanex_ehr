@@ -3,7 +3,7 @@ import { normalizeAmount } from "../../consultation-fee/rules/fee-rules.js";
 import { AUTH_STATUSES, PAYMENT_MODES } from "../constants/ip-bill-constants.js";
 
 const blank = (v) => v === undefined || v === null || String(v).trim() === "";
-const amount = z
+export const amount = z
   .string({ error: "Enter the amount." })
   .trim()
   .refine((v) => normalizeAmount(v) !== null && Number(v) > 0, "Enter the amount, above 0.")
@@ -33,6 +33,7 @@ export const refundSchema = z.object({ source: z.enum(["ADVANCE", "DEPOSIT"], { 
 
 export const adjustDepositSchema = z.object({ amount, reason: optionalText(250) });
 export const discountSchema = z.object({ amount, reason });
+export const paymentSchema = z.object({ amount, ...modeFields }).superRefine(needsReference);
 export const cancelEntrySchema = z.object({ reason });
 
 export const authSchema = z.object({

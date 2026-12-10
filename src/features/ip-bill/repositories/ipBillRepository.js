@@ -55,6 +55,12 @@ const mapEntry = (r) => ({
   amount: String(r.amount),
   mode: r.mode ?? null,
   reference: r.reference ?? null,
+  advanceId: num(r.advance_id),
+  instrumentType: r.instrument_type ?? null,
+  bank: r.bank ?? null,
+  instrumentDate: r.instrument_date == null ? null : r.instrument_date instanceof Date ? r.instrument_date.toISOString().slice(0, 10) : String(r.instrument_date).slice(0, 10),
+  cardLast4: r.card_last4 ?? null,
+  machine: r.machine ?? null,
   documentNo: r.document_no ?? null,
   reason: r.reason ?? null,
   status: r.status,
@@ -70,10 +76,17 @@ export async function listEntries(admissionId, conn = db) {
 
 export async function insertEntry(d, conn = db) {
   const [result] = await conn.execute(
-    "INSERT INTO ip_account_entries (campus_id, admission_id, entry_type, amount, mode, reference, document_no, reason, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-    [d.campusId, d.admissionId, d.entryType, d.amount, d.mode, d.reference, d.documentNo, d.reason, d.createdBy],
+    `INSERT INTO ip_account_entries (campus_id, admission_id, advance_id, entry_type, amount, mode, reference, instrument_type, bank, instrument_date, card_last4, machine, document_no, reason, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.campusId, d.admissionId, d.advanceId ?? null, d.entryType, d.amount, d.mode, d.reference, d.instrumentType ?? null, d.bank ?? null, d.instrumentDate ?? null, d.cardLast4 ?? null, d.machine ?? null, d.documentNo, d.reason, d.createdBy],
   );
   return Number(result.insertId);
+}
+
+// The entries of one advance that still stand, locked for the rest of the transaction.
+export async function listAdvanceEntriesForUpdate(advanceId, conn = db) {
+  const [rows] = await conn.execute("SELECT e.*, NULL AS created_by_name FROM ip_account_entries e WHERE e.advance_id = ? AND e.status = 'ACTIVE' ORDER BY e.id LIMIT 10 FOR UPDATE", [advanceId]);
+  return rows.map(mapEntry);
 }
 
 export async function getEntryForUpdate(id, conn = db) {
@@ -110,15 +123,15 @@ const mapBill = (r) => ({
 
 export async function insertBill(d, conn = db) {
   const [result] = await conn.execute(
-    `INSERT INTO ip_interim_bills (campus_id, admission_id, bill_no, bill_type, gross_amount, line_discount, account_discount, net_payable, received, deposit_held, balance, generated_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.campusId, d.admissionId, d.billNo, d.billType ?? "INTERIM", d.gross, d.lineDiscount, d.accountDiscount, d.netPayable, d.received, d.depositHeld, d.balance, d.generatedBy],
+    `INSERT INTO ip_interim_bills (campus_id, admission_id, bill_no, bill_type, request_id, gross_amount, line_discount, account_discount, net_payable, received, deposit_held, balance, generated_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.campusId, d.admissionId, d.billNo, d.billType ?? "INTERIM", d.requestId ?? null, d.gross, d.lineDiscount, d.accountDiscount, d.netPayable, d.received, d.depositHeld, d.balance, d.generatedBy],
   );
   return Number(result.insertId);
 }
 
 export async function insertBillLine(d, conn = db) {
-  await conn.execute("INSERT INTO ip_interim_bill_lines (bill_id, line_no, category, description, amount) VALUES (?, ?, ?, ?, ?)", [d.billId, d.lineNo, d.category, d.description, d.amount]);
+  await conn.execute("INSERT INTO ip_interim_bill_lines (bill_id, line_no, category, description, amount, gross_amount, discount_amount) VALUES (?, ?, ?, ?, ?, ?, ?)", [d.billId, d.lineNo, d.category, d.description, d.amount, d.grossAmount ?? null, d.discountAmount ?? null]);
 }
 
 export async function listBills(admissionId, conn = db) {
@@ -129,8 +142,8 @@ export async function listBills(admissionId, conn = db) {
 export async function getBill(id, conn = db) {
   const [rows] = await conn.execute("SELECT b.*, u.display_name AS generated_by_name FROM ip_interim_bills b JOIN users u ON u.id = b.generated_by WHERE b.id = ? LIMIT 1", [id]);
   if (!rows[0]) return null;
-  const [lines] = await conn.execute("SELECT category, description, amount FROM ip_interim_bill_lines WHERE bill_id = ? ORDER BY line_no LIMIT 200", [id]);
-  return { ...mapBill(rows[0]), campusId: Number(rows[0].campus_id), lines: lines.map((l) => ({ category: l.category, description: l.description, amount: String(l.amount) })) };
+  const [lines] = await conn.execute("SELECT category, description, amount, gross_amount, discount_amount FROM ip_interim_bill_lines WHERE bill_id = ? ORDER BY line_no LIMIT 200", [id]);
+  return { ...mapBill(rows[0]), campusId: Number(rows[0].campus_id), lines: lines.map((l) => ({ category: l.category, description: l.description, amount: String(l.amount), gross: l.gross_amount == null ? null : String(l.gross_amount), discount: l.discount_amount == null ? null : String(l.discount_amount) })) };
 }
 
 // ---- insurance authorizations ----

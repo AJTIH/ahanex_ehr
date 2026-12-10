@@ -5,7 +5,6 @@ import { AppError, errors } from "@/lib/errors";
 import { auditService } from "@/services/auditService";
 import { todayInClinic } from "@/features/consultation-fee/rules/fee-rules";
 import { fromPaise, toPaise } from "@/features/billing/rules/bill-rules";
-import { BED_LABELS } from "@/features/ip-bed/constants/ip-bed-constants";
 import { fileSlug, resolveRange, sumColumns, toCsv } from "@/features/report/rules/report-rules";
 import { getIpReport } from "@/features/ip-report/constants/ip-report-constants";
 import * as ipReportRepository from "@/features/ip-report/repositories/ipReportRepository";
@@ -29,7 +28,7 @@ function totalsFor(report, rows) {
 
 const BUILDERS = {
   async occupancy(actor) {
-    const rows = (await ipReportRepository.bedRows(actor.activeCampusId)).map((r) => ({ ...r, category: BED_LABELS.category[r.category] ?? r.category, percent: percentText(r.occupied, r.beds) }));
+    const rows = (await ipReportRepository.bedRows(actor.activeCampusId)).map((r) => ({ ...r, percent: percentText(r.occupied, r.beds) }));
     const totals = totalsFor(getIpReport("occupancy"), rows);
     return { rows, totals: { ...totals, percent: percentText(totals.occupied, totals.beds) }, tiles: [tile("Beds in service", totals.beds), tile("Occupied", totals.occupied), tile("Available", totals.available), tile("Occupancy", percentText(totals.occupied, totals.beds), "text")] };
   },

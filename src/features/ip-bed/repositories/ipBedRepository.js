@@ -8,10 +8,11 @@ const LIST_LIMIT = 1000;
 const isoTime = (v) => (v == null ? null : v instanceof Date ? v.toISOString() : String(v));
 const num = (v) => (v == null ? null : Number(v));
 
-const BED_SELECT = `SELECT b.id, b.campus_id, b.room_id, b.bed_no, b.category, b.status, b.status_note, b.is_active,
+const BED_SELECT = `SELECT b.id, b.campus_id, b.room_id, b.bed_no, b.category, b.room_type_id, rt.name AS room_type_name, b.status, b.status_note, b.is_active,
        r.name AS room_name, f.id AS floor_id, f.name AS floor_name, f.level_number, bl.id AS building_id, bl.name AS building_name,
        al.admission_id, al.allocated_at, ip.ip_no, pt.full_name AS patient_name, pt.uhid
   FROM beds b
+  JOIN room_types rt ON rt.id = b.room_type_id
   JOIN rooms r ON r.id = b.room_id
   JOIN floors f ON f.id = r.floor_id
   JOIN buildings bl ON bl.id = f.building_id
@@ -24,7 +25,9 @@ const mapBed = (r) => ({
   campusId: Number(r.campus_id),
   roomId: Number(r.room_id),
   bedNo: r.bed_no,
-  category: r.category,
+  category: r.category, // the room type code (kept for the room rent until it reads the room type)
+  roomTypeId: Number(r.room_type_id),
+  roomTypeName: r.room_type_name,
   status: r.status,
   statusNote: r.status_note ?? null,
   isActive: Boolean(Number(r.is_active)),
@@ -75,12 +78,12 @@ export async function getRoomOfCampus(campusId, roomId, conn = db) {
 }
 
 export async function insertBed(d, conn = db) {
-  const [result] = await conn.execute("INSERT INTO beds (campus_id, room_id, bed_no, category, created_by) VALUES (?, ?, ?, ?, ?)", [d.campusId, d.roomId, d.bedNo, d.category, d.createdBy]);
+  const [result] = await conn.execute("INSERT INTO beds (campus_id, room_id, bed_no, category, room_type_id, created_by) VALUES (?, ?, ?, ?, ?, ?)", [d.campusId, d.roomId, d.bedNo, d.category, d.roomTypeId, d.createdBy]);
   return Number(result.insertId);
 }
 
 export async function updateBed(id, d, conn = db) {
-  await conn.execute("UPDATE beds SET category = ?, is_active = ?, updated_by = ? WHERE id = ?", [d.category, d.isActive ? 1 : 0, d.updatedBy, id]);
+  await conn.execute("UPDATE beds SET category = ?, room_type_id = ?, is_active = ?, updated_by = ? WHERE id = ?", [d.category, d.roomTypeId, d.isActive ? 1 : 0, d.updatedBy, id]);
 }
 
 export async function setBedStatus(id, { status, note, userId }, conn = db) {
@@ -89,31 +92,31 @@ export async function setBedStatus(id, { status, note, userId }, conn = db) {
 
 export async function insertAllocation(d, conn = db) {
   const [result] = await conn.execute(
-    "INSERT INTO bed_allocations (campus_id, admission_id, bed_id, category, allocated_at, allocated_by, note) VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3), ?, ?)",
-    [d.campusId, d.admissionId, d.bedId, d.category, d.allocatedBy, d.note ?? null],
+    "INSERT INTO bed_allocations (campus_id, admission_id, bed_id, category, room_type_id, allocated_at, allocated_by, note) VALUES (?, ?, ?, ?, ?, COALESCE(?, UTC_TIMESTAMP(3)), ?, ?)",
+    [d.campusId, d.admissionId, d.bedId, d.category, d.roomTypeId, d.allocatedAt ?? null, d.allocatedBy, d.note ?? null],
   );
   return Number(result.insertId);
 }
 
 // The open allocation of an admission (where the patient lies now), or null. Locked for the rest of the transaction.
 export async function getOpenAllocation(admissionId, conn = db) {
-  const [rows] = await conn.execute("SELECT id, bed_id, category FROM bed_allocations WHERE admission_id = ? AND released_at IS NULL LIMIT 1 FOR UPDATE", [admissionId]);
-  return rows[0] ? { id: Number(rows[0].id), bedId: Number(rows[0].bed_id), category: rows[0].category } : null;
+  const [rows] = await conn.execute("SELECT id, bed_id, category, room_type_id, allocated_at FROM bed_allocations WHERE admission_id = ? AND released_at IS NULL LIMIT 1 FOR UPDATE", [admissionId]);
+  return rows[0] ? { id: Number(rows[0].id), bedId: Number(rows[0].bed_id), category: rows[0].category, roomTypeId: Number(rows[0].room_type_id), allocatedAt: isoTime(rows[0].allocated_at) } : null;
 }
 
-export async function closeAllocation(id, { userId, reason, note = null }, conn = db) {
-  await conn.execute("UPDATE bed_allocations SET released_at = UTC_TIMESTAMP(3), released_by = ?, release_reason = ?, note = COALESCE(?, note) WHERE id = ? AND released_at IS NULL", [userId, reason, note, id]);
+export async function closeAllocation(id, { userId, reason, note = null, releasedAt = null }, conn = db) {
+  await conn.execute("UPDATE bed_allocations SET released_at = COALESCE(?, UTC_TIMESTAMP(3)), released_by = ?, release_reason = ?, note = COALESCE(?, note) WHERE id = ? AND released_at IS NULL", [releasedAt, userId, reason, note, id]);
 }
 
 // Where an admission lay, oldest first.
 export async function listAllocations(admissionId, conn = db) {
   const [rows] = await conn.execute(
-    `SELECT al.id, al.bed_id, al.category, al.allocated_at, al.released_at, al.release_reason, al.note, b.bed_no, r.name AS room_name, f.name AS floor_name, bl.name AS building_name
-       FROM bed_allocations al JOIN beds b ON b.id = al.bed_id JOIN rooms r ON r.id = b.room_id JOIN floors f ON f.id = r.floor_id JOIN buildings bl ON bl.id = f.building_id
+    `SELECT al.id, al.bed_id, al.category, al.room_type_id, rt.name AS room_type_name, al.allocated_at, al.released_at, al.release_reason, al.note, b.bed_no, r.name AS room_name, f.name AS floor_name, bl.name AS building_name
+       FROM bed_allocations al JOIN room_types rt ON rt.id = al.room_type_id JOIN beds b ON b.id = al.bed_id JOIN rooms r ON r.id = b.room_id JOIN floors f ON f.id = r.floor_id JOIN buildings bl ON bl.id = f.building_id
       WHERE al.admission_id = ? ORDER BY al.allocated_at, al.id LIMIT 100`,
     [admissionId],
   );
-  return rows.map((r) => ({ id: Number(r.id), bedId: Number(r.bed_id), category: r.category, allocatedAt: isoTime(r.allocated_at), releasedAt: isoTime(r.released_at), releaseReason: r.release_reason ?? null, note: r.note ?? null, bedNo: r.bed_no, roomName: r.room_name, floorName: r.floor_name, buildingName: r.building_name }));
+  return rows.map((r) => ({ id: Number(r.id), bedId: Number(r.bed_id), category: r.category, roomTypeId: Number(r.room_type_id), roomTypeName: r.room_type_name, allocatedAt: isoTime(r.allocated_at), releasedAt: isoTime(r.released_at), releaseReason: r.release_reason ?? null, note: r.note ?? null, bedNo: r.bed_no, roomName: r.room_name, floorName: r.floor_name, buildingName: r.building_name }));
 }
 
 // Admissions that stand and have no bed yet, for the "Allocate" dialog: [{ id, ipNo, patientName, uhid }].

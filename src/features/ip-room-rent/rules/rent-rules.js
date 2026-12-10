@@ -25,7 +25,15 @@ const timeMinutes = (hhmm) => {
 // The most specific row in force on the date wins: a bed's own rate for this payer, a bed's rate for all, the category's rate for this payer, the category's
 // rate for all. Inside one level the latest effective date wins. null = no rate is set for that day.
 export function resolveRate(rows, { itemCode, bedId = null, payer, onDate }) {
-  const inForce = rows.filter((r) => r.itemCode === itemCode && r.effectiveFrom <= onDate);
+  return mostSpecific(rows.filter((r) => r.itemCode === itemCode && r.effectiveFrom <= onDate), bedId, payer);
+}
+
+// The same order of precedence for the rate of one head of a room type. A row: { id, roomTypeId, categoryId, bedId, payer, dayRate, hourlyRate, effectiveFrom }.
+export function resolveHeadRate(rows, { roomTypeId, categoryId, bedId = null, payer, onDate }) {
+  return mostSpecific(rows.filter((r) => r.roomTypeId === roomTypeId && r.categoryId === categoryId && r.effectiveFrom <= onDate), bedId, payer);
+}
+
+function mostSpecific(inForce, bedId, payer) {
   const pick = (matches) => matches.sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || b.id - a.id)[0] ?? null;
   const levels = [
     bedId != null ? (r) => r.bedId === bedId && r.payer === payer : null,
@@ -137,3 +145,73 @@ export function discountOf(amount, discount) {
 }
 
 export const HOURS = HOUR_MS;
+
+// ---- heads ---------------------------------------------------------------------------------------------------------------------------
+// The key of a head's line: the room-rent head keeps the key the period always had (so what was charged before is never charged again); another head adds
+// the procedure category to it.
+export const headKey = (baseKey, categoryId, isRoomRentHead) => (isRoomRentHead ? baseKey : `${baseKey}#${categoryId}`);
+
+// The amount of one head for a period. A full period is the day rate. A part of a day (`partDay`, the partial-day policy only) is the hourly rate x the hours
+// spent, never more than the day rate; with no hourly rate it is the day rate pro-rata (as before).
+export function headAmount(row, fraction, { partDay = false } = {}) {
+  if (partDay && Number(row.hourlyRate) > 0) {
+    const byHours = Math.round(toPaise(row.hourlyRate) * fraction * 24);
+    return fromPaise(Math.min(byHours, toPaise(row.dayRate)));
+  }
+  return amountOf(row.dayRate, fraction);
+}
+
+// ---- room rent details ---------------------------------------------------------------------------------------------------------------
+// The charges that stand, grouped for the "Room rent details" table: one row per bed stay and charge head, and one per add-on.
+//   stays:   [{ bedId, label, roomTypeName, allocatedAt, releasedAt|null }]   (oldest first, as the bed allocations)
+//   charges: [{ id, kind, bedId, chargeDate, headName, itemCode, description, fraction, rate, amount, discountAmount, netAmount, status }]
+// A room line belongs to the first stay in that bed whose days contain the charge date; a line that fits no stay is shown under "Other bed". Cancelled lines are
+// left out, so the rows add up to the total of the lines that stand. Money stays in paise inside and is text outside.
+export function rentDetails(stays, charges) {
+  const standing = charges.filter((c) => c.status === "ACTIVE");
+  const spans = stays.map((s, i) => ({ ...s, index: i, from: dateOfMinutes(clinicMinutes(s.allocatedAt)), to: s.releasedAt ? dateOfMinutes(clinicMinutes(s.releasedAt)) : null }));
+  const groups = new Map();
+  const add = (key, head, c) => {
+    if (!groups.has(key)) groups.set(key, { ...head, fromDate: c.chargeDate, toDate: c.chargeDate, units: 0, partial: false, rate: c.rate, gross: 0, discount: 0, net: 0 });
+    const g = groups.get(key);
+    g.fromDate = c.chargeDate < g.fromDate ? c.chargeDate : g.fromDate;
+    g.toDate = c.chargeDate > g.toDate ? c.chargeDate : g.toDate;
+    g.units += Number(c.fraction);
+    g.partial = g.partial || Number(c.fraction) !== 1;
+    g.gross += toPaise(c.amount);
+    g.discount += toPaise(c.discountAmount);
+    g.net += toPaise(c.netAmount);
+  };
+  for (const c of standing) {
+    if (c.kind === "ADDON") {
+      add(`A${c.itemCode}`, { bed: "—", roomType: "Add-on", head: c.description, startedAt: null, endedAt: null }, c);
+      continue;
+    }
+    const stay = spans.find((s) => s.bedId === c.bedId && c.chargeDate >= s.from && (s.to === null || c.chargeDate <= s.to));
+    const head = c.headName ?? "Room rent";
+    if (stay) add(`S${stay.index}#${head}#${c.rate}`, { bed: stay.label, roomType: stay.roomTypeName, head, startedAt: stay.allocatedAt, endedAt: stay.releasedAt }, c);
+    else add(`O#${head}#${c.rate}`, { bed: "Other bed", roomType: "—", head, startedAt: null, endedAt: null }, c);
+  }
+  const rows = [...groups.values()].map((g) => ({ ...g, units: Number(g.units.toFixed(4)), gross: fromPaise(g.gross), discount: fromPaise(g.discount), net: fromPaise(g.net) }));
+  return { rows, total: fromPaise([...groups.values()].reduce((t, g) => t + g.net, 0)) };
+}
+
+// ---- repricing after a room shift ----------------------------------------------------------------------------------------------------
+// A replacement line keeps its period's key and adds "~<n>" (the cancelled line's key stays taken, so a period is never charged twice).
+export const baseKey = (key) => String(key).replace(/~\d+$/, "");
+
+// wanted: the room periods the stays now earn [{ key, chargeDate, bedId, roomTypeId, fraction }]; lines: the active room lines [{ id, periodKey, bedId, roomTypeId,
+// fraction }]. A line stands when its period is still in the same bed and room type and the same part of the day; otherwise it is replaced by the period as it now
+// is (wanted = null when the period no longer exists in this form, for example a head the new room type has no rate for).
+export function repricePlan({ wanted, lines }) {
+  const byKey = new Map(wanted.map((p) => [p.key, p]));
+  const keep = [];
+  const replace = [];
+  for (const line of lines) {
+    const p = byKey.get(baseKey(line.periodKey));
+    const same = p && p.bedId === line.bedId && p.roomTypeId === line.roomTypeId && Math.abs(Number(p.fraction) - Number(line.fraction)) < 0.00005;
+    if (same) keep.push(line);
+    else replace.push({ line, wanted: p ?? null });
+  }
+  return { keep, replace };
+}

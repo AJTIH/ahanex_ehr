@@ -25,16 +25,20 @@ const optionalDate = z
 const details = {
   consultantDoctorId: id("Choose the consultant doctor."),
   referringDoctorName: optionalText(150),
-  provisionalDiagnosis: text(250, "Enter the provisional diagnosis."),
-  admissionReason: text(500, "Give the reason for the admission."),
-  attenderName: text(120, "Enter the attender's name."),
-  attenderRelationshipId: optionalId,
-  attenderMobile: z
-    .string({ error: "Enter the attender's mobile number." })
+  // The diagnosis is no longer asked at admission; the column is NOT NULL, so it is stored as an empty string.
+  provisionalDiagnosis: z.string().trim().max(250, "Keep it within 250 characters.").optional().nullable().transform((v) => v ?? ""),
+  admissionReason: text(500, "Choose the reason for the admission."),
+  // The bystander is optional; the columns are NOT NULL, so "not given" is stored as an empty string.
+  bystanderName: z.string().trim().max(120, "Keep it within 120 characters.").optional().nullable().transform((v) => v ?? ""),
+  bystanderRelationshipId: optionalId,
+  bystanderMobile: z
+    .string()
     .trim()
-    .refine((v) => /^\d{10}$/.test(v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "")), "Enter a 10-digit mobile number.")
-    .transform((v) => v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "")),
-  attenderAddress: optionalText(250),
+    .optional()
+    .nullable()
+    .transform((v) => (v ?? "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""))
+    .refine((v) => v === "" || /^\d{10}$/.test(v), "Enter a 10-digit mobile number."),
+  bystanderAddress: optionalText(250),
   insuranceType: z.enum(INSURANCE_TYPES.map((x) => x.value), { error: "Choose how it is paid." }),
   expectedDischargeDate: optionalDate,
 };
@@ -42,7 +46,7 @@ const details = {
 export const createAdmissionSchema = z.object({
   patientId: id("Find the patient first."),
   requestId: optionalId,
-  bedId: optionalId, // a bed to give the patient at once (optional; needs the allocation right)
+  bedId: id("Choose a bed."), // the bed is mandatory; the bed service checks it is free and the user may allocate
   admittedDate: z.string({ error: "Enter the admission date." }).trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter the admission date."),
   admittedTime: z.string({ error: "Enter the admission time." }).trim().regex(/^\d{2}:\d{2}$/, "Enter the admission time."),
   admissionType: z.enum(ADMISSION_TYPES.map((x) => x.value), { error: "Choose the type of admission." }),
@@ -50,7 +54,8 @@ export const createAdmissionSchema = z.object({
   departmentId: id("Choose the admitting department."),
   admittingDoctorId: id("Choose the admitting doctor."),
   ...details,
-});
+  consultantDoctorId: optionalId, // not asked on a new admission: the admitting doctor is the consultant
+}).transform((d) => ({ ...d, consultantDoctorId: d.consultantDoctorId ?? d.admittingDoctorId }));
 
 export const updateAdmissionSchema = z.object(details);
 

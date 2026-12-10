@@ -16,6 +16,8 @@ export const ADMISSION_SOURCES = [
   { value: "TRANSFER", label: "Transfer" },
 ];
 export { INSURANCE_TYPES };
+// Why the patient is admitted. The label is what is stored in the admission's reason.
+export const ADMISSION_REASONS = ["Delivery", "Surgical management", "Medical management", "Casualty", "Observation", "Other"].map((x) => ({ value: x, label: x }));
 
 // The documents of an admission (functional design 3.C). The checklist records that each one was received; the files themselves are not stored here.
 export const DOCUMENT_KINDS = [
@@ -24,7 +26,7 @@ export const DOCUMENT_KINDS = [
   { value: "INSURANCE", label: "Insurance documents" },
   { value: "INITIAL_ASSESSMENT", label: "Initial clinical assessment" },
   { value: "DOCTOR_NOTES", label: "Doctor admission notes" },
-  { value: "DECLARATION", label: "Patient and attender declaration" },
+  { value: "DECLARATION", label: "Patient and bystander declaration" },
 ];
 
 const labelsOf = (list) => Object.fromEntries(list.map((x) => [x.value, x.label]));

@@ -1,7 +1,3 @@
-import { BED_CATEGORIES } from "@/features/consultation/constants/consultation-constants";
-
-export { BED_CATEGORIES };
-
 // Bed status (functional design 4.C). OCCUPIED is set only by an allocation.
 export const BED_STATUSES = [
   { value: "AVAILABLE", label: "Available", help: "Ready for admission" },
@@ -15,7 +11,7 @@ export const BED_STATUSES = [
 export const MANUAL_STATUSES = BED_STATUSES.filter((s) => s.value !== "OCCUPIED");
 
 const labelsOf = (list) => Object.fromEntries(list.map((x) => [x.value, x.label]));
-export const BED_LABELS = { category: labelsOf(BED_CATEGORIES), status: labelsOf(BED_STATUSES) };
+export const BED_LABELS = { status: labelsOf(BED_STATUSES) };
 
 // Tile tones of the bed board (theme chart tokens as full class names).
 export const STATUS_TONES = {
@@ -29,4 +25,4 @@ export const STATUS_TONES = {
 
 export const RELEASE_REASONS = { TRANSFER: "Transferred", CANCELLED: "Admission cancelled" };
 
-export const paths = { board: "/ip/beds", setup: "/ip/beds/setup" };
+export const paths = { board: "/ip/beds", setup: "/settings/ip/beds" };

@@ -88,6 +88,9 @@ const FLAG_FIELDS = [
   ...HISTORY_CONDITIONS.map(([n]) => n), ...CLINICAL_SIGNS.map(([n]) => n), ...FALL_FACTORS.map(([n]) => n), "needsAttention",
 ];
 
+// The medical-history fields (same list as HISTORY_FIELDS in assessmentRepository, which a client component can't import).
+const HISTORY_NAMES = ["hxDiabetes", "hxHypertension", "hxCardiac", "hxAsthma", "hxThyroid", "hxOtherConditions", "hxSurgeries", "hxMedications", "hxFamily", "hxHospitalization"];
+
 // The values of the form as text, from the saved assessment (or empty). Allergy answers start as UNKNOWN, never as NO.
 // `prefill`: the allergy answers recorded at an earlier visit; they stand in until this visit's own answers are verified.
 export function toFormValues(a, prefill = null, historyPrefill = null) {
@@ -302,10 +305,10 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
                 variant="outline"
                 size="sm"
                 onClick={() => setAllergyOpen(true)}
-                className={allergyState === "PRESENT" ? "border-transparent bg-slate-800 text-white hover:bg-slate-700 hover:text-white dark:bg-slate-700 dark:hover:bg-slate-600" : undefined}
+                className={allergyState === "PRESENT" ? "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:text-destructive-foreground dark:border-transparent dark:bg-destructive dark:hover:bg-destructive/90" : undefined}
               >
                 <ShieldAlert /> Allergies
-                {allergyState === "PRESENT" && <span className="size-2.5 animate-pulse rounded-full bg-destructive ring-2 ring-white motion-reduce:animate-none" aria-label="Allergy present" />}
+                {allergyState === "PRESENT" && <span className="size-2.5 animate-pulse rounded-full bg-destructive-foreground motion-reduce:animate-none" aria-label="Allergy present" />}
               </Button>
               <Button type="button" variant="outline" size="sm" onClick={() => complaints.append(emptyComplaint())} disabled={complaints.fields.length >= 10}>
                 <Plus /> Add complaint

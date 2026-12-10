@@ -412,6 +412,11 @@ export const modules = [
     landing: {title: "IP", url: "/ip", icon: BedDouble},
     groups: [
       {
+        label: "Inpatients",
+        icon: ClipboardList,
+        items: [{title: "Inpatient list", url: "/ip/inpatients", icon: ClipboardList, access: "IP.INPATIENT.ACCESS"}],
+      },
+      {
         label: "Admission",
         icon: BedDouble,
         items: [
@@ -424,42 +429,29 @@ export const modules = [
         icon: BedDouble,
         items: [
           {title: "Bed board", url: "/ip/beds", icon: LayoutDashboard, access: "IP.BED.ACCESS"},
-          {title: "Bed setup", url: "/ip/beds/setup", icon: Wrench, access: "IP.BED.ACCESS"},
         ],
       },
       {
-        label: "Room rent",
-        icon: Wallet,
-        items: [
-          {title: "Room rent", url: "/ip/room-rent", icon: Wallet, access: "IP.ROOMRENT.ACCESS"},
-          {title: "Room tariff", url: "/ip/room-rent/tariffs", icon: Coins, access: "IP.RENTTARIFF.ACCESS"},
-          {title: "Billing policy", url: "/ip/room-rent/policy", icon: Settings2, access: "IP.RENTTARIFF.ACCESS"},
-        ],
-      },
-      {
-        label: "Services",
+        label: "Daily Service Entry",
         icon: ClipboardList,
-        items: [{title: "Service entry", url: "/ip/services", icon: ClipboardList, access: "IP.SERVICE.ACCESS"}],
-      },
-      {
-        label: "Investigation",
-        icon: FlaskConical,
-        items: [{title: "Investigations", url: "/ip/investigations", icon: FlaskConical, access: "IP.INVEST.ACCESS"}],
-      },
-      {
-        label: "Medicines",
-        icon: Pill,
-        items: [{title: "Medicine usage", url: "/ip/medicines", icon: Pill, access: "IP.MEDICINE.ACCESS"}],
+        items: [
+          {title: "Service entry", url: "/ip/services", icon: ClipboardList, access: "IP.SERVICE.ACCESS"},
+          {title: "Visit entry", url: "/ip/visits", icon: Stethoscope, access: "IP.VISIT.ACCESS"},
+          {title: "Investigation order", url: "/ip/investigations", icon: FlaskConical, access: "IP.INVEST.ACCESS"},
+          {title: "Medicine order", url: "/ip/medicines", icon: Pill, access: "IP.MEDICINE.ACCESS"},
+          {title: "Room rent", url: "/ip/room-rent", icon: Wallet, access: "IP.ROOMRENT.ACCESS"},
+        ],
       },
       {
         label: "Billing",
         icon: Receipt,
-        items: [{title: "IP billing", url: "/ip/billing", icon: Receipt, access: "IP.BILL.ACCESS"}],
-      },
-      {
-        label: "Discharge",
-        icon: LogOut,
-        items: [{title: "Discharge", url: "/ip/discharges", icon: LogOut, access: "IP.DISCHARGE.ACCESS"}],
+        items: [
+          {title: "IP advance", url: "/ip/advances", icon: HandCoins, access: "IP.ADVANCE.ACCESS"},
+          {title: "Part bill", url: "/ip/part-bill", icon: Receipt, access: "IP.PARTBILL.ACCESS"},
+          {title: "IP billing", url: "/ip/billing", icon: Receipt, access: "IP.BILL.ACCESS"},
+          {title: "Discharge entry", url: "/ip/discharges", icon: LogOut, access: "IP.DISCHARGE.ACCESS"},
+          {title: "Discharge billing", url: "/ip/discharge-billing", icon: Receipt, access: "IP.DISCHARGEBILL.ACCESS"},
+        ],
       },
       {
         label: "Reports",
@@ -467,8 +459,13 @@ export const modules = [
         items: [{title: "IP reports", url: "/ip/reports", icon: FileBarChart2, access: "IP.REPORT.ACCESS"}],
       },
     ],
-    // Every part of the inpatient module (functional design 2) is built.
-    soon: [],
+    // Daily Service Entry and Billing screens that are asked for but not built yet (no page, no rules in the docs).
+    soon: [
+      {title: "Room shift", icon: ArrowRightLeft},
+      {title: "Doctor change", icon: Stethoscope},
+      {title: "Refund requisition", icon: HandCoins},
+      {title: "IP receipt collection", icon: HandCoins},
+    ],
   },
   {
     key: "settings",
@@ -477,13 +474,14 @@ export const modules = [
     url: "/settings",
     permission: "SETTINGS.ACCESS",
     // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
-    permissionPrefixes: ["USER.","ROLE.","AUDIT.","SESSION.","REVIEW.","SETTINGS.","FILE.","SECURITY.","DEPARTMENT.","DEPARTMENT_APPROVER.","APPROVAL_WORKFLOW.","APPROVAL_REASSIGN.","APPROVAL_EXECUTION.","APPROVAL_SIGNATURE.","APPROVAL_DASHBOARD.","DESIGNATION.","ORGANIZATION.","CAMPUS_PROFILE.","BUILDING.","FLOOR.","ROOM.","HR.CATEGORY.","HR.EARNTYPE.","HR.PAYHEAD.","HR.SENIORITY.","HR.LEAVETYPE.","HR.SHIFT.","HR.HOLIDAY.","HR.POLICY.","HR.COMPLETION.","HR.PUNCHSYNC.","HR.ATTENDRULE.", ...Object.values(HR_MASTERS).map((master) => `${master.permission}.`)],
+    permissionPrefixes: ["USER.","ROLE.","AUDIT.","SESSION.","REVIEW.","SETTINGS.","FILE.","SECURITY.","DEPARTMENT.","DEPARTMENT_APPROVER.","APPROVAL_WORKFLOW.","APPROVAL_REASSIGN.","APPROVAL_EXECUTION.","APPROVAL_SIGNATURE.","APPROVAL_DASHBOARD.","DESIGNATION.","ORGANIZATION.","CAMPUS_PROFILE.","BUILDING.","FLOOR.","ROOM.","HR.CATEGORY.","HR.EARNTYPE.","HR.PAYHEAD.","HR.SENIORITY.","HR.LEAVETYPE.","HR.SHIFT.","HR.HOLIDAY.","HR.POLICY.","HR.COMPLETION.","HR.PUNCHSYNC.","HR.ATTENDRULE.", "IP.BED.", "IP.RENTTARIFF.", "IP.STATION.", "IP.ROOMTYPE.", ...Object.values(HR_MASTERS).map((master) => `${master.permission}.`)],
     prefixes: ["/settings", "/users", "/roles", "/departments", "/department-approvers", "/approval-workflows", "/approval-reassignments", "/approval-executions", "/approval-signatures", "/approval-dashboard", "/approval-delegations", "/designations", "/organizations", "/campus-details", "/buildings", "/floors", "/rooms"],
     // The Settings sidebar is only these three buttons (no sub menu); each opens a page that lists that section's groups
     // (every group below carries `section`). Common settings is /settings itself.
     sections: [
       {key: "common", title: "Common settings", url: "/settings", icon: Settings2},
       {key: "hrm", title: "HRM settings", url: "/settings/hrm", icon: HrmIcon},
+      {key: "ip", title: "IP settings", url: "/settings/ip", icon: BedDouble},
       {key: "bis", title: "BIS settings", url: "/settings/bis", icon: BisIcon},
     ],
     landing: {title: "Settings", url: "/settings", icon: Settings2},
@@ -544,6 +542,18 @@ export const modules = [
         ],
       },
       ...hrMasterGroups,
+      {
+        section: "ip",
+        label: "IP settings",
+        items: [
+          {title: "Bed setup", url: "/settings/ip/beds", icon: Wrench, access: "IP.BED.ACCESS"},
+          {title: "Room types", url: "/settings/ip/room-types", icon: BedDouble, access: "IP.ROOMTYPE.ACCESS"},
+          {title: "Visit categories", url: "/settings/ip/visit-categories", icon: Stethoscope, access: "IP.VISITCAT.MANAGE"},
+          {title: "Room tariff", url: "/settings/ip/room-tariff", icon: Coins, access: "IP.RENTTARIFF.ACCESS"},
+          {title: "Billing policy", url: "/settings/ip/billing-policy", icon: Settings2, access: "IP.RENTTARIFF.ACCESS"},
+          {title: "Nursing stations", url: "/settings/ip/stations", icon: Building2, access: "IP.STATION.ACCESS"},
+        ],
+      },
       {
         section: "bis",
         label: "BIS settings",

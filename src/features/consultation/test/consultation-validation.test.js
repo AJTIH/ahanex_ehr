@@ -117,7 +117,8 @@ describe("IP admission request", () => {
     expect(completeConsultationSchema.safeParse({ ...base, admission: { ...admission, reason: "Needs ICU care", provisionalDiagnosis: "Pneumonia" } }).success).toBe(true);
   });
 
-  it("refuses an unknown bed category", () => {
-    expect(consultationSchema.safeParse({ ...base, admission: { ...admission, bedCategory: "PENTHOUSE" } }).success).toBe(false);
+  it("needs a room type, and upper-cases its code (the service checks it is an active one)", () => {
+    expect(consultationSchema.safeParse({ ...base, admission: { ...admission, bedCategory: "" } }).success).toBe(false);
+    expect(consultationSchema.parse({ ...base, admission: { ...admission, bedCategory: " acdlx " } }).admission.bedCategory).toBe("ACDLX");
   });
 });

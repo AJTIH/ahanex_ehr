@@ -46,8 +46,9 @@ export function computeAccount(categories, entries) {
 
 // Would the ledger still make sense without this entry? (a receipt cannot be cancelled when what was refunded or adjusted from it would then be more than
 // what is left.)
-export function cancelBreaksLedger(categories, entries, entryId) {
-  const without = entries.map((e) => (e.id === entryId ? { ...e, status: "CANCELLED" } : e));
+export function cancelBreaksLedger(categories, entries, entryIds) {
+  const ids = new Set([].concat(entryIds)); // one entry, or every entry of an advance
+  const without = entries.map((e) => (ids.has(e.id) ? { ...e, status: "CANCELLED" } : e));
   const a = computeAccount(categories, without);
   return a.paise.depositHeld < 0 || a.paise.received < 0;
 }

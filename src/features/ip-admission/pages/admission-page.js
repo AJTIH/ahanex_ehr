@@ -29,7 +29,7 @@ function Facts({ rows }) {
   );
 }
 
-// One admission: who, when, doctors, diagnosis, attender, payment and the documents checklist. Reading it is audited by the service.
+// One admission: who, when, doctors, diagnosis, bystander, payment and the documents checklist. Reading it is audited by the service.
 export default async function AdmissionPage({ params }) {
   const { id } = await params;
   const actor = await requireUser();
@@ -149,17 +149,17 @@ export default async function AdmissionPage({ params }) {
 
         <Card size="sm">
           <CardHeader className="border-b">
-            <CardTitle>Diagnosis and attender</CardTitle>
+            <CardTitle>Diagnosis and bystander</CardTitle>
           </CardHeader>
           <CardContent>
             <Facts
               rows={[
                 ["Provisional diagnosis", a.provisionalDiagnosis],
                 ["Reason", a.admissionReason],
-                ["Attender", a.attenderName],
-                ["Relationship", a.attenderRelationship],
-                ["Attender mobile", a.attenderMobile],
-                ["Attender address", a.attenderAddress],
+                ["Bystander", a.bystanderName],
+                ["Relationship", a.bystanderRelationship],
+                ["Bystander mobile", a.bystanderMobile],
+                ["Bystander address", a.bystanderAddress],
               ]}
             />
           </CardContent>

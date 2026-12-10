@@ -172,9 +172,9 @@ export async function claimProcedureRequest({ campusId, patientId, requestId, pr
 
 export async function getAdmission(consultationId, conn = db) {
   const [rows] = await conn.execute(
-    `SELECT a.admission_type, a.priority, a.department_id, d.name AS department_name, a.bed_category, a.provisional_diagnosis, a.reason,
+    `SELECT a.admission_type, a.priority, a.department_id, d.name AS department_name, a.bed_category, rt.name AS bed_category_name, a.provisional_diagnosis, a.reason,
             a.expected_stay_days, a.insurance_type, a.remarks, a.status
-       FROM consultation_admission_requests a LEFT JOIN departments d ON d.id = a.department_id WHERE a.consultation_id = ? LIMIT 1`,
+       FROM consultation_admission_requests a LEFT JOIN departments d ON d.id = a.department_id LEFT JOIN room_types rt ON rt.campus_id = a.campus_id AND rt.code = a.bed_category WHERE a.consultation_id = ? LIMIT 1`,
     [consultationId],
   );
   const r = rows[0];
@@ -184,7 +184,8 @@ export async function getAdmission(consultationId, conn = db) {
     priority: r.priority,
     departmentId: r.department_id == null ? null : Number(r.department_id),
     departmentName: r.department_name ?? null,
-    bedCategory: r.bed_category,
+    bedCategory: r.bed_category, // the code of the room type asked for
+    bedCategoryName: r.bed_category_name ?? r.bed_category,
     provisionalDiagnosis: r.provisional_diagnosis ?? null,
     reason: r.reason ?? null,
     expectedStayDays: num(r.expected_stay_days),
@@ -209,7 +210,7 @@ export async function replaceAdmission(consultation, admission, userId, conn = d
 // Admission requests of COMPLETED consultations that the IP admission desk has not handled yet (status REQUESTED), oldest first. Bounded.
 export async function listPendingAdmissionRequests(campusId, conn = db) {
   const [rows] = await conn.execute(
-    `SELECT a.id, a.admission_type, a.priority, a.department_id, dp.name AS department_name, a.bed_category, a.provisional_diagnosis, a.reason,
+    `SELECT a.id, a.admission_type, a.priority, a.department_id, dp.name AS department_name, a.bed_category, rt.name AS bed_category_name, a.provisional_diagnosis, a.reason,
             a.expected_stay_days, a.insurance_type, a.remarks, a.created_at,
             c.patient_id, c.visit_id, pt.uhid, pt.full_name AS patient_name, pt.mobile_no, v.visit_no, v.visit_date, d.full_name AS doctor_name
        FROM consultation_admission_requests a
@@ -218,6 +219,7 @@ export async function listPendingAdmissionRequests(campusId, conn = db) {
        JOIN op_visits v ON v.id = c.visit_id
        JOIN doctors d ON d.id = a.doctor_id
        LEFT JOIN departments dp ON dp.id = a.department_id
+       LEFT JOIN room_types rt ON rt.campus_id = a.campus_id AND rt.code = a.bed_category
       WHERE a.campus_id = ? AND a.status = 'REQUESTED'
       ORDER BY (a.priority = 'URGENT') DESC, a.created_at LIMIT 200`,
     [campusId],
@@ -227,7 +229,7 @@ export async function listPendingAdmissionRequests(campusId, conn = db) {
 
 export async function getAdmissionRequestById(id, conn = db) {
   const [rows] = await conn.execute(
-    `SELECT a.id, a.campus_id, a.status, a.doctor_id, a.admission_type, a.priority, a.department_id, dp.name AS department_name, a.bed_category,
+    `SELECT a.id, a.campus_id, a.status, a.doctor_id, a.admission_type, a.priority, a.department_id, dp.name AS department_name, a.bed_category, rt.name AS bed_category_name,
             a.provisional_diagnosis, a.reason, a.expected_stay_days, a.insurance_type, a.remarks, a.created_at,
             c.patient_id, c.visit_id, c.status AS consultation_status, pt.uhid, pt.full_name AS patient_name, pt.mobile_no, v.visit_no, v.visit_date, d.full_name AS doctor_name
        FROM consultation_admission_requests a
@@ -236,6 +238,7 @@ export async function getAdmissionRequestById(id, conn = db) {
        JOIN op_visits v ON v.id = c.visit_id
        JOIN doctors d ON d.id = a.doctor_id
        LEFT JOIN departments dp ON dp.id = a.department_id
+       LEFT JOIN room_types rt ON rt.campus_id = a.campus_id AND rt.code = a.bed_category
       WHERE a.id = ? LIMIT 1 ${conn === db ? "" : "FOR UPDATE"}`,
     [id],
   );
@@ -258,6 +261,7 @@ const mapAdmissionRequest = (r) => ({
   departmentId: r.department_id == null ? null : Number(r.department_id),
   departmentName: r.department_name ?? null,
   bedCategory: r.bed_category,
+  bedCategoryName: r.bed_category_name ?? r.bed_category,
   provisionalDiagnosis: r.provisional_diagnosis ?? null,
   reason: r.reason ?? null,
   expectedStayDays: num(r.expected_stay_days),
@@ -282,6 +286,24 @@ export async function listAdmittingDepartments(campusId, conn = db) {
     [campusId],
   );
   return rows.map((r) => ({ id: Number(r.id), name: r.name }));
+}
+
+// The departments that have an active speciality (the clinical departments), each with the ids of its specialities, so the IP admission
+// desk can offer only the doctors of the chosen department (doctor -> speciality -> department).
+export async function listSpecialityDepartments(campusId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT d.id, d.name, JSON_ARRAYAGG(JSON_OBJECT('id', s.id, 'name', s.name)) AS specialities
+       FROM departments d
+       JOIN organizations o ON o.id = d.organization_id
+       JOIN specialities s ON s.department_id = d.id AND s.campus_id = o.campus_id AND s.is_active = 1
+      WHERE o.campus_id = ? AND d.is_active = 1
+      GROUP BY d.id, d.name ORDER BY d.name LIMIT 300`,
+    [campusId],
+  );
+  return rows.map((r) => {
+    const specialities = (typeof r.specialities === "string" ? JSON.parse(r.specialities) : r.specialities).map((s) => ({ id: Number(s.id), name: s.name })).sort((a, b) => a.name.localeCompare(b.name));
+    return { id: Number(r.id), name: r.name, specialities, specialityIds: specialities.map((s) => s.id) };
+  });
 }
 
 // A doctor's favourite procedures (the heart): the ids, in the order they were marked.

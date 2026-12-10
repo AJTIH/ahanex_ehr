@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { allocateSchema, bedStatusSchema, createBedSchema, transferSchema, updateBedSchema } from "../validations/ip-bed-validation.js";
 
 describe("bed validation", () => {
-  it("reads a bed: trims and upper-cases the number, knows the category", () => {
-    expect(createBedSchema.parse({ roomId: "3", bedNo: " b1 ", category: "ICU" })).toEqual({ roomId: 3, bedNo: "B1", category: "ICU" });
-    expect(createBedSchema.safeParse({ roomId: "3", bedNo: "", category: "ICU" }).success).toBe(false);
-    expect(createBedSchema.safeParse({ roomId: "3", bedNo: "B1", category: "PENTHOUSE" }).success).toBe(false);
-    expect(updateBedSchema.parse({ category: "GENERAL", isActive: false })).toEqual({ category: "GENERAL", isActive: false });
+  it("reads a bed: trims and upper-cases the number, needs a room type", () => {
+    expect(createBedSchema.parse({ roomId: "3", bedNo: " b1 ", roomTypeId: "5" })).toEqual({ roomId: 3, bedNo: "B1", roomTypeId: 5 });
+    expect(createBedSchema.safeParse({ roomId: "3", bedNo: "", roomTypeId: 5 }).success).toBe(false);
+    expect(createBedSchema.safeParse({ roomId: "3", bedNo: "B1" }).success).toBe(false);
+    expect(createBedSchema.safeParse({ roomId: "3", bedNo: "B1", roomTypeId: "abc" }).success).toBe(false);
+    expect(updateBedSchema.parse({ roomTypeId: 1, isActive: false })).toEqual({ roomTypeId: 1, isActive: false });
   });
 
   it("does not allow Occupied to be set by hand", () => {

@@ -111,7 +111,7 @@ export function RequestsTable({ requests, rights }) {
                   <span>{ADMISSION_LABELS.type[r.admissionType] ?? r.admissionType}</span>
                 </div>
                 <span className="block text-xs text-muted-foreground">
-                  {ADMISSION_LABELS.bed[r.bedCategory] ?? r.bedCategory}
+                  {r.bedCategoryName}
                   {r.departmentName ? ` · ${r.departmentName}` : ""}
                   {r.expectedStayDays ? ` · about ${r.expectedStayDays} days` : ""}
                 </span>

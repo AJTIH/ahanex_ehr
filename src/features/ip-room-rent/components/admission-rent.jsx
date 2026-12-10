@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { addAddonAction, cancelChargeAction, discountChargeAction, generateRentAction, stopAddonAction } from "../actions/room-rent-actions";
 import { ADDONS, LABELS, POLICY_LABELS } from "../constants/room-rent-constants";
+import { RentDetails } from "./rent-details";
 
 const dmy = (iso) => (iso ? iso.split("-").reverse().join("/") : null);
 
@@ -67,7 +68,7 @@ function ReasonDialog({ title, description, submitLabel, destructive = false, ex
 // room rent" for what is not charged yet, and the add-ons (extra bed, attendant bed, isolation).   data: roomRentService.forAdmission()
 export function AdmissionRent({ data }) {
   const router = useRouter();
-  const { admission, charges, addons, basis, totals, rights, today } = data;
+  const { admission, charges, details, addons, basis, totals, rights, today } = data;
   const [pending, startTransition] = useTransition();
   const [dialog, setDialog] = useState(null); // { kind: "cancel" | "discount", charge }
   const [discountType, setDiscountType] = useState("PERCENT");
@@ -96,6 +97,7 @@ export function AdmissionRent({ data }) {
 
   return (
     <div className="flex flex-col gap-3">
+      <RentDetails details={details} />
       <Card size="sm">
         <CardHeader className="border-b">
           <CardTitle>Room rent</CardTitle>

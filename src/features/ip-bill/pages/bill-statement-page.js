@@ -11,7 +11,7 @@ export const metadata = { title: "Bill statement — Ahanex" };
 
 const when = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-// An interim bill: the charges by category as they stood, with what was received and what was outstanding.
+// An interim or final bill: the charges by category as they stood, with what was received and what was outstanding.
 export default async function BillStatementPage({ params }) {
   const { id, billId } = await params;
   const actor = await requireUser();
@@ -25,9 +25,11 @@ export default async function BillStatementPage({ params }) {
     throw error;
   }
   const { admission: a, bill: b } = r;
+  // A final bill by procedure category carries gross and discount on its lines; interim and older bills carry the net only.
+  const byCategory = b.lines.some((l) => l.gross != null);
   const row = (label, value, strong) => (
     <TableRow>
-      <TableCell colSpan={2} className={strong ? "font-semibold" : undefined}>{label}</TableCell>
+      <TableCell colSpan={byCategory ? 3 : 2} className={strong ? "font-semibold" : undefined}>{label}</TableCell>
       <TableCell className={`text-right tabular-nums ${strong ? "font-semibold" : ""}`}>{value}</TableCell>
     </TableRow>
   );
@@ -38,15 +40,32 @@ export default async function BillStatementPage({ params }) {
         <TableHeader>
           <TableRow>
             <TableHead>Category</TableHead>
-            <TableHead>Particulars</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
+            {byCategory ? (
+              <>
+                <TableHead className="text-right">Gross</TableHead>
+                <TableHead className="text-right">Discount</TableHead>
+                <TableHead className="text-right">Net</TableHead>
+              </>
+            ) : (
+              <>
+                <TableHead>Particulars</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+              </>
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
           {b.lines.map((l, i) => (
             <TableRow key={i}>
               <TableCell>{l.category}</TableCell>
-              <TableCell className="text-muted-foreground">{l.description}</TableCell>
+              {byCategory ? (
+                <>
+                  <TableCell className="text-right tabular-nums">{formatRupees(l.gross)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatRupees(l.discount)}</TableCell>
+                </>
+              ) : (
+                <TableCell className="text-muted-foreground">{l.description}</TableCell>
+              )}
               <TableCell className="text-right tabular-nums">{formatRupees(l.amount)}</TableCell>
             </TableRow>
           ))}

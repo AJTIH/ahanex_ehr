@@ -27,6 +27,14 @@ export async function cancelServiceOrderAction(admissionId, orderId, data) {
   });
 }
 
+export async function enterServiceBatchAction(admissionId, data) {
+  return runAction(async (actor) => {
+    const result = await ipServiceService.enterBatch(actor, admissionId, data);
+    refresh(admissionId);
+    return result;
+  });
+}
+
 export async function performServiceAction(data) {
   return runAction(async (actor) => {
     const result = await ipServiceService.perform(actor, data);

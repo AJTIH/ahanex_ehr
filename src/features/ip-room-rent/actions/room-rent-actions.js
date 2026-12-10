@@ -8,8 +8,8 @@ import { roomRentService } from "@/features/ip-room-rent/services/roomRentServic
 
 const refresh = (admissionId = null) => {
   revalidatePath("/ip/room-rent");
-  revalidatePath("/ip/room-rent/tariffs");
-  revalidatePath("/ip/room-rent/policy");
+  revalidatePath("/settings/ip/room-tariff");
+  revalidatePath("/settings/ip/billing-policy");
   if (admissionId) revalidatePath(`/ip/admissions/${admissionId}/rent`);
 };
 

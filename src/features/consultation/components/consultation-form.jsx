@@ -80,7 +80,7 @@ const toPayload = (v) => ({ ...v, diagnoses: v.diagnoses.map((d) => d.text) });
 // The doctor's working screen: vitals, complaint, diagnoses, notes, prescription, advice and follow-up. "Save draft" keeps it open;
 // "Complete consultation" locks it (after a confirmation) and completes the visit. The server checks everything again.
 //   consultation: { id, ... } the saved record    items: [{ id, code, name, unit }]    visit: { id, visitNo, visitDate }
-export function ConsultationForm({ consultation, items, masters, procedureChoices, admissionDepartments = [], rights, visit, overview, history, assessment }) {
+export function ConsultationForm({ consultation, items, masters, procedureChoices, admissionDepartments = [], admissionRoomTypes = [], rights, visit, overview, history, assessment }) {
   const online = useOnlineStatus();
   const router = useRouter();
   const mode = useRef("draft");
@@ -315,7 +315,7 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
               <CardDescription>Advise an admission from this consultation. It is saved with the consultation and sent to the IP admission desk when you complete it.</CardDescription>
             </CardHeader>
             <CardContent>
-              <AdmissionRequest control={control} register={register} setValue={setValue} errors={errors} departments={admissionDepartments} can={rights.admission} saved={saved.adm} firstDiagnosis={(getValues("diagnoses") ?? []).map((d) => d.text).find((t) => t?.trim()) ?? ""} />
+              <AdmissionRequest control={control} register={register} setValue={setValue} errors={errors} departments={admissionDepartments} roomTypes={admissionRoomTypes} can={rights.admission} saved={saved.adm} firstDiagnosis={(getValues("diagnoses") ?? []).map((d) => d.text).find((t) => t?.trim()) ?? ""} />
             </CardContent>
           </Card>
         </section>

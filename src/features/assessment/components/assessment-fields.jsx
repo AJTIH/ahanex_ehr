@@ -93,10 +93,13 @@ const TONES = {
 };
 const ANSWER_TONE = { UNKNOWN: "neutral", YES: "danger", NO: "ok" };
 
-// The class of one choice chip. The radio / tick box inside takes the chip's colour (border and fill) instead of the primary colour.
+// The class of one choice chip. The radio / tick box inside takes the tone's colour (`--chip`, a theme token that is lighter in dark mode)
+// for its border and fill, whatever colour the label text is; the dot / tick keeps the base `text-primary-foreground`.
+const CHIP_VAR = { ok: "[--chip:var(--chart-2)]", warn: "[--chip:var(--chart-3)]", danger: "[--chip:var(--destructive)]", neutral: "[--chip:var(--muted-foreground)]" };
 export const chipClass = (tone, chosen) =>
-  `flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors hover:brightness-95 ${chosen ? `${TONES[tone].chosen} font-semibold` : `${TONES[tone].rest} font-medium`}`;
-export const CHIP_CONTROL = "border-current data-checked:border-current data-checked:bg-current dark:bg-transparent dark:data-checked:bg-current";
+  `${CHIP_VAR[tone]} flex cursor-pointer items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors hover:brightness-95 ${chosen ? `${TONES[tone].chosen} font-semibold` : `${TONES[tone].rest} font-medium`}`;
+// The focus outline (border + ring) also follows the tone, so a focused radio is not outlined in the primary blue.
+export const CHIP_CONTROL = "border-[color:var(--chip)] data-checked:border-[color:var(--chip)] data-checked:bg-[color:var(--chip)] dark:bg-transparent dark:data-checked:bg-[color:var(--chip)] focus-visible:border-[color:var(--chip)] focus-visible:ring-[color:var(--chip)]/30 group-has-[:focus-visible]/field-label:data-checked:border-[color:var(--chip)]";
 
 // Unknown / Yes / No as three coloured radio chips.
 export function AnswerRadio({ control, name, label, options }) {

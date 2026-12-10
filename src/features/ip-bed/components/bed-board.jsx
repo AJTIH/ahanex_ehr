@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { BED_CATEGORIES, BED_LABELS, BED_STATUSES, STATUS_TONES } from "../constants/ip-bed-constants";
+import { BED_LABELS, BED_STATUSES, STATUS_TONES } from "../constants/ip-bed-constants";
 import { AllocateDialog, StatusDialog, TransferDialog } from "./bed-dialogs";
 
 const ALL = "all";
@@ -51,7 +51,7 @@ function BedTile({ bed, rights, onAction }) {
           </DropdownMenu>
         )}
       </div>
-      <span className="text-xs text-muted-foreground">{BED_LABELS.category[bed.category] ?? bed.category}</span>
+      <span className="text-xs text-muted-foreground">{bed.roomTypeName}</span>
       {bed.occupant && (
         <div className="flex flex-col text-xs">
           <span className="font-medium">{bed.occupant.patientName}</span>
@@ -64,14 +64,15 @@ function BedTile({ bed, rights, onAction }) {
   );
 }
 
-// The live bed board: every active bed by building, floor and room, coloured by status, with who lies in it. Filter by status and category; the menu of a bed
+// The live bed board: every active bed by building, floor and room, coloured by status, with who lies in it. Filter by status and room type; the menu of a bed
 // has what the user may do (allocate, transfer, change status). `rights`: { canAllocate, canManage, canOpenAdmission }.
 export function BedBoard({ beds, counts, rights }) {
   const [status, setStatus] = useState(ALL);
   const [category, setCategory] = useState(ALL);
   const [dialog, setDialog] = useState(null); // { kind, bed }
 
-  const shown = useMemo(() => beds.filter((b) => (status === ALL || b.status === status) && (category === ALL || b.category === category)), [beds, status, category]);
+  const shown = useMemo(() => beds.filter((b) => (status === ALL || b.status === status) && (category === ALL || String(b.roomTypeId) === category)), [beds, status, category]);
+  const roomTypes = useMemo(() => [...new Map(beds.map((b) => [b.roomTypeId, b.roomTypeName])).entries()].sort((a, b) => a[1].localeCompare(b[1])), [beds]);
   const groups = useMemo(() => {
     const map = new Map();
     for (const b of shown) {
@@ -95,13 +96,13 @@ export function BedBoard({ beds, counts, rights }) {
         ))}
         <div className="ml-auto w-48">
           <Select value={category} onValueChange={setCategory}>
-            <SelectTrigger aria-label="Bed category" className="w-full">
+            <SelectTrigger aria-label="Room type" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>All categories</SelectItem>
-              {BED_CATEGORIES.map((c) => (
-                <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+              <SelectItem value={ALL}>All room types</SelectItem>
+              {roomTypes.map(([id, name]) => (
+                <SelectItem key={id} value={String(id)}>{name}</SelectItem>
               ))}
             </SelectContent>
           </Select>

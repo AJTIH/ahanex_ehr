@@ -27,7 +27,7 @@ const exporter = makeActor({ id: 61, permissions: ["IP.REPORT.ACCESS", "IP.REPOR
 beforeEach(() => {
   vi.clearAllMocks();
   repo.bedRows.mockResolvedValue([
-    { category: "GENERAL", beds: 10, occupied: 7, available: 2, reserved: 0, cleaning: 1, outOfService: 0 },
+    { category: "General ward", beds: 10, occupied: 7, available: 2, reserved: 0, cleaning: 1, outOfService: 0 },
     { category: "ICU", beds: 4, occupied: 4, available: 0, reserved: 0, cleaning: 0, outOfService: 0 },
   ]);
   repo.revenueRows.mockResolvedValue([

@@ -50,9 +50,14 @@ async function checkReferences(actor, data) {
     clinicMasterRepository.listRows(CLINIC_MASTERS.relationships, actor.activeCampusId),
   ]);
   if ("departmentId" in data && !departments.some((d) => d.id === data.departmentId)) throw errors.validation("Choose an active department of this campus.");
-  if ("admittingDoctorId" in data && !doctors.some((d) => d.id === data.admittingDoctorId)) throw errors.validation("Choose an active admitting doctor of this campus.");
+  if ("admittingDoctorId" in data) {
+    const admitting = doctors.find((d) => d.id === data.admittingDoctorId);
+    if (!admitting) throw errors.validation("Choose an active admitting doctor of this campus.");
+    const department = departments.find((d) => d.id === data.departmentId);
+    if (department?.specialityIds && !department.specialityIds.includes(admitting.specialityId)) throw errors.validation("The admitting doctor does not belong to the admitting department.");
+  }
   if (!doctors.some((d) => d.id === data.consultantDoctorId)) throw errors.validation("Choose an active consultant doctor of this campus.");
-  if (data.attenderRelationshipId != null && !relationships.some((r) => Number(r.id) === data.attenderRelationshipId && Number(r.is_active) === 1)) throw errors.validation("Choose a relationship from the list.");
+  if (data.bystanderRelationshipId != null && !relationships.some((r) => Number(r.id) === data.bystanderRelationshipId && Number(r.is_active) === 1)) throw errors.validation("Choose a relationship from the list.");
 }
 
 const consultationDepartments = (actor) => consultationService.admissionDepartmentsFor(actor);
@@ -74,6 +79,14 @@ export const ipAdmissionService = {
     const { ip } = await getRequestContext();
     await auditService.recordSafe({ actorUserId: actor.id, campusId: actor.activeCampusId, ipAddress: ip, eventType: "ADMISSION_REQUESTS_VIEWED", entityType: "consultation_admission_requests", summary: "Admission requests listed" });
     return list;
+  },
+
+  // The requests of one patient still waiting for the desk (normally none or one), in full, so the desk can load one into the admission form.
+  async requestsForPatient(actor, patientId) {
+    await requirePermission(actor, "IP.REQUEST.VIEW");
+    await requirePermission(actor, "IP.ADMISSION.ADD");
+    const waiting = (await consultationService.pendingAdmissionRequests(actor)).filter((r) => r.patientId === Number(patientId));
+    return Promise.all(waiting.map((r) => consultationService.admissionRequest(actor, r.id)));
   },
 
   // Declines a request with a reason (the request leaves the list; the doctor's consultation is not changed).
@@ -98,9 +111,9 @@ export const ipAdmissionService = {
     ]);
     return {
       departments,
-      doctors: doctors.map((d) => ({ id: d.id, name: d.fullName, speciality: d.speciality })),
+      doctors: doctors.map((d) => ({ id: d.id, name: d.fullName, speciality: d.speciality, specialityId: d.specialityId })),
       relationships: relationships.filter((r) => Number(r.is_active) === 1).map((r) => ({ id: Number(r.id), name: r.name })),
-      beds: hasPermission(actor, "IP.BEDALLOC.ADD") ? await ipBedService.availableBeds(actor) : [],
+      beds: hasPermission(actor, "IP.BEDALLOC.ADD") ? await ipBedService.bedsForPicker(actor) : [],
       request,
       today: todayInClinic(),
     };
@@ -149,7 +162,7 @@ export const ipAdmissionService = {
         );
         await ipAdmissionRepository.insertDocumentRows(id, DOCUMENT_KINDS.map((k) => k.value), conn);
         // A bed given at the same time (the bed service checks the allocation right and that the bed is free, in this transaction).
-        if (data.bedId !== null) await ipBedService.allocateInTransaction(actor, conn, { admissionId: id, bedId: data.bedId });
+        await ipBedService.allocateInTransaction(actor, conn, { admissionId: id, bedId: data.bedId });
         await audit(actor, conn, {
           eventType: "ADMISSION_CREATED",
           entityId: id,
@@ -208,7 +221,7 @@ export const ipAdmissionService = {
     return this.get(actor, id);
   },
 
-  // Changes what can change after admission (consultant, referring doctor, diagnosis, reason, attender, payment, expected discharge). Only while it stands.
+  // Changes what can change after admission (consultant, referring doctor, diagnosis, reason, bystander, payment, expected discharge). Only while it stands.
   async update(actor, id, input) {
     await requirePermission(actor, "IP.ADMISSION.EDIT");
     const data = updateAdmissionSchema.parse(input);
@@ -217,11 +230,11 @@ export const ipAdmissionService = {
       if (admission.status !== "ADMITTED") throw errors.validation("A cancelled admission cannot be changed.");
       if (data.expectedDischargeDate && data.expectedDischargeDate < admission.admittedAt.slice(0, 10)) throw errors.validation("The expected discharge date cannot be before the admission.");
       await checkReferences(actor, data);
-      const before = { consultantDoctorId: admission.consultantDoctorId, referringDoctorName: admission.referringDoctorName, provisionalDiagnosis: admission.provisionalDiagnosis, admissionReason: admission.admissionReason, attenderName: admission.attenderName, attenderRelationshipId: admission.attenderRelationshipId, attenderMobile: admission.attenderMobile, attenderAddress: admission.attenderAddress, insuranceType: admission.insuranceType, expectedDischargeDate: admission.expectedDischargeDate };
+      const before = { consultantDoctorId: admission.consultantDoctorId, referringDoctorName: admission.referringDoctorName, provisionalDiagnosis: admission.provisionalDiagnosis, admissionReason: admission.admissionReason, bystanderName: admission.bystanderName, bystanderRelationshipId: admission.bystanderRelationshipId, bystanderMobile: admission.bystanderMobile, bystanderAddress: admission.bystanderAddress, insuranceType: admission.insuranceType, expectedDischargeDate: admission.expectedDischargeDate };
       const changed = Object.keys(before).filter((k) => (before[k] ?? null) !== (data[k] ?? null));
       if (changed.length === 0) return { id: admission.id, changed };
       await ipAdmissionRepository.updateAdmission(admission.id, { ...data, updatedBy: actor.id }, conn);
-      // The audit row names the fields that changed, never the clinical text or the attender's details.
+      // The audit row names the fields that changed, never the clinical text or the bystander's details.
       await audit(actor, conn, { eventType: "ADMISSION_UPDATED", entityId: admission.id, summary: `Admission ${admission.ipNo} updated`, newValues: { changed } });
       return { id: admission.id, changed };
     });

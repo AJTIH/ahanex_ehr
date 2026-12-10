@@ -2,6 +2,15 @@ import { PAYMENT_MODES } from "@/features/visit/constants/visit-constants";
 
 export { PAYMENT_MODES };
 
+// Every mode a ledger entry can carry: the three of the billing dialog and the cheque-type modes of an IP advance. Used to show an entry; the dialog and the
+// OP visit keep PAYMENT_MODES.
+export const LEDGER_MODES = {
+  ...PAYMENT_MODES,
+  CHQ: { value: "CHQ", label: "Cheque", needsReference: true, referenceLabel: "Cheque number" },
+  DD: { value: "DD", label: "Demand draft", needsReference: true, referenceLabel: "Demand draft number" },
+  TRF: { value: "TRF", label: "Bank transfer", needsReference: true, referenceLabel: "Transaction id" },
+};
+
 // The entries of the patient's ledger (functional design 10.C). "in" = money received, "out" = money given back, "adj" = no money moves.
 export const ENTRY_TYPES = {
   ADVANCE: { label: "Advance", kind: "in", help: "Counts against the bill" },

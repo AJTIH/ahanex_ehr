@@ -3,11 +3,11 @@ export const IP_REPORTS = {
   occupancy: {
     key: "occupancy",
     title: "Bed occupancy",
-    description: "Beds by category as they are now: occupied, available and out of use.",
+    description: "Beds by room type as they are now: occupied, available and out of use.",
     range: false,
     totalsKeys: ["beds", "occupied", "available", "reserved", "cleaning", "outOfService"],
     columns: [
-      { key: "category", label: "Bed category", type: "text" },
+      { key: "category", label: "Room type", type: "text" },
       { key: "beds", label: "Beds", type: "int" },
       { key: "occupied", label: "Occupied", type: "int" },
       { key: "available", label: "Available", type: "int" },

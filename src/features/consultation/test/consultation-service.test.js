@@ -6,6 +6,7 @@ vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.2" })) }));
 vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransaction) }));
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
+vi.mock("@/features/ip-room-type/repositories/ipRoomTypeRepository", () => ({ listActive: vi.fn() }));
 vi.mock("@/features/doctor/repositories/doctorRepository", () => ({ findByUserId: vi.fn(), getDoctor: vi.fn() }));
 vi.mock("@/features/patient/repositories/patientRepository", () => ({ getPatientById: vi.fn() }));
 vi.mock("@/features/inventory/repositories/masterRepository", () => ({ listItems: vi.fn(), getItem: vi.fn() }));
@@ -48,6 +49,7 @@ const items = await import("@/features/inventory/repositories/masterRepository")
 const visits = await import("@/features/visit/repositories/visitRepository");
 const { visitService } = await import("@/features/visit/services/visitService");
 const repo = await import("@/features/consultation/repositories/consultationRepository");
+const roomTypes = await import("@/features/ip-room-type/repositories/ipRoomTypeRepository");
 const procedures = await import("@/features/procedure/repositories/procedureRepository");
 const { auditService } = await import("@/services/auditService");
 const { consultationService } = await import("@/features/consultation/services/consultationService");
@@ -298,12 +300,24 @@ describe("favourite procedures and procedure requests", () => {
 });
 
 describe("IP admission request", () => {
+  beforeEach(() => roomTypes.listActive.mockResolvedValue([{ id: 1, code: "GENERAL", name: "General ward" }]));
+
   const admission = { admissionType: "ELECTIVE", priority: "ROUTINE", departmentId: "5", bedCategory: "GENERAL", provisionalDiagnosis: "Pneumonia", reason: "Needs IV antibiotics", expectedStayDays: "4", insuranceType: "CASH", remarks: "" };
 
   it("saves the request with the draft, with the doctor of the consultation", async () => {
     repo.getByIdForUpdate.mockResolvedValue(consultation());
     await consultationService.saveDraft(doctor, 30, form({ admission }));
     expect(repo.replaceAdmission).toHaveBeenCalledWith(expect.objectContaining({ id: 30, doctorId: 7 }), expect.objectContaining({ admissionType: "ELECTIVE", departmentId: 5, expectedStayDays: 4 }), doctor.id, TX);
+  });
+
+  it("refuses a room type that is not an active one of the campus, but lets a stored request keep its own", async () => {
+    repo.getByIdForUpdate.mockResolvedValue(consultation());
+    await expect(consultationService.saveDraft(doctor, 30, form({ admission: { ...admission, bedCategory: "PENTHOUSE" } }))).rejects.toThrow(/active room type/);
+    expect(repo.replaceAdmission).not.toHaveBeenCalled();
+    roomTypes.listActive.mockResolvedValue([]);
+    repo.getAdmission.mockResolvedValueOnce({ ...admission, departmentId: 5, expectedStayDays: 4, bedCategory: "GENERAL" });
+    await consultationService.saveDraft(doctor, 30, form({ admission }));
+    expect(repo.replaceAdmission).toHaveBeenCalled();
   });
 
   it("refuses a department that is not an active one of the campus", async () => {

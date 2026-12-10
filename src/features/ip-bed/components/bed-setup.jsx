@@ -15,28 +15,29 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SearchableSelect } from "@/components/common/searchable-select";
 import { addBedAction, updateBedAction } from "../actions/ip-bed-actions";
-import { BED_CATEGORIES, BED_LABELS } from "../constants/ip-bed-constants";
+import { BED_LABELS } from "../constants/ip-bed-constants";
 
-function CategorySelect({ id, value, onChange }) {
+// The room types to choose from (the active ones, and the bed's own when it has since been deactivated).
+function RoomTypeSelect({ id, value, onChange, roomTypes }) {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger id={id} className="w-full">
         <SelectValue placeholder="Choose" />
       </SelectTrigger>
       <SelectContent>
-        {BED_CATEGORIES.map((c) => (
-          <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+        {roomTypes.map((t) => (
+          <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
         ))}
       </SelectContent>
     </Select>
   );
 }
 
-function AddBedDialog({ rooms, onClose }) {
+function AddBedDialog({ rooms, roomTypes, onClose }) {
   const router = useRouter();
   const [roomId, setRoomId] = useState("");
   const [bedNo, setBedNo] = useState("");
-  const [category, setCategory] = useState("GENERAL");
+  const [roomTypeId, setRoomTypeId] = useState(roomTypes[0] ? String(roomTypes[0].id) : "");
   const [error, setError] = useState(null);
   const [pending, startTransition] = useTransition();
 
@@ -44,10 +45,11 @@ function AddBedDialog({ rooms, onClose }) {
     event.preventDefault();
     if (!roomId) return setError("Choose the room.");
     if (!bedNo.trim()) return setError("Enter the bed number.");
+    if (!roomTypeId) return setError("Choose the room type.");
     setError(null);
     startTransition(async () => {
       try {
-        await unwrapAction(addBedAction({ roomId: Number(roomId), bedNo: bedNo.trim(), category }));
+        await unwrapAction(addBedAction({ roomId: Number(roomId), bedNo: bedNo.trim(), roomTypeId: Number(roomTypeId) }));
         notifySaved({ entity: "bed", name: bedNo.trim().toUpperCase(), isEdit: false });
         onClose();
         router.refresh();
@@ -77,8 +79,8 @@ function AddBedDialog({ rooms, onClose }) {
             <Input id="bedNo" value={bedNo} maxLength={20} autoComplete="off" onChange={(e) => setBedNo(e.target.value)} placeholder="B1" />
           </Field>
           <Field className="gap-1">
-            <FieldLabel htmlFor="bedCategory" className="text-xs">Category</FieldLabel>
-            <CategorySelect id="bedCategory" value={category} onChange={setCategory} />
+            <FieldLabel htmlFor="bedRoomType" className="text-xs">Room type</FieldLabel>
+            <RoomTypeSelect id="bedRoomType" value={roomTypeId} onChange={setRoomTypeId} roomTypes={roomTypes} />
           </Field>
           {error && <FieldError className="text-xs">{error}</FieldError>}
           <DialogFooter>
@@ -91,9 +93,10 @@ function AddBedDialog({ rooms, onClose }) {
   );
 }
 
-function EditBedDialog({ bed, onClose }) {
+function EditBedDialog({ bed, roomTypes, onClose }) {
   const router = useRouter();
-  const [category, setCategory] = useState(bed.category);
+  const [roomTypeId, setRoomTypeId] = useState(String(bed.roomTypeId));
+  const options = roomTypes.some((t) => t.id === bed.roomTypeId) ? roomTypes : [{ id: bed.roomTypeId, name: `${bed.roomTypeName} (not in use)` }, ...roomTypes];
   const [isActive, setIsActive] = useState(bed.isActive);
   const [error, setError] = useState(null);
   const [pending, startTransition] = useTransition();
@@ -104,7 +107,7 @@ function EditBedDialog({ bed, onClose }) {
     setError(null);
     startTransition(async () => {
       try {
-        await unwrapAction(updateBedAction(bed.id, { category, isActive }));
+        await unwrapAction(updateBedAction(bed.id, { roomTypeId: Number(roomTypeId), isActive }));
         notifySaved({ entity: "bed", name: bed.bedNo, isEdit: true });
         onClose();
         router.refresh();
@@ -128,9 +131,9 @@ function EditBedDialog({ bed, onClose }) {
           </DialogHeader>
           {locked && <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm">This bed is {BED_LABELS.status[bed.status].toLowerCase()}, so it cannot be changed now.</p>}
           <Field className="gap-1">
-            <FieldLabel htmlFor="editCategory" className="text-xs">Category</FieldLabel>
-            <CategorySelect id="editCategory" value={category} onChange={setCategory} />
-            <FieldDescription className="text-xs">An old stay keeps the category the bed had that day.</FieldDescription>
+            <FieldLabel htmlFor="editRoomType" className="text-xs">Room type</FieldLabel>
+            <RoomTypeSelect id="editRoomType" value={roomTypeId} onChange={setRoomTypeId} roomTypes={options} />
+            <FieldDescription className="text-xs">An old stay keeps the room type the bed had that day.</FieldDescription>
           </Field>
           <Field orientation="horizontal">
             <Checkbox id="editActive" checked={isActive} onCheckedChange={(c) => setIsActive(c === true)} />
@@ -148,7 +151,7 @@ function EditBedDialog({ bed, onClose }) {
 }
 
 // Bed setup: every bed (inactive too), with Add bed and Edit. `rights`: { canAdd, canEdit }.
-export function BedSetup({ beds, rooms, rights }) {
+export function BedSetup({ beds, rooms, roomTypes, rights }) {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null);
   return (
@@ -165,7 +168,7 @@ export function BedSetup({ beds, rooms, rights }) {
           <TableRow>
             <TableHead>Location</TableHead>
             <TableHead>Bed</TableHead>
-            <TableHead>Category</TableHead>
+            <TableHead>Room type</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="w-12" />
           </TableRow>
@@ -184,7 +187,7 @@ export function BedSetup({ beds, rooms, rights }) {
                 {b.buildingName} / {b.floorName} / {b.roomName}
               </TableCell>
               <TableCell className="font-mono">{b.bedNo}</TableCell>
-              <TableCell>{BED_LABELS.category[b.category] ?? b.category}</TableCell>
+              <TableCell>{b.roomTypeName}</TableCell>
               <TableCell>{b.isActive ? BED_LABELS.status[b.status] : <Badge variant="outline">Not in use</Badge>}</TableCell>
               <TableCell>
                 {rights.canEdit && (
@@ -197,8 +200,8 @@ export function BedSetup({ beds, rooms, rights }) {
           ))}
         </TableBody>
       </Table>
-      {adding && <AddBedDialog rooms={rooms} onClose={() => setAdding(false)} />}
-      {editing && <EditBedDialog bed={editing} onClose={() => setEditing(null)} />}
+      {adding && <AddBedDialog rooms={rooms} roomTypes={roomTypes} onClose={() => setAdding(false)} />}
+      {editing && <EditBedDialog bed={editing} roomTypes={roomTypes} onClose={() => setEditing(null)} />}
     </div>
   );
 }

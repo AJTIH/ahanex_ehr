@@ -59,6 +59,21 @@ export async function declineAdmissionRequestAction(requestId, data) {
 export async function findPatientsForAdmissionAction(q) {
   return runAction(async (actor) => {
     const result = await patientService.search(actor, { q, status: "active", page: 1 });
-    return result.items.slice(0, 10).map((p) => ({ id: p.id, uhid: p.uhid, fullName: p.fullName, mobileNo: p.mobileNo, gender: p.gender, categoryName: p.categoryName }));
+    return result.items.slice(0, 10).map((p) => ({ id: p.id, uhid: p.uhid, fullName: p.fullName, mobileNo: p.mobileNo, gender: p.gender, categoryName: p.categoryName, dateOfBirth: p.dateOfBirth }));
   });
+}
+
+// The chosen patient's details for the admission form (mobile, gender, birth date and the present address). The patient service checks the
+// View right and the campus and audits the opening; the medical history, allergies and ID numbers are not passed on.
+export async function patientDetailsForAdmissionAction(patientId) {
+  return runAction(async (actor) => {
+    const { patient, address } = await patientService.get(actor, Number(patientId));
+    const parts = address ? [address.line1, address.line2, address.city, address.district, address.state, address.pincode].filter(Boolean) : [];
+    return { mobileNo: patient.mobileNo, altMobileNo: patient.altMobileNo ?? null, gender: patient.gender, dateOfBirth: patient.dateOfBirth, categoryName: patient.categoryName, address: parts.join(", ") };
+  });
+}
+
+// The patient's admission requests that still wait for the desk, so a manually found patient can load one into the form. Needs the request-view right.
+export async function patientRequestsForAdmissionAction(patientId) {
+  return runAction(async (actor) => ipAdmissionService.requestsForPatient(actor, Number(patientId)));
 }

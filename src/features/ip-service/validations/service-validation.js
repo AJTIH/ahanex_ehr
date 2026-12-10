@@ -54,3 +54,57 @@ export const discountSchema = z
   .refine((d) => d.type !== "PERCENT" || Number(d.value) <= 100, { message: "A percentage cannot be above 100.", path: ["value"] });
 
 export const settingsSchema = z.object({ allowDirect: z.boolean({ error: "Choose yes or no." }) });
+
+// ---- the service entry grid: several services saved together under one Service # ----
+const rateText = z
+  .string({ error: "Enter the rate." })
+  .trim()
+  .refine((v) => normalizeAmount(v) !== null, "Enter the rate, for example 250 or 250.50.")
+  .transform((v) => normalizeAmount(v));
+const pairOrNone = (message) => z.preprocess((v) => (blank(v) ? null : v), z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, message).nullable());
+const timeOrNone = z.preprocess((v) => (blank(v) ? null : v), z.string().trim().regex(/^\d{2}:\d{2}$/, "Enter the time.").nullable());
+// A discount percent typed in the grid: blank or 0 means none.
+const percentOrNone = z.preprocess(
+  (v) => (blank(v) ? null : v),
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}(\.\d{1,2})?$/, "Enter the discount percent, for example 10 or 12.5.")
+    .refine((v) => Number(v) <= 100, "A percentage cannot be above 100.")
+    .transform((v) => (Number(v) === 0 ? null : v))
+    .nullable(),
+);
+
+const batchRow = z.object({
+  orderId: optionalId,
+  procedureId: id("Choose the service."),
+  quantity,
+  rate: rateText,
+  doctorId: optionalId,
+  departmentId: optionalId,
+  performedDate: pairOrNone("Enter the date."),
+  performedTime: timeOrNone,
+  discountPercent: percentOrNone,
+  discountReason: optionalText(150),
+});
+
+// One save of the grid: 1-30 rows. The entry date and time are the clinic's clock; blank = now. A row may carry its own date and time.
+export const batchSchema = z
+  .object({
+    requestId: z.uuid({ error: "Reload the page and try again." }),
+    entryDate: pairOrNone("Enter the entry date."),
+    entryTime: timeOrNone,
+    rows: z.array(batchRow, { error: "Add at least one service." }).min(1, "Add at least one service.").max(30, "At most 30 services can be saved at once."),
+  })
+  .superRefine((d, ctx) => {
+    if ((d.entryDate === null) !== (d.entryTime === null)) ctx.addIssue({ code: "custom", path: [d.entryDate === null ? "entryDate" : "entryTime"], message: "Enter both the entry date and the time, or leave both blank." });
+    const seen = new Set();
+    d.rows.forEach((row, i) => {
+      if ((row.performedDate === null) !== (row.performedTime === null)) ctx.addIssue({ code: "custom", path: ["rows", i, row.performedDate === null ? "performedDate" : "performedTime"], message: "Enter both the date and the time, or leave both blank." });
+      if (row.discountPercent !== null && !row.discountReason) ctx.addIssue({ code: "custom", path: ["rows", i, "discountReason"], message: "Give the reason for the discount." });
+      if (row.orderId !== null) {
+        if (seen.has(row.orderId)) ctx.addIssue({ code: "custom", path: ["rows", i, "orderId"], message: "That order is already in this entry." });
+        seen.add(row.orderId);
+      }
+    });
+  });

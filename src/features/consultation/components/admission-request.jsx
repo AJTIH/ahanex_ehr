@@ -6,7 +6,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { ADMISSION_PRIORITIES, ADMISSION_TYPES, BED_CATEGORIES, INSURANCE_TYPES } from "../constants/consultation-constants";
+import { ADMISSION_PRIORITIES, ADMISSION_TYPES, INSURANCE_TYPES } from "../constants/consultation-constants";
 
 const LABEL = "text-xs";
 const NONE = "none";
@@ -52,7 +52,7 @@ function Choice({ control, name, label, options, errors, disabled, none }) {
 // The IP admission request: the doctor ticks "Admission advised" and says the type, priority, department, bed, diagnosis, reason, expected stay and how it
 // is paid. It is saved with the consultation; the IP admission desk picks it up. A request already saved needs the Edit right to change or withdraw.
 //   control / register / setValue / errors: from the consultation form    departments: [{ id, name }]    can: { add, edit }    saved: a request is stored
-export function AdmissionRequest({ control, register, setValue, errors, departments, can, saved, firstDiagnosis }) {
+export function AdmissionRequest({ control, register, setValue, errors, departments, roomTypes = [], can, saved, firstDiagnosis }) {
   const admission = useWatch({ control, name: "admission" });
   const on = Boolean(admission);
   const locked = on && saved && !can.edit; // the stored request may not be changed by this user
@@ -77,7 +77,7 @@ export function AdmissionRequest({ control, register, setValue, errors, departme
           <Choice control={control} name="admissionType" label="Type of admission" options={ADMISSION_TYPES} errors={errors} disabled={locked} />
           <Choice control={control} name="priority" label="Priority" options={ADMISSION_PRIORITIES} errors={errors} disabled={locked} />
           <Choice control={control} name="departmentId" label="Admitting department" options={departments.map((d) => ({ value: d.id, label: d.name }))} errors={errors} disabled={locked} none="Not specified" />
-          <Choice control={control} name="bedCategory" label="Bed category" options={BED_CATEGORIES} errors={errors} disabled={locked} />
+          <Choice control={control} name="bedCategory" label="Room type" options={roomTypes} errors={errors} disabled={locked} />
           <Choice control={control} name="insuranceType" label="Payment" options={INSURANCE_TYPES} errors={errors} disabled={locked} />
           <Field className="gap-1" data-invalid={Boolean(e.expectedStayDays)}>
             <FieldLabel htmlFor="adm-stay" className={LABEL}>Expected stay (days)</FieldLabel>
@@ -97,7 +97,7 @@ export function AdmissionRequest({ control, register, setValue, errors, departme
           <Field className="gap-1 sm:col-span-2 lg:col-span-3" data-invalid={Boolean(e.remarks)}>
             <FieldLabel htmlFor="adm-remarks" className={LABEL}>Remarks for the admission desk</FieldLabel>
             <Textarea id="adm-remarks" rows={2} maxLength={500} disabled={locked} {...register("admission.remarks")} aria-invalid={Boolean(e.remarks)} />
-            <FieldDescription className="text-xs">Optional: attender, special needs, insurance details to ask for.</FieldDescription>
+            <FieldDescription className="text-xs">Optional: bystander, special needs, insurance details to ask for.</FieldDescription>
             <FieldError className="text-xs" errors={[e.remarks]} />
           </Field>
         </div>

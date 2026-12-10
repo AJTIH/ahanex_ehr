@@ -163,7 +163,7 @@ export function PaperSheet({ entry, patient, campusName }) {
       {!entry.hidden?.admission && c.admission && (
         <Section title="IP admission advised">
           <p>
-            <span className="font-semibold">{ADMISSION_LABELS.type[c.admission.admissionType]}</span> · {ADMISSION_LABELS.priority[c.admission.priority]} · {ADMISSION_LABELS.bed[c.admission.bedCategory]}
+            <span className="font-semibold">{ADMISSION_LABELS.type[c.admission.admissionType]}</span> · {ADMISSION_LABELS.priority[c.admission.priority]} · {c.admission.bedCategoryName}
             {c.admission.departmentName ? ` · ${c.admission.departmentName}` : ""}
             {c.admission.expectedStayDays ? ` · about ${c.admission.expectedStayDays} days` : ""}
           </p>

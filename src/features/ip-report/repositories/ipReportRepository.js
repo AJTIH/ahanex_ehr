@@ -13,12 +13,12 @@ const startUtc = `CONVERT_TZ(?, '${OFFSET}', '+00:00')`;
 const endUtc = `CONVERT_TZ(DATE_ADD(?, INTERVAL 1 DAY), '${OFFSET}', '+00:00')`;
 const inRange = (column) => `${column} >= ${startUtc} AND ${column} < ${endUtc}`;
 
-// Beds in service by category and status, as they are now.
+// Beds in service by room type and status, as they are now.
 export async function bedRows(campusId, conn = db) {
   const [rows] = await conn.execute(
-    `SELECT category, COUNT(*) AS beds, SUM(status = 'OCCUPIED') AS occupied, SUM(status = 'AVAILABLE') AS available, SUM(status = 'RESERVED') AS reserved,
-            SUM(status = 'CLEANING') AS cleaning, SUM(status IN ('MAINTENANCE', 'BLOCKED')) AS out_of_service
-       FROM beds WHERE campus_id = ? AND is_active = 1 GROUP BY category ORDER BY category LIMIT 50`,
+    `SELECT t.name AS category, COUNT(*) AS beds, SUM(b.status = 'OCCUPIED') AS occupied, SUM(b.status = 'AVAILABLE') AS available, SUM(b.status = 'RESERVED') AS reserved,
+            SUM(b.status = 'CLEANING') AS cleaning, SUM(b.status IN ('MAINTENANCE', 'BLOCKED')) AS out_of_service
+       FROM beds b JOIN room_types t ON t.id = b.room_type_id WHERE b.campus_id = ? AND b.is_active = 1 GROUP BY t.id, t.name ORDER BY t.name LIMIT 50`,
     [campusId],
   );
   return rows.map((r) => ({ category: r.category, beds: Number(r.beds), occupied: Number(r.occupied), available: Number(r.available), reserved: Number(r.reserved), cleaning: Number(r.cleaning), outOfService: Number(r.out_of_service) }));

@@ -5,6 +5,7 @@ import { authorizationCases } from "../../../../test-support/authorization-cases
 vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.2" })) }));
 vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransaction) }));
+vi.mock("@/features/consultation-fee/services/feeService", () => ({ feeService: { quote: vi.fn() } }));
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
 vi.mock("@/features/doctor/repositories/doctorRepository", () => ({ findByUserId: vi.fn(), listDoctors: vi.fn() }));
 vi.mock("@/features/procedure/repositories/procedureRepository", () => ({ getProceduresForBill: vi.fn(), listProcedures: vi.fn() }));
@@ -23,7 +24,13 @@ vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({
   upsertSettings: vi.fn(),
   getAdmissionForService: vi.fn(),
   listStandingWithServices: vi.fn(),
+  findStandingByNumber: vi.fn(),
   listDepartments: vi.fn(),
+  insertBatch: vi.fn(),
+  listBatches: vi.fn(),
+  getBatch: vi.fn(),
+  listEntriesOfBatch: vi.fn(),
+  getPatientForSlip: vi.fn(),
 }));
 
 const doctors = await import("@/features/doctor/repositories/doctorRepository");
@@ -50,6 +57,7 @@ beforeEach(() => {
   doctors.findByUserId.mockResolvedValue(7);
   doctors.listDoctors.mockResolvedValue([{ id: 7, fullName: "Dr. Rao" }]);
   repo.listDepartments.mockResolvedValue([{ id: 5, name: "General Medicine" }]);
+  repo.listBatches.mockResolvedValue([]);
 });
 
 authorizationCases({ name: "ipServiceService.order", right: "IP.SERVICE.ORDER.ADD", call: (a) => ipServiceService.order(a, { admissionId: 70, procedureId: 4, quantity: 1 }), untouched: () => expect(repo.insertOrder).not.toHaveBeenCalled() });
@@ -57,6 +65,27 @@ authorizationCases({ name: "ipServiceService.perform", right: "IP.SERVICE.ADD", 
 authorizationCases({ name: "ipServiceService.cancelEntry", right: "IP.SERVICE.CANCEL.ADD", call: (a) => { repo.getEntryForUpdate.mockResolvedValue({ id: 21, campusId: 1, admissionId: 70, orderId: 11, status: "ACTIVE", amount: "600.00", netAmount: "600.00", discountAmount: "0.00", procedureCode: "PHYSIO" }); repo.cancelEntry.mockResolvedValue(true); return ipServiceService.cancelEntry(a, 21, { reason: "Wrong patient" }); }, untouched: () => expect(repo.cancelEntry).not.toHaveBeenCalled() });
 authorizationCases({ name: "ipServiceService.discount", right: "IP.SERVICE.EDIT", call: (a) => { repo.getEntryForUpdate.mockResolvedValue({ id: 21, campusId: 1, admissionId: 70, orderId: 11, status: "ACTIVE", amount: "600.00", netAmount: "600.00", discountAmount: "0.00", procedureCode: "PHYSIO" }); repo.setDiscount.mockResolvedValue(true); return ipServiceService.discount(a, 21, { type: "PERCENT", value: "10", reason: "Staff" }); }, untouched: () => expect(repo.setDiscount).not.toHaveBeenCalled() });
 authorizationCases({ name: "ipServiceService.overview", right: "IP.SERVICE.VIEW", call: (a) => { repo.listPendingOrders.mockResolvedValue([]); repo.listStandingWithServices.mockResolvedValue([]); return ipServiceService.overview(a); }, untouched: () => expect(repo.listPendingOrders).not.toHaveBeenCalled() });
+authorizationCases({ name: "ipServiceService.byNumber", right: "IP.SERVICE.VIEW", call: (a) => ipServiceService.byNumber(a, "IP000001"), untouched: () => expect(repo.findStandingByNumber).not.toHaveBeenCalled() });
+
+describe("byNumber", () => {
+  it("finds the standing admission by the number typed (trimmed, upper-cased) and returns its service data", async () => {
+    repo.findStandingByNumber.mockResolvedValue({ id: 70, ipNo: "IP000001", patientName: "Asha", uhid: "U1" });
+    repo.listOrders.mockResolvedValue([]);
+    repo.listEntries.mockResolvedValue([]);
+    const result = await ipServiceService.byNumber(manager, "  ip000001 ");
+    expect(repo.findStandingByNumber).toHaveBeenCalledWith(1, "IP000001");
+    expect(result).toMatchObject({ found: true, patient: { name: "Asha", ipNo: "IP000001", uhid: "U1" }, data: { admission: { id: 70 } } });
+  });
+
+  it("says not found for a blank number or a number no admitted patient has, without opening anything", async () => {
+    expect(await ipServiceService.byNumber(manager, "   ")).toEqual({ found: false });
+    expect(repo.findStandingByNumber).not.toHaveBeenCalled();
+    repo.findStandingByNumber.mockResolvedValue(null);
+    expect(await ipServiceService.byNumber(manager, "NOPE")).toEqual({ found: false });
+    expect(repo.listEntries).not.toHaveBeenCalled();
+  });
+});
+
 
 describe("order", () => {
   it("records the order with the doctor the login is linked to, and audits", async () => {
@@ -75,6 +104,12 @@ describe("order", () => {
 });
 
 describe("perform", () => {
+  it("still writes a line with no service entry number and no discount (review focus 6)", async () => {
+    await ipServiceService.perform(manager, entry());
+    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ batchId: null, discountAmount: "0.00", netAmount: "600.00" }), TX);
+    expect(repo.insertBatch).not.toHaveBeenCalled();
+  });
+
   it("posts a direct service: the item as named today, amount = quantity x rate, audited", async () => {
     expect(await ipServiceService.perform(manager, entry())).toEqual({ id: 21, amount: "600.00" });
     expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ admissionId: 70, orderId: null, procedureCode: "PHYSIO", groupName: "Physiotherapy", quantity: 2, rate: "300.00", amount: "600.00", performedBy: "Nurse Mary", createdBy: manager.id }), TX);

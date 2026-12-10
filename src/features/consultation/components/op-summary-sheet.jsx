@@ -138,7 +138,7 @@ export function OpSummarySheet({ doc, campusName, backHref, backLabel }) {
       {c.admission && (
         <Section title="IP admission advised">
           <p className="text-sm">
-            <span className="font-semibold">{ADMISSION_LABELS.type[c.admission.admissionType]}</span> · {ADMISSION_LABELS.priority[c.admission.priority]} · {ADMISSION_LABELS.bed[c.admission.bedCategory]}
+            <span className="font-semibold">{ADMISSION_LABELS.type[c.admission.admissionType]}</span> · {ADMISSION_LABELS.priority[c.admission.priority]} · {c.admission.bedCategoryName}
             {c.admission.departmentName ? ` · ${c.admission.departmentName}` : ""}
             {c.admission.expectedStayDays ? ` · about ${c.admission.expectedStayDays} days` : ""} · {c.admission.status === "REQUESTED" ? "waiting for the IP admission desk" : c.admission.status.toLowerCase()}
           </p>

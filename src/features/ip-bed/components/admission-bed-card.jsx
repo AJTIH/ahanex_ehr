@@ -37,7 +37,7 @@ export function AdmissionBedCard({ admission, bed, canAllocate }) {
       <CardContent className="flex flex-col gap-3 text-sm">
         {bed.current ? (
           <p>
-            <span className="font-medium">{place(bed.current)}</span> · {BED_LABELS.category[bed.current.category] ?? bed.current.category}
+            <span className="font-medium">{place(bed.current)}</span> · {bed.current.roomTypeName}
             <span className="block text-xs text-muted-foreground">Since {when(bed.current.allocatedAt)}</span>
           </p>
         ) : (
@@ -51,7 +51,7 @@ export function AdmissionBedCard({ admission, bed, canAllocate }) {
                 .filter((s) => s.releasedAt)
                 .map((s) => (
                   <li key={s.id} className="py-1.5 first:pt-0 last:pb-0">
-                    {place(s)} · {BED_LABELS.category[s.category] ?? s.category}
+                    {place(s)} · {s.roomTypeName}
                     <span className="block text-xs text-muted-foreground">
                       {when(s.allocatedAt)} to {when(s.releasedAt)} · {RELEASE_REASONS[s.releaseReason] ?? s.releaseReason}
                       {s.note ? ` · ${s.note}` : ""}

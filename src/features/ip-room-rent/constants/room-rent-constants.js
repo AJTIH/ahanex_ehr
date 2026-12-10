@@ -1,7 +1,6 @@
-import { BED_CATEGORIES } from "@/features/consultation/constants/consultation-constants";
 import { INSURANCE_TYPES } from "@/features/ip-admission/constants/ip-admission-constants";
 
-export { BED_CATEGORIES, INSURANCE_TYPES };
+export { INSURANCE_TYPES };
 
 // How a patient's day is counted for room rent (functional design 5.C). The hospital picks one; an admission keeps the policy it started under.
 export const POLICIES = [
@@ -23,10 +22,8 @@ export const ADDONS = [
 ];
 
 const labelsOf = (list) => Object.fromEntries(list.map((x) => [x.value, x.label]));
-export const LABELS = { category: labelsOf(BED_CATEGORIES), payer: labelsOf(PAYERS), addon: labelsOf(ADDONS), policy: POLICY_LABELS };
+export const LABELS = { payer: labelsOf(PAYERS), addon: labelsOf(ADDONS), policy: POLICY_LABELS };
 
-// An item of the tariff is a bed category or an add-on.
-export const TARIFF_ITEMS = [...BED_CATEGORIES.map((c) => ({ ...c, kind: "ROOM" })), ...ADDONS.map((a) => ({ ...a, kind: "ADDON" }))];
-export const ITEM_LABELS = { ...LABELS.category, ...LABELS.addon };
+export const ITEM_LABELS = { ...LABELS.addon };
 
-export const paths = { home: "/ip/room-rent", tariffs: "/ip/room-rent/tariffs", policy: "/ip/room-rent/policy" };
+export const paths = { home: "/ip/room-rent", tariffs: "/settings/ip/room-tariff", policy: "/settings/ip/billing-policy" };

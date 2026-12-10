@@ -11,6 +11,8 @@ export const DEFAULT_PREFIXES = [
   ["IP_ADMISSION", "IP"],
   ["IP_BILL", "IB"],
   ["IP_FINAL_BILL", "FB"],
+  ["IP_ADVANCE", "AD"],
+  ["IP_SERVICE", "SE"],
 ];
 
 export async function seedNumberingPrefixes(conn, campusId) {

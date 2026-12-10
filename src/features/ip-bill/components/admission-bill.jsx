@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { ReasonDialog } from "@/features/ip-medicine/components/medicine-dialogs";
 import { cancelEntryAction, generateInterimBillAction } from "../actions/ip-bill-actions";
-import { AUTH_LABELS, ENTRY_TYPES, PAYMENT_MODES, paths } from "../constants/ip-bill-constants";
+import { AUTH_LABELS, ENTRY_TYPES, LEDGER_MODES, paths } from "../constants/ip-bill-constants";
 import { AdjustDepositDialog, AuthDialog, DiscountDialog, ReceiveDialog, RefundDialog } from "./bill-dialogs";
 
 const when = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
@@ -157,7 +157,7 @@ export function AdmissionBill({ data }) {
                       {e.documentNo && <span className="ml-1 text-xs text-muted-foreground">{e.documentNo}</span>}
                       {cancelled && <Badge variant="outline" className="ml-1 no-underline">Cancelled</Badge>}
                       <span className="block text-xs font-normal text-muted-foreground">
-                        {[e.mode ? `${PAYMENT_MODES[e.mode]?.label ?? e.mode}${e.reference ? ` ${e.reference}` : ""}` : null, e.reason, e.createdByName, cancelled ? e.cancelReason : null].filter(Boolean).join(" · ")}
+                        {[e.mode ? `${LEDGER_MODES[e.mode]?.label ?? e.mode}${e.reference ? ` ${e.reference}` : ""}${e.bank ? ` · ${e.bank}` : ""}${e.cardLast4 ? ` ····${e.cardLast4}` : ""}` : null, e.reason, e.createdByName, cancelled ? e.cancelReason : null].filter(Boolean).join(" · ")}
                       </span>
                     </TableCell>
                     <TableCell className={`text-right tabular-nums ${t.kind === "out" ? "text-destructive" : ""}`}>

@@ -4,7 +4,7 @@ import { holdsAnywhere, requireUser } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { ipBillService } from "@/features/ip-bill/services/ipBillService";
-import { ENTRY_TYPES, PAYMENT_MODES, paths } from "../constants/ip-bill-constants";
+import { ENTRY_TYPES, LEDGER_MODES, paths } from "../constants/ip-bill-constants";
 
 export const metadata = { title: "Receipt — Ahanex" };
 
@@ -33,8 +33,11 @@ export default async function BillReceiptPage({ params }) {
           ["UHID", a.uhid],
           ["IP no.", a.ipNo],
           [out ? "Refund of" : "Received as", ENTRY_TYPES[e.entryType].label],
-          ["Mode", e.mode ? PAYMENT_MODES[e.mode]?.label : null],
+          ["Mode", e.mode ? LEDGER_MODES[e.mode]?.label : null],
           ["Transaction no.", e.reference],
+          ["Bank", e.bank],
+          ["Card", e.cardLast4 ? `····${e.cardLast4}` : null],
+          ["Machine", e.machine],
           ["Reason", e.reason],
           ["Taken by", e.createdByName],
         ]}

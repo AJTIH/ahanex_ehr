@@ -13,7 +13,7 @@ vi.mock("@/features/clinic-master/repositories/clinicMasterRepository", () => ({
 vi.mock("@/features/consultation/services/consultationService", () => ({
   consultationService: { pendingAdmissionRequests: vi.fn(), admissionRequest: vi.fn(), closeAdmissionRequest: vi.fn(), admissionDepartmentsFor: vi.fn() },
 }));
-vi.mock("@/features/ip-bed/services/ipBedService", () => ({ ipBedService: { availableBeds: vi.fn(async () => []), allocateInTransaction: vi.fn(), releaseForCancelledAdmission: vi.fn(), forAdmission: vi.fn(async () => ({ current: null, stays: [] })) } }));
+vi.mock("@/features/ip-bed/services/ipBedService", () => ({ ipBedService: { availableBeds: vi.fn(async () => []), bedsForPicker: vi.fn(async () => []), allocateInTransaction: vi.fn(), releaseForCancelledAdmission: vi.fn(), forAdmission: vi.fn(async () => ({ current: null, stays: [] })) } }));
 vi.mock("@/features/ip-admission/repositories/ipAdmissionRepository", () => ({
   insertAdmission: vi.fn(),
   getAdmission: vi.fn(),
@@ -44,10 +44,10 @@ const desk = makeActor({ id: 50, permissions: ALL });
 const today = todayInClinic();
 
 const form = (extra = {}) => ({
-  patientId: 9, requestId: null, admittedDate: today, admittedTime: "00:01", admissionType: "ELECTIVE", admissionSource: "OP", departmentId: 5, admittingDoctorId: 7, consultantDoctorId: 7,
-  referringDoctorName: "", provisionalDiagnosis: "Pneumonia", admissionReason: "IV antibiotics", attenderName: "Anil", attenderRelationshipId: null, attenderMobile: "9876543210", attenderAddress: "", insuranceType: "CASH", expectedDischargeDate: "", ...extra,
+  patientId: 9, requestId: null, bedId: 12, admittedDate: today, admittedTime: "00:01", admissionType: "ELECTIVE", admissionSource: "OP", departmentId: 5, admittingDoctorId: 7, consultantDoctorId: 7,
+  referringDoctorName: "", provisionalDiagnosis: "Pneumonia", admissionReason: "IV antibiotics", bystanderName: "Anil", bystanderRelationshipId: null, bystanderMobile: "9876543210", bystanderAddress: "", insuranceType: "CASH", expectedDischargeDate: "", ...extra,
 });
-const stored = (extra = {}) => ({ id: 70, campusId: 1, ipNo: "IP000001", status: "ADMITTED", admittedAt: `${today}T00:01:00.000Z`, consultantDoctorId: 7, referringDoctorName: null, provisionalDiagnosis: "Pneumonia", admissionReason: "IV antibiotics", attenderName: "Anil", attenderRelationshipId: null, attenderMobile: "9876543210", attenderAddress: null, insuranceType: "CASH", expectedDischargeDate: null, ...extra });
+const stored = (extra = {}) => ({ id: 70, campusId: 1, ipNo: "IP000001", status: "ADMITTED", admittedAt: `${today}T00:01:00.000Z`, consultantDoctorId: 7, referringDoctorName: null, provisionalDiagnosis: "Pneumonia", admissionReason: "IV antibiotics", bystanderName: "Anil", bystanderRelationshipId: null, bystanderMobile: "9876543210", bystanderAddress: null, insuranceType: "CASH", expectedDischargeDate: null, ...extra });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -129,8 +129,8 @@ describe("beds", () => {
 
 describe("update, documents and cancel", () => {
   it("audits the names of the fields that changed, never their values", async () => {
-    const result = await ipAdmissionService.update(desk, 70, { consultantDoctorId: 7, referringDoctorName: "", provisionalDiagnosis: "Pneumonia", admissionReason: "IV antibiotics", attenderName: "Anil K", attenderRelationshipId: null, attenderMobile: "9876543210", attenderAddress: "", insuranceType: "INSURANCE", expectedDischargeDate: "" });
-    expect(result.changed.sort()).toEqual(["attenderName", "insuranceType"]);
+    const result = await ipAdmissionService.update(desk, 70, { consultantDoctorId: 7, referringDoctorName: "", provisionalDiagnosis: "Pneumonia", admissionReason: "IV antibiotics", bystanderName: "Anil K", bystanderRelationshipId: null, bystanderMobile: "9876543210", bystanderAddress: "", insuranceType: "INSURANCE", expectedDischargeDate: "" });
+    expect(result.changed.sort()).toEqual(["bystanderName", "insuranceType"]);
     expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "ADMISSION_UPDATED", newValues: { changed: expect.any(Array) } }), TX);
   });
 

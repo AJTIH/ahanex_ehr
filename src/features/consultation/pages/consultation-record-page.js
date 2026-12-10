@@ -46,10 +46,11 @@ export default async function ConsultationRecordPage({ params }) {
   let masters = null;
   let procedureChoices = null;
   let admissionDepartments = [];
+  let admissionRoomTypes = [];
   try {
     record = await consultationService.get(actor, visitId); // View right and campus checked in the service
     [patientRecord, history] = await Promise.all([patientService.get(actor, record.visit.patientId), consultationService.history(actor, record.visit.patientId, { excludeVisitId: record.visit.id })]);
-    if (record.canEdit) [items, masters, procedureChoices, admissionDepartments] = await Promise.all([consultationService.prescribableItems(actor), consultationService.prescriptionMasters(actor), consultationService.procedureChoices(actor), consultationService.admissionDepartments(actor)]);
+    if (record.canEdit) [items, masters, procedureChoices, admissionDepartments, admissionRoomTypes] = await Promise.all([consultationService.prescribableItems(actor), consultationService.prescriptionMasters(actor), consultationService.procedureChoices(actor), consultationService.admissionDepartments(actor), consultationService.admissionRoomTypes(actor)]);
   } catch (error) {
     if (error?.code === "VISIT_NOT_FOUND" || error?.code === "PATIENT_NOT_FOUND") notFound();
     if (error?.code === "FORBIDDEN") forbidden();
@@ -134,6 +135,7 @@ export default async function ConsultationRecordPage({ params }) {
               masters={masters}
               procedureChoices={procedureChoices}
               admissionDepartments={admissionDepartments}
+              admissionRoomTypes={admissionRoomTypes}
               rights={record.rights}
               visit={{ id: visit.id, visitNo: visit.visitNo, visitDate: visit.visitDate }}
               overview={overviewNode}

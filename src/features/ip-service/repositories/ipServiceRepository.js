@@ -76,8 +76,9 @@ export async function moveOrder(id, from, to, extra = {}, conn = db) {
 const mapEntry = (r) => ({
   id: Number(r.id),
   orderId: num(r.order_id),
+  batchId: num(r.batch_id),
   performedAt: isoTime(r.performed_at),
-  procedureId: Number(r.procedure_id),
+  procedureId: num(r.procedure_id), // null on a direct consultation fee
   procedureCode: r.procedure_code,
   procedureName: r.procedure_name,
   groupName: r.group_name,
@@ -100,10 +101,10 @@ const mapEntry = (r) => ({
 
 export async function insertEntry(d, conn = db) {
   const [result] = await conn.execute(
-    `INSERT INTO ip_service_entries (campus_id, admission_id, order_id, performed_at, procedure_id, procedure_code, procedure_name, group_name, category_name, department_id, doctor_id,
-            quantity, rate, amount, net_amount, performed_by, remarks, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.campusId, d.admissionId, d.orderId, d.performedAt, d.procedureId, d.procedureCode, d.procedureName, d.groupName, d.categoryName, d.departmentId, d.doctorId, d.quantity, d.rate, d.amount, d.amount, d.performedBy, d.remarks, d.createdBy],
+    `INSERT INTO ip_service_entries (campus_id, admission_id, order_id, batch_id, performed_at, procedure_id, procedure_code, procedure_name, group_name, category_name, department_id, doctor_id,
+            quantity, rate, amount, discount_amount, discount_reason, net_amount, performed_by, remarks, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.campusId, d.admissionId, d.orderId, d.batchId ?? null, d.performedAt, d.procedureId, d.procedureCode, d.procedureName, d.groupName, d.categoryName, d.departmentId, d.doctorId, d.quantity, d.rate, d.amount, d.discountAmount ?? "0.00", d.discountReason ?? null, d.netAmount ?? d.amount, d.performedBy, d.remarks, d.createdBy],
   );
   return Number(result.insertId);
 }
@@ -116,6 +117,50 @@ export async function listEntries(admissionId, conn = db) {
     [admissionId],
   );
   return rows.map(mapEntry);
+}
+
+// ---- numbered service entries (the Service # of the grid) ----
+const mapBatch = (r) => ({ id: Number(r.id), campusId: Number(r.campus_id), admissionId: Number(r.admission_id), serviceNo: r.service_no, entryAt: isoTime(r.entry_at), createdAt: isoTime(r.created_at), createdByName: r.created_by_name ?? null });
+
+export async function insertBatch(d, conn = db) {
+  const [result] = await conn.execute("INSERT INTO ip_service_batches (campus_id, admission_id, service_no, entry_at, request_id, created_by) VALUES (?, ?, ?, ?, ?, ?)", [d.campusId, d.admissionId, d.serviceNo, d.entryAt, d.requestId, d.createdBy]);
+  return Number(result.insertId);
+}
+
+// The numbered entries of an admission, newest first (their lines are the entries with that batch_id).
+export async function listBatches(admissionId, conn = db) {
+  const [rows] = await conn.execute("SELECT b.*, u.display_name AS created_by_name FROM ip_service_batches b JOIN users u ON u.id = b.created_by WHERE b.admission_id = ? ORDER BY b.id DESC LIMIT 100", [admissionId]);
+  return rows.map(mapBatch);
+}
+
+export async function getBatch(id, conn = db) {
+  const [rows] = await conn.execute("SELECT b.*, u.display_name AS created_by_name FROM ip_service_batches b JOIN users u ON u.id = b.created_by WHERE b.id = ? LIMIT 1", [id]);
+  return rows[0] ? mapBatch(rows[0]) : null;
+}
+
+export async function listEntriesOfBatch(batchId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT e.*, dp.name AS department_name, dc.full_name AS doctor_name FROM ip_service_entries e
+       LEFT JOIN departments dp ON dp.id = e.department_id LEFT JOIN doctors dc ON dc.id = e.doctor_id
+      WHERE e.batch_id = ? ORDER BY e.performed_at, e.id LIMIT 100`,
+    [batchId],
+  );
+  return rows.map(mapEntry);
+}
+
+// The patient and the place of an admission, for the slip (any admission status).
+export async function getPatientForSlip(admissionId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT a.ip_no, pt.uhid, pt.full_name, pt.gender, pt.date_of_birth, pt.dob_is_estimated, cd.full_name AS consultant_name, CONCAT(r.name, ' / bed ', b.bed_no) AS bed_label
+       FROM ip_admissions a JOIN patients pt ON pt.id = a.patient_id JOIN doctors cd ON cd.id = a.consultant_doctor_id
+       LEFT JOIN bed_allocations al ON al.admission_id = a.id AND al.released_at IS NULL LEFT JOIN beds b ON b.id = al.bed_id LEFT JOIN rooms r ON r.id = b.room_id
+      WHERE a.id = ? LIMIT 1`,
+    [admissionId],
+  );
+  const r = rows[0];
+  if (!r) return null;
+  const dob = r.date_of_birth instanceof Date ? r.date_of_birth.toISOString().slice(0, 10) : String(r.date_of_birth).slice(0, 10);
+  return { ipNo: r.ip_no, uhid: r.uhid, patientName: r.full_name, gender: r.gender, dateOfBirth: dob, dobIsEstimated: Boolean(Number(r.dob_is_estimated ?? 0)), consultantName: r.consultant_name, bedLabel: r.bed_label ?? null };
 }
 
 export async function getEntryForUpdate(id, conn = db) {
@@ -133,6 +178,37 @@ export async function setDiscount(id, { discountAmount, reason, netAmount }, con
   return result.affectedRows === 1;
 }
 
+// ---- doctor visits (a visit is a service line: a direct consultation fee has no procedure, any other is of a visit category) ----
+// Holds the admission's row until the transaction ends, so two desks cannot both pass the same-day check.
+export async function lockAdmission(admissionId, conn) {
+  await conn.execute("SELECT id FROM ip_admissions WHERE id = ? FOR UPDATE", [admissionId]);
+}
+
+// A visit of this doctor that stands on that clinic day: of the same visit type, or (procedureId null) any direct consultation fee. null when none.
+export async function findSameDayVisit({ admissionId, doctorId, procedureId, date }, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT id FROM ip_service_entries
+      WHERE admission_id = ? AND status = 'ACTIVE' AND doctor_id = ? AND ${procedureId === null ? "procedure_id IS NULL" : "procedure_id = ?"}
+        AND performed_at >= CONVERT_TZ(?, '+05:30', '+00:00') AND performed_at < CONVERT_TZ(DATE_ADD(?, INTERVAL 1 DAY), '+05:30', '+00:00')
+      LIMIT 1`,
+    [admissionId, doctorId, ...(procedureId === null ? [] : [procedureId]), date, date],
+  );
+  return rows[0] ? Number(rows[0].id) : null;
+}
+
+export async function isVisitProcedure(campusId, procedureId, conn = db) {
+  const [rows] = await conn.execute(
+    "SELECT p.id FROM procedures p JOIN ip_visit_categories v ON v.procedure_category_id = p.category_id AND v.campus_id = ? AND v.is_active = 1 WHERE p.id = ? LIMIT 1",
+    [campusId, procedureId],
+  );
+  return rows.length > 0;
+}
+
+export async function getPatientCategory(admissionId, conn = db) {
+  const [rows] = await conn.execute("SELECT pt.category_id FROM ip_admissions a JOIN patients pt ON pt.id = a.patient_id WHERE a.id = ? LIMIT 1", [admissionId]);
+  return rows[0] ? Number(rows[0].category_id) : null;
+}
+
 // ---- settings, admissions, pickers ----
 export async function getSettings(campusId, conn = db) {
   const [rows] = await conn.execute("SELECT allow_direct FROM ip_service_settings WHERE campus_id = ? LIMIT 1", [campusId]);
@@ -144,9 +220,20 @@ export async function upsertSettings(campusId, { allowDirect, userId }, conn = d
 }
 
 export async function getAdmissionForService(admissionId, conn = db) {
-  const [rows] = await conn.execute("SELECT id, campus_id, ip_no, status, admitted_at FROM ip_admissions WHERE id = ? LIMIT 1", [admissionId]);
+  const [rows] = await conn.execute("SELECT id, campus_id, ip_no, status, admitted_at, consultant_doctor_id FROM ip_admissions WHERE id = ? LIMIT 1", [admissionId]);
   const r = rows[0];
-  return r ? { id: Number(r.id), campusId: Number(r.campus_id), ipNo: r.ip_no, status: r.status, admittedAt: isoTime(r.admitted_at) } : null;
+  return r ? { id: Number(r.id), campusId: Number(r.campus_id), ipNo: r.ip_no, status: r.status, admittedAt: isoTime(r.admitted_at), consultantDoctorId: Number(r.consultant_doctor_id) } : null;
+}
+
+// The admission that stands for a patient number: an IP number or a UHID, exactly. A patient has one standing admission at a time. null when none.
+export async function findStandingByNumber(campusId, number, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT a.id, a.ip_no, pt.full_name, pt.uhid FROM ip_admissions a JOIN patients pt ON pt.id = a.patient_id
+      WHERE a.campus_id = ? AND a.status = 'ADMITTED' AND (a.ip_no = ? OR pt.uhid = ?) ORDER BY a.admitted_at DESC LIMIT 1`,
+    [campusId, number, number],
+  );
+  const r = rows[0];
+  return r ? { id: Number(r.id), ipNo: r.ip_no, patientName: r.full_name, uhid: r.uhid } : null;
 }
 
 // The admissions that stand with what is charged for services so far and what is still ordered.

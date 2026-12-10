@@ -4,6 +4,7 @@ import { createAdmissionSchema, documentSchema, reasonSchema, updateAdmissionSch
 const valid = {
   patientId: "9",
   requestId: "",
+  bedId: "12",
   admittedDate: "2026-12-05",
   admittedTime: "14:30",
   admissionType: "ELECTIVE",
@@ -14,10 +15,10 @@ const valid = {
   referringDoctorName: "",
   provisionalDiagnosis: "Pneumonia",
   admissionReason: "Needs IV antibiotics",
-  attenderName: "Anil",
-  attenderRelationshipId: "",
-  attenderMobile: "+91 98765 43210",
-  attenderAddress: "",
+  bystanderName: "Anil",
+  bystanderRelationshipId: "",
+  bystanderMobile: "+91 98765 43210",
+  bystanderAddress: "",
   insuranceType: "CASH",
   expectedDischargeDate: "",
 };
@@ -25,12 +26,12 @@ const valid = {
 describe("createAdmissionSchema", () => {
   it("reads the form as typed and cleans the mobile number and the empty boxes", () => {
     const parsed = createAdmissionSchema.parse(valid);
-    expect(parsed).toMatchObject({ patientId: 9, requestId: null, departmentId: 5, attenderMobile: "9876543210", attenderRelationshipId: null, expectedDischargeDate: null, referringDoctorName: null });
+    expect(parsed).toMatchObject({ patientId: 9, requestId: null, departmentId: 5, bystanderMobile: "9876543210", bystanderRelationshipId: null, expectedDischargeDate: null, referringDoctorName: null });
   });
 
   it("refuses an unknown type, a bad mobile number and a missing reason", () => {
     expect(createAdmissionSchema.safeParse({ ...valid, admissionType: "VIP" }).success).toBe(false);
-    expect(createAdmissionSchema.safeParse({ ...valid, attenderMobile: "12345" }).success).toBe(false);
+    expect(createAdmissionSchema.safeParse({ ...valid, bystanderMobile: "12345" }).success).toBe(false);
     expect(createAdmissionSchema.safeParse({ ...valid, admissionReason: " " }).success).toBe(false);
     expect(createAdmissionSchema.safeParse({ ...valid, patientId: "" }).success).toBe(false);
   });

@@ -207,7 +207,7 @@ export function ConsultationReadTabs({ consultation: c, overview, history, asses
                     ["Type", ADMISSION_LABELS.type[c.admission.admissionType] ?? c.admission.admissionType],
                     ["Priority", ADMISSION_LABELS.priority[c.admission.priority] ?? c.admission.priority],
                     ["Admitting department", c.admission.departmentName],
-                    ["Bed category", ADMISSION_LABELS.bed[c.admission.bedCategory] ?? c.admission.bedCategory],
+                    ["Room type", c.admission.bedCategoryName],
                     ["Payment", ADMISSION_LABELS.insurance[c.admission.insuranceType] ?? c.admission.insuranceType],
                     ["Expected stay", c.admission.expectedStayDays ? `${c.admission.expectedStayDays} days` : null],
                     ["Provisional diagnosis", c.admission.provisionalDiagnosis],

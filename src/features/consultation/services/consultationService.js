@@ -18,6 +18,7 @@ import * as clinicMasterRepository from "@/features/clinic-master/repositories/c
 import { CLINIC_MASTERS } from "@/features/clinic-master/constants/clinic-masters";
 import { clinicMasterService } from "@/features/clinic-master/services/clinicMasterService";
 import * as consultationRepository from "@/features/consultation/repositories/consultationRepository";
+import * as ipRoomTypeRepository from "@/features/ip-room-type/repositories/ipRoomTypeRepository";
 import { addendumSchema, completeConsultationSchema, consultationSchema } from "@/features/consultation/validations/consultation-validation";
 
 // The one owner of consultations, their diagnoses, prescription lines and addenda. This is sensitive medical data: every read is audited,
@@ -178,6 +179,11 @@ async function saveContent(actor, conn, consultation, data) {
       const departments = await consultationRepository.listAdmittingDepartments(actor.activeCampusId, conn);
       if (!departments.some((d) => d.id === incoming.departmentId)) throw errors.validation("Choose an active department of this campus for the admission.");
     }
+    // The room type asked for must be an active one of this campus (a request that already has it keeps it, even if the type has been switched off since).
+    if (incoming && incoming.bedCategory !== stored?.bedCategory) {
+      const types = await ipRoomTypeRepository.listActive(actor.activeCampusId, conn);
+      if (!types.some((t) => t.code === incoming.bedCategory)) throw errors.validation("Choose an active room type for the admission.");
+    }
     const change = changeOf(stored ? [stored] : [], incoming ? [incoming] : [], sameLine(ADMISSION_KEYS));
     if (change.added) await requirePermission(actor, "OPD.ADMISSION.ADD");
     if (change.edited) await requirePermission(actor, "OPD.ADMISSION.EDIT");
@@ -295,16 +301,22 @@ export const consultationService = {
     return request;
   },
 
-  // The active departments of the campus, for the IP admission desk (its own right instead of the doctor's).
+  // The speciality (clinical) departments of the campus with their speciality ids, for the IP admission desk (its own right instead of the doctor's).
   async admissionDepartmentsFor(actor) {
     await requirePermission(actor, "IP.ADMISSION.ADD");
-    return consultationRepository.listAdmittingDepartments(actor.activeCampusId);
+    return consultationRepository.listSpecialityDepartments(actor.activeCampusId);
   },
 
   // The departments a doctor can name as the admitting department of an admission request.
   async admissionDepartments(actor) {
     await requirePermission(actor, "OPD.CONSULT.ADD");
     return consultationRepository.listAdmittingDepartments(actor.activeCampusId);
+  },
+
+  // The room types a doctor can ask for in an admission request: [{ value: code, label: name }].
+  async admissionRoomTypes(actor) {
+    await requirePermission(actor, "OPD.CONSULT.ADD");
+    return (await ipRoomTypeRepository.listActive(actor.activeCampusId)).map((t) => ({ value: t.code, label: t.name }));
   },
 
   // The procedures a doctor can request (active ones) and this doctor's favourites (the heart). `canFavorite`: the login is linked to a doctor.

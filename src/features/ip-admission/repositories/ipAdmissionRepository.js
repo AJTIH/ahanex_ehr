@@ -11,7 +11,7 @@ const num = (v) => (v == null ? null : Number(v));
 const SELECT = `SELECT a.id, a.campus_id, a.ip_no, a.patient_id, a.request_id, a.visit_id, a.admitted_at, a.admission_type, a.admission_source,
        a.department_id, dp.name AS department_name, a.admitting_doctor_id, ad.full_name AS admitting_doctor_name,
        a.consultant_doctor_id, cd.full_name AS consultant_doctor_name, a.referring_doctor_name, a.provisional_diagnosis, a.admission_reason,
-       a.attender_name, a.attender_relationship_id, rl.name AS attender_relationship, a.attender_mobile, a.attender_address,
+       a.bystander_name, a.bystander_relationship_id, rl.name AS bystander_relationship, a.bystander_mobile, a.bystander_address,
        a.insurance_type, a.expected_discharge_date, a.status, a.cancelled_at, a.cancel_reason, a.created_at,
        pt.uhid, pt.full_name AS patient_name, pt.mobile_no AS patient_mobile, pt.gender, pt.date_of_birth, pt.dob_is_estimated,
        u.display_name AS created_by_name
@@ -20,7 +20,7 @@ const SELECT = `SELECT a.id, a.campus_id, a.ip_no, a.patient_id, a.request_id, a
   JOIN departments dp ON dp.id = a.department_id
   JOIN doctors ad ON ad.id = a.admitting_doctor_id
   JOIN doctors cd ON cd.id = a.consultant_doctor_id
-  LEFT JOIN relationships rl ON rl.id = a.attender_relationship_id
+  LEFT JOIN relationships rl ON rl.id = a.bystander_relationship_id
   LEFT JOIN users u ON u.id = a.created_by`;
 
 const map = (r) => ({
@@ -42,11 +42,11 @@ const map = (r) => ({
   referringDoctorName: r.referring_doctor_name ?? null,
   provisionalDiagnosis: r.provisional_diagnosis,
   admissionReason: r.admission_reason,
-  attenderName: r.attender_name,
-  attenderRelationshipId: num(r.attender_relationship_id),
-  attenderRelationship: r.attender_relationship ?? null,
-  attenderMobile: r.attender_mobile,
-  attenderAddress: r.attender_address ?? null,
+  bystanderName: r.bystander_name,
+  bystanderRelationshipId: num(r.bystander_relationship_id),
+  bystanderRelationship: r.bystander_relationship ?? null,
+  bystanderMobile: r.bystander_mobile,
+  bystanderAddress: r.bystander_address ?? null,
   insuranceType: r.insurance_type,
   expectedDischargeDate: isoDate(r.expected_discharge_date),
   status: r.status,
@@ -60,10 +60,10 @@ const map = (r) => ({
 export async function insertAdmission(d, conn = db) {
   const [result] = await conn.execute(
     `INSERT INTO ip_admissions (campus_id, ip_no, patient_id, request_id, visit_id, admitted_at, admission_type, admission_source, department_id, admitting_doctor_id,
-            consultant_doctor_id, referring_doctor_name, provisional_diagnosis, admission_reason, attender_name, attender_relationship_id, attender_mobile,
-            attender_address, insurance_type, expected_discharge_date, created_by)
+            consultant_doctor_id, referring_doctor_name, provisional_diagnosis, admission_reason, bystander_name, bystander_relationship_id, bystander_mobile,
+            bystander_address, insurance_type, expected_discharge_date, created_by)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.campusId, d.ipNo, d.patientId, d.requestId, d.visitId, d.admittedAt, d.admissionType, d.admissionSource, d.departmentId, d.admittingDoctorId, d.consultantDoctorId, d.referringDoctorName, d.provisionalDiagnosis, d.admissionReason, d.attenderName, d.attenderRelationshipId, d.attenderMobile, d.attenderAddress, d.insuranceType, d.expectedDischargeDate, d.createdBy],
+    [d.campusId, d.ipNo, d.patientId, d.requestId, d.visitId, d.admittedAt, d.admissionType, d.admissionSource, d.departmentId, d.admittingDoctorId, d.consultantDoctorId, d.referringDoctorName, d.provisionalDiagnosis, d.admissionReason, d.bystanderName, d.bystanderRelationshipId, d.bystanderMobile, d.bystanderAddress, d.insuranceType, d.expectedDischargeDate, d.createdBy],
   );
   return Number(result.insertId);
 }
@@ -104,9 +104,9 @@ export async function findStandingAdmission(patientId, conn = db) {
 
 export async function updateAdmission(id, d, conn = db) {
   await conn.execute(
-    `UPDATE ip_admissions SET consultant_doctor_id = ?, referring_doctor_name = ?, provisional_diagnosis = ?, admission_reason = ?, attender_name = ?,
-            attender_relationship_id = ?, attender_mobile = ?, attender_address = ?, insurance_type = ?, expected_discharge_date = ?, updated_by = ? WHERE id = ?`,
-    [d.consultantDoctorId, d.referringDoctorName, d.provisionalDiagnosis, d.admissionReason, d.attenderName, d.attenderRelationshipId, d.attenderMobile, d.attenderAddress, d.insuranceType, d.expectedDischargeDate, d.updatedBy, id],
+    `UPDATE ip_admissions SET consultant_doctor_id = ?, referring_doctor_name = ?, provisional_diagnosis = ?, admission_reason = ?, bystander_name = ?,
+            bystander_relationship_id = ?, bystander_mobile = ?, bystander_address = ?, insurance_type = ?, expected_discharge_date = ?, updated_by = ? WHERE id = ?`,
+    [d.consultantDoctorId, d.referringDoctorName, d.provisionalDiagnosis, d.admissionReason, d.bystanderName, d.bystanderRelationshipId, d.bystanderMobile, d.bystanderAddress, d.insuranceType, d.expectedDischargeDate, d.updatedBy, id],
   );
 }
 
