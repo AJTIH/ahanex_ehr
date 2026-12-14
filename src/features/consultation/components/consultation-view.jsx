@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Printer } from "lucide-react";
+import { ClipboardCheck, History, Printer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { NOT_AVAILABLE_TEXT, NotAvailableTab } from "./consultation-tabs";
 import { ADMISSION_LABELS, REQUEST_SCHEDULE_LABELS } from "../constants/consultation-constants";
+import { CollapsibleSection } from "./collapsible-section";
 import { ConsultationHistoryList } from "./consultation-history-list";
 
 const when = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
@@ -44,7 +45,7 @@ function RequestsSection({ id, title, noun, rows }) {
               {rows.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={4} className="py-6 text-center text-muted-foreground">
-                    No {noun}s requested.
+                    Nothing requested.
                   </TableCell>
                 </TableRow>
               )}
@@ -66,8 +67,8 @@ function RequestsSection({ id, title, noun, rows }) {
 
 // The consultation read only, as the same tabs the doctor works in: shown while it is read by someone who cannot edit it, and after it is
 // completed (locked). `consultation` is consultationService.get().consultation (with its diagnoses, prescriptions and addenda).
-//   overview / history / assessment: the read-only tabs built by the page    addenda: the addenda list and (if allowed) the addendum form
-export function ConsultationReadTabs({ consultation: c, overview, history, assessment, addenda, printHref = null, rights }) {
+//   history / assessment: the read-only tabs built by the page    addenda: the addenda list and (if allowed) the addendum form
+export function ConsultationReadTabs({ consultation: c, history, assessment, addenda, printHref = null, rights }) {
   const vitals = [
     ["BP", c.bpSystolic != null && c.bpDiastolic != null ? `${c.bpSystolic}/${c.bpDiastolic} mmHg` : null],
     ["Pulse", c.pulse != null ? `${c.pulse} /min` : null],
@@ -91,9 +92,8 @@ export function ConsultationReadTabs({ consultation: c, overview, history, asses
 
   return (
     <div className="flex flex-col gap-3">
-      <section id="sec-overview" className="scroll-mt-44">{overview}</section>
-      <section id="sec-history" className="scroll-mt-44">{history}</section>
-      <section id="sec-assessment" className="scroll-mt-44">{assessment}</section>
+      <section id="sec-history" className="scroll-mt-44"><CollapsibleSection icon={History} title="Assessment history" hint="Earlier readings of this patient">{history}</CollapsibleSection></section>
+      <section id="sec-assessment" className="scroll-mt-44"><CollapsibleSection icon={ClipboardCheck} title="Initial assessment" hint="By the nurse, for this visit">{assessment}</CollapsibleSection></section>
 
       <section id="sec-notes" className="scroll-mt-44">
         <Card size="sm">
@@ -189,8 +189,7 @@ export function ConsultationReadTabs({ consultation: c, overview, history, asses
       </section>
       )}
 
-      {rights.investigation.view && <RequestsSection id="investigations" title="Investigation requests" noun="investigation" rows={c.investigations ?? []} />}
-      {rights.procedure.view && <RequestsSection id="procedures" title="Procedure requests" noun="procedure" rows={c.procedures ?? []} />}
+      {rights.investigation.view && <RequestsSection id="investigations" title="Investigation and Diagnosis" noun="request" rows={[...(c.investigations ?? []), ...(c.procedures ?? [])]} />}
       {rights.admission.view && (
         <section id="sec-admission" className="scroll-mt-44">
           <Card size="sm">

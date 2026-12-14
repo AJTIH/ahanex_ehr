@@ -15,7 +15,7 @@ afterAll(closePool);
 
 const count = async (sql, params) => Number((await one(sql, params)).n);
 const day = (n) => new Date(Date.now() + 5.5 * 3600 * 1000 - n * 86400000).toISOString().slice(0, 10);
-const fee = (doctorId, extra = {}) => ({ requestId: randomUUID(), directFee: "REVISIT", doctorId, rate: "350", ...extra });
+const fee = (doctorId, extra = {}) => ({ requestId: randomUUID(), directFee: "CHARGE", doctorId, rate: "350", ...extra });
 const typed = (doctorId, procedureId, extra = {}) => ({ requestId: randomUUID(), procedureId, doctorId, rate: "500", ...extra });
 const standing = (admissionId) => count("SELECT COUNT(*) AS n FROM ip_service_entries WHERE admission_id = ? AND status = 'ACTIVE'", [admissionId]);
 
@@ -62,7 +62,7 @@ describe("IP visit entry on MySQL", () => {
     const { actor, admissionId, doctorId } = await stay();
     const type = await visitProcedure(actor);
     await ipServiceService.enterVisit(actor, admissionId, fee(doctorId));
-    await expect(ipServiceService.enterVisit(actor, admissionId, fee(doctorId, { directFee: "NEW" }))).rejects.toMatchObject({ code: "IP_VISIT_ALREADY_ENTERED" });
+    await expect(ipServiceService.enterVisit(actor, admissionId, fee(doctorId, { directFee: "CHARGE" }))).rejects.toMatchObject({ code: "IP_VISIT_ALREADY_ENTERED" });
     await ipServiceService.enterVisit(actor, admissionId, typed(doctorId, type.id));
     await expect(ipServiceService.enterVisit(actor, admissionId, typed(doctorId, type.id))).rejects.toMatchObject({ status: 409 });
     await ipServiceService.enterVisit(actor, admissionId, fee(await createDoctor()));

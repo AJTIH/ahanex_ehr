@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BackButton } from "@/components/common/back-button";
+import { BackToSettingsButton } from "@/components/common/back-to-settings-button";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { feeService } from "@/features/consultation-fee/services/feeService";
 import { FEE_TYPES, feesPath } from "../constants/fee-constants";
@@ -40,7 +40,7 @@ export default async function FeesPage({ searchParams }) {
     <div className="flex flex-col gap-5">
       <header className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
-          <BackButton href="/clinic" label="Back to Clinic" />
+          <BackToSettingsButton />
           <div className="flex flex-col gap-0.5">
             <h1 className="font-heading text-2xl font-bold tracking-tight">Consultation fees</h1>
             <p className="text-sm text-muted-foreground">The registration and consultation fees. A fee is never edited: set a new one from a date and the old one stays as history.</p>

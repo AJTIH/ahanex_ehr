@@ -34,6 +34,10 @@ export default async function BillDocumentPage({ params }) {
       ["Patient", bill.patient?.name ?? bill.walkInName],
       ["UHID", bill.patient?.uhid ?? "Direct bill (no UHID)"],
       ["Mobile", bill.patient?.mobile ?? bill.walkInMobile],
+      ...(bill.patient ? [] : [
+        ["Age / sex", [bill.walkInAge != null ? `${bill.walkInAge} yrs` : null, bill.walkInSex ? bill.walkInSex[0] + bill.walkInSex.slice(1).toLowerCase() : null].filter(Boolean).join(" / ") || null],
+        ["Address", bill.walkInAddress],
+      ]),
       ["Billed at", time(bill.createdAt)],
       ["Billed by", bill.createdByName],
     ],

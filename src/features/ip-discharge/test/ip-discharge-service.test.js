@@ -51,7 +51,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   ipAdmissionService.admissionForDischarge.mockResolvedValue(admission());
   repo.getLive.mockResolvedValue(discharge());
-  repo.openWork.mockResolvedValue({ investigations: 0, serviceOrders: 0 });
+  repo.openWork.mockResolvedValue({ investigations: 0 });
   repo.listClearances.mockResolvedValue([clearance("NURSING"), clearance("PHARMACY"), clearance("BILLING")]);
   repo.insertClearance.mockResolvedValue(true);
   repo.complete.mockResolvedValue(true);
@@ -147,9 +147,9 @@ describe("complete", () => {
     expect(ipBedService.releaseForDischarge).not.toHaveBeenCalled();
   });
   it("is stopped by open tests, missing clearances, a stale final bill and an open account", async () => {
-    repo.openWork.mockResolvedValue({ investigations: 2, serviceOrders: 0 });
+    repo.openWork.mockResolvedValue({ investigations: 2 });
     await expect(ipDischargeService.complete(boss, 70, {})).rejects.toThrow(/2 investigations/);
-    repo.openWork.mockResolvedValue({ investigations: 0, serviceOrders: 0 });
+    repo.openWork.mockResolvedValue({ investigations: 0 });
     repo.listClearances.mockResolvedValue([clearance("NURSING")]);
     await expect(ipDischargeService.complete(boss, 70, {})).rejects.toThrow(/Pharmacy clearance, Billing clearance/);
     repo.listClearances.mockResolvedValue([clearance("NURSING"), clearance("PHARMACY"), clearance("BILLING")]);

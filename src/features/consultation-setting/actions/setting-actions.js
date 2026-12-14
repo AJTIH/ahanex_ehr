@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { runAction } from "@/lib/auth/run-action";
 import { settingService } from "@/features/consultation-setting/services/settingService";
 
-const PATH = "/clinic/masters/consultation";
+const PATH = "/settings/clinic/consultation";
 
 export async function addSessionAction(data) {
   return runAction(async (actor) => {

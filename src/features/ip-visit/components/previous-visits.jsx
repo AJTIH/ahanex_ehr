@@ -18,6 +18,7 @@ import { paths as servicePaths } from "@/features/ip-service/constants/service-c
 import { cancelVisitAction } from "../actions/ip-visit-actions";
 
 const day = (date) => new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", dateStyle: "full" }).format(new Date(`${date}T00:00:00Z`));
+const when = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 const time = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", timeStyle: "short" }).format(new Date(iso));
 
 function CancelVisitDialog({ admissionId, visit, onClose }) {
@@ -66,9 +67,81 @@ function CancelVisitDialog({ admissionId, visit, onClose }) {
   );
 }
 
-// The admission's visits, one block per clinic day.   days: [{ date, lines }]
-export function PreviousVisits({ admissionId, days, rights }) {
+// Every visit in one table with the total of the standing ones on top and `action` beside it; no slip printing.
+function VisitTable({ lines, rights, action, onCancel }) {
+  const total = lines.filter((l) => l.status === "ACTIVE").reduce((t, l) => t + Math.round(Number(l.netAmount) * 100), 0) / 100;
+  return (
+    <Card size="sm">
+      <CardHeader className="flex flex-wrap items-center gap-3 border-b">
+        <CardTitle>Visits</CardTitle>
+        <div className="ml-auto flex flex-wrap items-center gap-3">
+          <p className="flex items-baseline gap-2">
+            <span className="text-xs text-muted-foreground">Total amount</span>
+            <span className="text-lg font-semibold text-primary tabular-nums">{formatRupees(total)}</span>
+          </p>
+          {action}
+        </div>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>When</TableHead>
+              <TableHead>Visit type</TableHead>
+              <TableHead>Doctor</TableHead>
+              <TableHead className="max-md:hidden">Service #</TableHead>
+              <TableHead className="text-right">Amount</TableHead>
+              <TableHead className="w-12" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {lines.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">No visit is entered yet.</TableCell>
+              </TableRow>
+            )}
+            {lines.map((l) => (
+              <TableRow key={l.id} className={l.status === "ACTIVE" ? undefined : "text-muted-foreground"}>
+                <TableCell className="text-xs whitespace-nowrap">{when(l.performedAt)}</TableCell>
+                <TableCell>
+                  {l.procedureName}
+                  {l.status !== "ACTIVE" && <Badge variant="outline" className="ml-2">Cancelled</Badge>}
+                  {l.cancelReason && <span className="block text-xs">{l.cancelReason}</span>}
+                </TableCell>
+                <TableCell>{l.doctorName ?? "Not stated"}</TableCell>
+                <TableCell className="text-xs max-md:hidden">
+                  <span className="font-mono">{l.serviceNo ?? "—"}</span>
+                  <span className="block text-muted-foreground">{l.enteredBy}</span>
+                </TableCell>
+                <TableCell className={`text-right font-medium tabular-nums ${l.status === "ACTIVE" ? "" : "line-through"}`}>{formatRupees(l.netAmount)}</TableCell>
+                <TableCell>
+                  {rights.cancel && l.status === "ACTIVE" && (
+                    <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label="Cancel visit" title="Cancel visit" onClick={() => onCancel(l)}>
+                      <X />
+                    </Button>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+}
+
+// The admission's visits, one block per clinic day (or one table with `asTable`).   days: [{ date, lines }]
+export function PreviousVisits({ admissionId, days, rights, asTable = false, action = null }) {
   const [cancelling, setCancelling] = useState(null);
+  const dialog = cancelling && <CancelVisitDialog admissionId={admissionId} visit={cancelling} onClose={() => setCancelling(null)} />;
+  if (asTable) {
+    return (
+      <>
+        <VisitTable lines={days.flatMap((d) => d.lines)} rights={rights} action={action} onCancel={setCancelling} />
+        {dialog}
+      </>
+    );
+  }
   return (
     <Card size="sm">
       <CardHeader className="border-b">
@@ -127,7 +200,7 @@ export function PreviousVisits({ admissionId, days, rights }) {
             </Table>
           </section>
         ))}
-        {cancelling && <CancelVisitDialog admissionId={admissionId} visit={cancelling} onClose={() => setCancelling(null)} />}
+        {dialog}
       </CardContent>
     </Card>
   );

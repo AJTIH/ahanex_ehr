@@ -42,6 +42,21 @@ export async function refundBillAction(billId, data) {
   });
 }
 
+// A saved bill loaded back into the billing screen to edit (saving it cancels it and issues a new bill).
+export async function getBillForEditAction(billId) {
+  return runAction(async (actor) => billService.getForEdit(actor, billId));
+}
+
+// Saved bills: a date range, a search text, a status and a page (the service checks the View right and the campus).
+export async function searchBillsAction(filters) {
+  return runAction(async (actor) => billService.search(actor, filters));
+}
+
+// The selected patient's address as one line, for the patient card.
+export async function patientAddressForBillAction(patientId) {
+  return runAction(async (actor) => patientService.addressLine(actor, patientId));
+}
+
 // The desk's patient lookup on the billing page: a UHID, mobile number or name. The patient service checks the View right and the
 // campus; only what the desk needs is returned, never the medical history.
 export async function findPatientsForBillAction(q) {

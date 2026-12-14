@@ -1,4 +1,5 @@
 import {
+  Scissors,
   LayoutDashboard,
   Settings2,
   ShieldCheck,
@@ -74,6 +75,7 @@ import {
   Truck,
   PackagePlus,
   Warehouse,
+  Percent,
   BookText,
   ClipboardPlus,
   Activity,
@@ -81,6 +83,8 @@ import {
   Store,
   FileBarChart2,
   BedDouble,
+  ShoppingCart,
+  Undo2,
 } from "lucide-react";
 import {CrmIcon} from "@/components/icons/crm-icon";
 import {HrmIcon} from "@/components/icons/hrm-icon";
@@ -277,7 +281,8 @@ export const modules = [
     url: "/doc",
     permission: "DOC.ACCESS",
     // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
-    permissionPrefixes: ["DOC."],
+    // The master rights (DOC.CATEGORY / ENTITY / STREAM / GROUP) open Settings, not Doc.
+    permissionPrefixes: ["DOC.ACCESS", "DOC.DOCUMENT.", "DOC.RIGHTS."],
     prefixes: ["/doc"],
     landing: {title: "Doc", url: "/doc", icon: FileText},
     groups: [
@@ -302,16 +307,6 @@ export const modules = [
           {title: "Stock valuation", url: "/clinic/reports/stock-value", icon: FileBarChart2, access: "RPT.ACCESS"},
         ],
       },
-      {
-        label: "Masters",
-        icon: Tags,
-        items: [
-          {title: "Categories", url: "/doc/categories", icon: FolderTree, access: "DOC.CATEGORY.ACCESS"},
-          {title: "Trusts and companies", url: "/doc/masters/legal-entities", icon: Landmark, access: "DOC.ENTITY.ACCESS"},
-          {title: "Streams", url: "/doc/masters/streams", icon: Split, access: "DOC.STREAM.ACCESS"},
-          {title: "Groups", url: "/doc/masters/groups", icon: Tags, access: "DOC.GROUP.ACCESS"},
-        ],
-      },
     ],
     soon: [
       {title: "Retention", icon: ClipboardCheck},
@@ -325,7 +320,8 @@ export const modules = [
     url: "/clinic",
     permission: "CLINIC.ACCESS",
     // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
-    permissionPrefixes: ["CLINIC.", "PATIENT.", "VISIT.", "BILL.", "INV.", "OPD.", "PHARM.", "RPT."],
+    // The master rights (CLINIC.* except ACCESS, INV.CATEGORY / ITEM / SUPPLIER / GSTRATE / STOREMAP) open Settings, not Clinic.
+    permissionPrefixes: ["CLINIC.ACCESS", "PATIENT.", "VISIT.", "BILL.", "INV.STOCK.", "INV.DEPTSTOCK.", "INV.RECEIPT.", "INV.ISSUE.", "INV.ADJUST.", "OPD.", "RPT."],
     prefixes: ["/clinic"],
     landing: {title: "Clinic", url: "/clinic", icon: Stethoscope},
     groups: [
@@ -355,42 +351,12 @@ export const modules = [
         ],
       },
       {
-        label: "Pharmacy",
-        icon: Store,
-        items: [
-          {title: "Pharmacy sales", url: "/clinic/pharmacy/sales", icon: Store, access: "PHARM.ACCESS"},
-        ],
-      },
-      {
         label: "Inventory",
         icon: Warehouse,
         items: [
           {title: "Stock", url: "/clinic/inventory/stock", icon: Warehouse, access: "INV.STOCK.ACCESS"},
-          {title: "Purchase receipts", url: "/clinic/inventory/receipts", icon: PackagePlus, access: "INV.RECEIPT.ACCESS"},
           {title: "Department stock", url: "/clinic/inventory/department-stock", icon: Warehouse, access: "INV.DEPTSTOCK.ACCESS"},
           {title: "Stock ledger", url: "/clinic/inventory/ledger", icon: BookText, access: "INV.STOCK.ACCESS"},
-        ],
-      },
-      {
-        label: "Masters",
-        icon: Tags,
-        items: [
-          {title: "Patient categories", url: "/clinic/masters/patient-categories", icon: Tags, access: "CLINIC.CATEGORY.ACCESS"},
-          {title: "Relationships", url: "/clinic/masters/relationships", icon: Split, access: "CLINIC.RELATION.ACCESS"},
-          {title: "Specialities", url: "/clinic/masters/specialities", icon: Network, access: "CLINIC.SPECIALITY.ACCESS"},
-          {title: "Specializations", url: "/clinic/masters/specializations", icon: Award, access: "CLINIC.SPECIALIZATION.ACCESS"},
-          {title: "Doctors", url: "/clinic/masters/doctors", icon: Stethoscope, access: "CLINIC.DOCTOR.ACCESS"},
-          {title: "Consultation fees", url: "/clinic/masters/fees", icon: Coins, access: "CLINIC.FEE.ACCESS"},
-          {title: "Procedure groups", url: "/clinic/masters/procedure-groups", icon: Layers, access: "CLINIC.PROCGROUP.ACCESS"},
-          {title: "Procedure categories", url: "/clinic/masters/procedure-categories", icon: Split, access: "CLINIC.PROCCAT.ACCESS"},
-          {title: "Procedures", url: "/clinic/masters/procedures", icon: Syringe, access: "CLINIC.PROCEDURE.ACCESS"},
-          {title: "Item categories", url: "/clinic/masters/item-categories", icon: Tags, access: "INV.CATEGORY.ACCESS"},
-          {title: "Dosages", url: "/clinic/masters/dosages", icon: Pill, access: "CLINIC.DOSAGE.ACCESS"},
-          {title: "Frequencies", url: "/clinic/masters/frequencies", icon: Split, access: "CLINIC.FREQUENCY.ACCESS"},
-          {title: "Items", url: "/clinic/masters/items", icon: Pill, access: "INV.ITEM.ACCESS"},
-          {title: "Suppliers", url: "/clinic/masters/suppliers", icon: Truck, access: "INV.SUPPLIER.ACCESS"},
-          {title: "Consultation settings", url: "/clinic/masters/consultation", icon: CalendarClock, access: "CLINIC.CONSULT.ACCESS"},
-          {title: "Numbering", url: "/clinic/masters/numbering", icon: Hash, access: "CLINIC.NUMBERING.ACCESS"},
         ],
       },
     ],
@@ -398,6 +364,26 @@ export const modules = [
       {title: "OP visits", icon: CalendarDays},
       {title: "Reports", icon: FileText},
     ],
+  },
+  {
+    key: "nursing",
+    title: "Nursing Station",
+    heading: "Ahanex Nursing Station",
+    icon: Stethoscope,
+    url: "/nursing",
+    permission: "IP.INPATIENT.ACCESS",
+    // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
+    permissionPrefixes: ["IP.INPATIENT."],
+    prefixes: ["/nursing"],
+    landing: {title: "Nursing Station", url: "/nursing", icon: Stethoscope},
+    groups: [
+      {
+        label: "Inpatients",
+        icon: ClipboardList,
+        items: [{title: "Inpatient list", url: "/nursing/inpatients", icon: ClipboardList, access: "IP.INPATIENT.ACCESS"}],
+      },
+    ],
+    soon: [],
   },
   {
     key: "ip",
@@ -411,11 +397,6 @@ export const modules = [
     prefixes: ["/ip"],
     landing: {title: "IP", url: "/ip", icon: BedDouble},
     groups: [
-      {
-        label: "Inpatients",
-        icon: ClipboardList,
-        items: [{title: "Inpatient list", url: "/ip/inpatients", icon: ClipboardList, access: "IP.INPATIENT.ACCESS"}],
-      },
       {
         label: "Admission",
         icon: BedDouble,
@@ -435,10 +416,12 @@ export const modules = [
         label: "Daily Service Entry",
         icon: ClipboardList,
         items: [
+          {title: "Admission list", url: "/ip/admission-list", icon: ClipboardList, access: "IP.SERVICE.ACCESS"},
           {title: "Service entry", url: "/ip/services", icon: ClipboardList, access: "IP.SERVICE.ACCESS"},
           {title: "Visit entry", url: "/ip/visits", icon: Stethoscope, access: "IP.VISIT.ACCESS"},
-          {title: "Investigation order", url: "/ip/investigations", icon: FlaskConical, access: "IP.INVEST.ACCESS"},
-          {title: "Medicine order", url: "/ip/medicines", icon: Pill, access: "IP.MEDICINE.ACCESS"},
+          {title: "Surgery entry", url: "/ip/surgeries", icon: Scissors, access: "IP.SERVICE.ACCESS"},
+          {title: "Investigation billing", url: "/ip/investigations", icon: FlaskConical, access: "IP.INVEST.ACCESS"},
+          {title: "Pharmacy bills", url: "/ip/medicines", icon: Pill, access: "IP.MEDICINE.ACCESS"},
           {title: "Room rent", url: "/ip/room-rent", icon: Wallet, access: "IP.ROOMRENT.ACCESS"},
         ],
       },
@@ -448,9 +431,10 @@ export const modules = [
         items: [
           {title: "IP advance", url: "/ip/advances", icon: HandCoins, access: "IP.ADVANCE.ACCESS"},
           {title: "Part bill", url: "/ip/part-bill", icon: Receipt, access: "IP.PARTBILL.ACCESS"},
-          {title: "IP billing", url: "/ip/billing", icon: Receipt, access: "IP.BILL.ACCESS"},
           {title: "Discharge entry", url: "/ip/discharges", icon: LogOut, access: "IP.DISCHARGE.ACCESS"},
+          {title: "Discharge summary", url: "/ip/discharge-summary", icon: FileText, access: "IP.DISCHARGESUM.ACCESS"},
           {title: "Discharge billing", url: "/ip/discharge-billing", icon: Receipt, access: "IP.DISCHARGEBILL.ACCESS"},
+          {title: "IP receipt collection", url: "/ip/receipt-collection", icon: Landmark, access: "IP.CREDITCOLL.ACCESS"},
         ],
       },
       {
@@ -468,19 +452,119 @@ export const modules = [
     ],
   },
   {
+    key: "purchase",
+    title: "Purchase",
+    heading: "Ahanex Purchase",
+    icon: ShoppingCart,
+    url: "/purchase",
+    permission: "PUR.ACCESS",
+    // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
+    permissionPrefixes: ["PUR."],
+    prefixes: ["/purchase"],
+    landing: {title: "Purchase", url: "/purchase", icon: ShoppingCart},
+    groups: [
+      {
+        label: "Orders",
+        icon: ShoppingCart,
+        items: [
+          {title: "Purchase orders", url: "/purchase/orders", icon: ClipboardList, access: "PUR.PO.ACCESS"},
+          {title: "New purchase order", url: "/purchase/orders/new", icon: FileText, access: "PUR.PO.ADD"},
+          {title: "Direct purchase order", url: "/purchase/direct-orders/new", icon: FileText, access: "PUR.PO.ADD"},
+          {title: "Create PO from reorder", url: "/purchase/reorder", icon: Repeat, access: "PUR.REORDER.ACCESS"},
+        ],
+      },
+      {
+        label: "Goods receipt",
+        icon: PackagePlus,
+        items: [
+          {title: "Goods receipts", url: "/purchase/receipts", icon: Truck, access: "PUR.GRN.ACCESS"},
+          {title: "New goods receipt", url: "/purchase/receipts/new", icon: PackagePlus, access: "PUR.GRN.ADD"},
+        ],
+      },
+      {
+        label: "Returns",
+        icon: Undo2,
+        items: [
+          {title: "Purchase returns", url: "/purchase/returns", icon: Undo2, access: "PUR.RETURN.ACCESS"},
+          {title: "New purchase return", url: "/purchase/returns/new", icon: Undo2, access: "PUR.RETURN.ADD"},
+        ],
+      },
+      {
+        label: "Transfers",
+        icon: ArrowRightLeft,
+        items: [
+          {title: "Stock transfers", url: "/purchase/transfers", icon: ArrowRightLeft, access: "PUR.TRANSFER.ACCESS"},
+          {title: "New stock transfer", url: "/purchase/transfers/new", icon: ArrowRightLeft, access: "PUR.TRANSFER.ADD"},
+        ],
+      },
+      {
+        // Shortcuts to masters that live in Settings (Inventory settings): they keep their own rights, and opening one switches the sidebar to Settings.
+        // `shortcut` keeps them out of the top search (the Settings entry is the one that is searched) and out of the "one URL once" checks.
+        label: "Masters",
+        icon: Tags,
+        items: [
+          {title: "Suppliers", url: "/settings/inventory/suppliers", icon: Truck, access: "INV.SUPPLIER.ACCESS", shortcut: true},
+          {title: "Items", url: "/settings/inventory/items", icon: Pill, access: "INV.ITEM.ACCESS", shortcut: true},
+          {title: "GST rates", url: "/settings/inventory/gst-rates", icon: Percent, access: "INV.GSTRATE.ACCESS", shortcut: true},
+        ],
+      },
+    ],
+    soon: [],
+  },
+  {
+    key: "pharmacy",
+    title: "Pharmacy",
+    heading: "Ahanex Pharmacy",
+    icon: Store,
+    url: "/pharmacy",
+    permission: "PHARM.ACCESS",
+    // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
+    permissionPrefixes: ["PHARM."],
+    prefixes: ["/pharmacy"],
+    landing: {title: "Pharmacy", url: "/pharmacy/sales", icon: Store},
+    groups: [
+      {
+        label: "Sales",
+        icon: Store,
+        items: [
+          {title: "Pharmacy sales", url: "/pharmacy/sales", icon: Store, access: "PHARM.ACCESS"},
+        ],
+      },
+      {
+        label: "Collections",
+        icon: HandCoins,
+        items: [
+          {title: "Collections and pay-outs", url: "/pharmacy/collections", icon: HandCoins, access: "PHARM.ACCESS"},
+        ],
+      },
+      {
+        label: "Sale returns",
+        icon: Undo2,
+        items: [
+          {title: "Sale returns", url: "/pharmacy/returns", icon: Undo2, access: "PHARM.RETURN.ACCESS"},
+          {title: "New sale return", url: "/pharmacy/returns/new", icon: Undo2, access: "PHARM.RETURN.ADD"},
+        ],
+      },
+    ],
+    soon: [],
+  },
+  {
     key: "settings",
     title: "Settings",
     icon: SettingsIcon,
     url: "/settings",
     permission: "SETTINGS.ACCESS",
     // Any permission with one of these prefixes also opens the module (a role with at least one right in it).
-    permissionPrefixes: ["USER.","ROLE.","AUDIT.","SESSION.","REVIEW.","SETTINGS.","FILE.","SECURITY.","DEPARTMENT.","DEPARTMENT_APPROVER.","APPROVAL_WORKFLOW.","APPROVAL_REASSIGN.","APPROVAL_EXECUTION.","APPROVAL_SIGNATURE.","APPROVAL_DASHBOARD.","DESIGNATION.","ORGANIZATION.","CAMPUS_PROFILE.","BUILDING.","FLOOR.","ROOM.","HR.CATEGORY.","HR.EARNTYPE.","HR.PAYHEAD.","HR.SENIORITY.","HR.LEAVETYPE.","HR.SHIFT.","HR.HOLIDAY.","HR.POLICY.","HR.COMPLETION.","HR.PUNCHSYNC.","HR.ATTENDRULE.", "IP.BED.", "IP.RENTTARIFF.", "IP.STATION.", "IP.ROOMTYPE.", ...Object.values(HR_MASTERS).map((master) => `${master.permission}.`)],
+    permissionPrefixes: ["USER.","ROLE.","AUDIT.","SESSION.","REVIEW.","SETTINGS.","FILE.","SECURITY.","DEPARTMENT.","DEPARTMENT_APPROVER.","APPROVAL_WORKFLOW.","APPROVAL_REASSIGN.","APPROVAL_EXECUTION.","APPROVAL_SIGNATURE.","APPROVAL_DASHBOARD.","DESIGNATION.","ORGANIZATION.","CAMPUS_PROFILE.","BUILDING.","FLOOR.","ROOM.","HR.CATEGORY.","HR.EARNTYPE.","HR.PAYHEAD.","HR.SENIORITY.","HR.LEAVETYPE.","HR.SHIFT.","HR.HOLIDAY.","HR.POLICY.","HR.COMPLETION.","HR.PUNCHSYNC.","HR.ATTENDRULE.", "IP.BED.", "IP.RENTTARIFF.", "IP.STATION.", "IP.ROOMTYPE.", "IP.VISITCAT.", "IP.SURGERY.", "CLINIC.CATEGORY.", "CLINIC.RELATION.", "CLINIC.SPECIALITY.", "CLINIC.SPECIALIZATION.", "CLINIC.DOCTOR.", "CLINIC.FEE.", "CLINIC.PROCGROUP.", "CLINIC.PROCCAT.", "CLINIC.PROCEDURE.", "CLINIC.DOSAGE.", "CLINIC.FREQUENCY.", "CLINIC.CONSULT.", "CLINIC.NUMBERING.", "INV.CATEGORY.", "INV.ITEM.", "INV.SUPPLIER.", "INV.GSTRATE.", "INV.STOREMAP.", "DOC.CATEGORY.", "DOC.ENTITY.", "DOC.STREAM.", "DOC.GROUP.", ...Object.values(HR_MASTERS).map((master) => `${master.permission}.`)],
     prefixes: ["/settings", "/users", "/roles", "/departments", "/department-approvers", "/approval-workflows", "/approval-reassignments", "/approval-executions", "/approval-signatures", "/approval-dashboard", "/approval-delegations", "/designations", "/organizations", "/campus-details", "/buildings", "/floors", "/rooms"],
-    // The Settings sidebar is only these three buttons (no sub menu); each opens a page that lists that section's groups
+    // The Settings sidebar is only these buttons (no sub menu); each opens a page that lists that section's groups
     // (every group below carries `section`). Common settings is /settings itself.
     sections: [
       {key: "common", title: "Common settings", url: "/settings", icon: Settings2},
       {key: "hrm", title: "HRM settings", url: "/settings/hrm", icon: HrmIcon},
+      {key: "clinic", title: "Clinic settings", url: "/settings/clinic", icon: Stethoscope},
+      {key: "inventory", title: "Inventory settings", url: "/settings/inventory", icon: Warehouse},
+      {key: "doc", title: "Doc settings", url: "/settings/doc", icon: FileText},
       {key: "ip", title: "IP settings", url: "/settings/ip", icon: BedDouble},
       {key: "bis", title: "BIS settings", url: "/settings/bis", icon: BisIcon},
     ],
@@ -543,15 +627,57 @@ export const modules = [
       },
       ...hrMasterGroups,
       {
+        section: "clinic",
+        label: "Clinic settings",
+        items: [
+          {title: "Patient categories", url: "/settings/clinic/patient-categories", icon: Tags, access: "CLINIC.CATEGORY.ACCESS"},
+          {title: "Relationships", url: "/settings/clinic/relationships", icon: Split, access: "CLINIC.RELATION.ACCESS"},
+          {title: "Specialities", url: "/settings/clinic/specialities", icon: Network, access: "CLINIC.SPECIALITY.ACCESS"},
+          {title: "Specializations", url: "/settings/clinic/specializations", icon: Award, access: "CLINIC.SPECIALIZATION.ACCESS"},
+          {title: "Doctors", url: "/settings/clinic/doctors", icon: Stethoscope, access: "CLINIC.DOCTOR.ACCESS"},
+          {title: "Consultation fees", url: "/settings/clinic/fees", icon: Coins, access: "CLINIC.FEE.ACCESS"},
+          {title: "Procedure groups", url: "/settings/clinic/procedure-groups", icon: Layers, access: "CLINIC.PROCGROUP.ACCESS"},
+          {title: "Procedure categories", url: "/settings/clinic/procedure-categories", icon: Split, access: "CLINIC.PROCCAT.ACCESS"},
+          {title: "Procedures", url: "/settings/clinic/procedures", icon: Syringe, access: "CLINIC.PROCEDURE.ACCESS"},
+          {title: "Dosages", url: "/settings/clinic/dosages", icon: Pill, access: "CLINIC.DOSAGE.ACCESS"},
+          {title: "Frequencies", url: "/settings/clinic/frequencies", icon: Split, access: "CLINIC.FREQUENCY.ACCESS"},
+          {title: "Consultation settings", url: "/settings/clinic/consultation", icon: CalendarClock, access: "CLINIC.CONSULT.ACCESS"},
+          {title: "Numbering", url: "/settings/clinic/numbering", icon: Hash, access: "CLINIC.NUMBERING.ACCESS"},
+        ],
+      },
+      {
+        section: "inventory",
+        label: "Inventory settings",
+        items: [
+          {title: "Item categories", url: "/settings/inventory/item-categories", icon: Tags, access: "INV.CATEGORY.ACCESS"},
+          {title: "Items", url: "/settings/inventory/items", icon: Pill, access: "INV.ITEM.ACCESS"},
+          {title: "Suppliers", url: "/settings/inventory/suppliers", icon: Truck, access: "INV.SUPPLIER.ACCESS"},
+          {title: "GST rates", url: "/settings/inventory/gst-rates", icon: Percent, access: "INV.GSTRATE.ACCESS"},
+          {title: "Store map", url: "/settings/inventory/store-map", icon: Warehouse, access: "INV.STOREMAP.ACCESS"},
+        ],
+      },
+      {
+        section: "doc",
+        label: "Doc settings",
+        items: [
+          {title: "Categories", url: "/settings/doc/categories", icon: FolderTree, access: "DOC.CATEGORY.ACCESS"},
+          {title: "Trusts and companies", url: "/settings/doc/legal-entities", icon: Landmark, access: "DOC.ENTITY.ACCESS"},
+          {title: "Streams", url: "/settings/doc/streams", icon: Split, access: "DOC.STREAM.ACCESS"},
+          {title: "Groups", url: "/settings/doc/groups", icon: Tags, access: "DOC.GROUP.ACCESS"},
+        ],
+      },
+      {
         section: "ip",
         label: "IP settings",
         items: [
           {title: "Bed setup", url: "/settings/ip/beds", icon: Wrench, access: "IP.BED.ACCESS"},
           {title: "Room types", url: "/settings/ip/room-types", icon: BedDouble, access: "IP.ROOMTYPE.ACCESS"},
-          {title: "Visit categories", url: "/settings/ip/visit-categories", icon: Stethoscope, access: "IP.VISITCAT.MANAGE"},
+          {title: "Visit categories", url: "/settings/ip/visit-categories", icon: Stethoscope, access: "IP.VISITCAT.ACCESS"},
           {title: "Room tariff", url: "/settings/ip/room-tariff", icon: Coins, access: "IP.RENTTARIFF.ACCESS"},
           {title: "Billing policy", url: "/settings/ip/billing-policy", icon: Settings2, access: "IP.RENTTARIFF.ACCESS"},
           {title: "Nursing stations", url: "/settings/ip/stations", icon: Building2, access: "IP.STATION.ACCESS"},
+          {title: "Surgery master", url: "/settings/ip/surgeries", icon: Stethoscope, access: "IP.SURGERY.ACCESS"},
+          {title: "Credit customers", url: "/settings/ip/credit-customers", icon: Landmark, access: "IP.CREDITCUST.ACCESS"},
         ],
       },
       {
@@ -602,10 +728,13 @@ export function moduleForPath(pathname) {
 
 // Flattened, searchable view of every built nav destination — what the topbar menu search
 // filters over. `group` is the owning module's title.
-export const searchableNavItems = modules.flatMap((m) => [
+// One entry per URL: a module's landing page is often also its first menu item (Pharmacy -> Pharmacy sales).
+export const searchableNavItems = modules
+  .flatMap((m) => [
   {title: m.landing.title, url: m.landing.url, icon: m.landing.icon, moduleKey: m.key, group: m.title},
-  ...m.groups.flatMap((g) => g.items.map((item) => ({...item, moduleKey: m.key, group: m.title}))),
-]);
+  ...m.groups.flatMap((g) => g.items.filter((item) => !item.shortcut).map((item) => ({...item, moduleKey: m.key, group: m.title}))),
+])
+  .filter((item, i, all) => all.findIndex((other) => other.url === item.url) === i);
 
 // The URLs of the menu items that only heads of department see (see HEAD_ACCESS).
 export function headMenuUrls() {

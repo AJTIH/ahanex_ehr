@@ -54,10 +54,10 @@ describe("validation", () => {
     expect(administerSchema.safeParse({ status: "REFUSED", remarks: "", actualDate: "", actualTime: "" }).success).toBe(false);
     expect(administerSchema.safeParse({ status: "HELD", remarks: "Vomiting", actualDate: "2026-12-05", actualTime: "" }).success).toBe(false);
   });
-  it("an issue is for an order, or an emergency issue of a medicine with its reason", () => {
+  it("an issue is for an order, or of a medicine billed directly", () => {
     expect(issueSchema.safeParse({ admissionId: "70", orderId: "9", quantity: "10" }).success).toBe(true);
     expect(issueSchema.safeParse({ admissionId: "70", quantity: "10" }).success).toBe(false);
-    expect(issueSchema.safeParse({ admissionId: "70", itemId: "4", quantity: "10", remarks: "" }).success).toBe(false);
+    expect(issueSchema.safeParse({ admissionId: "70", itemId: "4", quantity: "10", remarks: "" }).success).toBe(true);
     expect(issueSchema.safeParse({ admissionId: "70", itemId: "4", quantity: "10", remarks: "Seizure" }).success).toBe(true);
     expect(returnSchema.safeParse({ quantity: "2", reason: "ab" }).success).toBe(false);
   });

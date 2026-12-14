@@ -18,16 +18,16 @@ describe.each(Object.values(CLINIC_MASTERS))("clinicMasterRepository on MySQL â€
   it("round-trips code, name and the active flag", async () => {
     const first = code();
     const name = unique("Alpha");
-    const id = await clinicMasterRepository.insertRow(master, { campusId: CAMPUS, createdBy: null, code: first, name });
+    const id = await clinicMasterRepository.insertRow(master, { campusId: CAMPUS, createdBy: null, code: first, name, choice: master.choice?.default });
     expect(await clinicMasterRepository.getRow(master, id)).toMatchObject({ code: first, name, is_active: 1 });
-    await clinicMasterRepository.updateRow(master, id, { code: first, name: `${name}2`, isActive: false, updatedBy: null });
+    await clinicMasterRepository.updateRow(master, id, { code: first, name: `${name}2`, choice: master.choice?.default, isActive: false, updatedBy: null });
     expect(await clinicMasterRepository.getRow(master, id)).toMatchObject({ name: `${name}2`, is_active: 0 });
   });
 
   it("finds a row by code and by name within the campus", async () => {
     const first = code();
     const name = unique("Beta");
-    const id = await clinicMasterRepository.insertRow(master, { campusId: CAMPUS, createdBy: null, code: first, name });
+    const id = await clinicMasterRepository.insertRow(master, { campusId: CAMPUS, createdBy: null, code: first, name, choice: master.choice?.default });
     expect(Number((await clinicMasterRepository.findByCode(master, CAMPUS, first)).id)).toBe(Number(id));
     expect(Number((await clinicMasterRepository.findByName(master, CAMPUS, name)).id)).toBe(Number(id));
   });

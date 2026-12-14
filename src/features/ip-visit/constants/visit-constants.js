@@ -1,7 +1,6 @@
-// A direct consultation fee: entered on Visit entry with no procedure; the amount is pre-filled from the Consultation fee master of that fee type.
+// The consultation charge: entered on Visit entry with no procedure; the amount is typed by the desk. It does not use the OP Consultation fee master.
 export const DIRECT_FEES = {
-  NEW: { value: "NEW", feeType: "CONSULTATION_NEW", name: "Consultation fee (new)" },
-  REVISIT: { value: "REVISIT", feeType: "CONSULTATION_REVISIT", name: "Consultation fee (revisit)" },
+  CHARGE: { value: "CHARGE", name: "IP consultation charge" },
 };
 
 // What a direct fee's service line stores in place of a procedure's code, group and category.

@@ -4,7 +4,7 @@ import { Pencil } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BackButton } from "@/components/common/back-button";
+import { BackToSettingsButton } from "@/components/common/back-to-settings-button";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { numberingService } from "@/features/numbering-series/services/numberingService";
 
@@ -26,7 +26,7 @@ export default async function NumberingPage() {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex items-start gap-2">
-        <BackButton href="/clinic" label="Back to Clinic" />
+        <BackToSettingsButton />
         <div className="flex flex-col gap-0.5">
           <h1 className="font-heading text-2xl font-bold tracking-tight">Numbering</h1>
           <p className="text-sm text-muted-foreground">The letters in front of each number series. A new prefix applies only to the numbers issued from then on.</p>
@@ -66,7 +66,7 @@ export default async function NumberingPage() {
                 <TableCell>
                   {canEdit && (
                     <Button asChild variant="ghost" size="icon-sm" aria-label={`Change the ${s.title} prefix`}>
-                      <Link href={`/clinic/masters/numbering/${s.documentType}/edit`}>
+                      <Link href={`/settings/clinic/numbering/${s.documentType}/edit`}>
                         <Pencil />
                       </Link>
                     </Button>

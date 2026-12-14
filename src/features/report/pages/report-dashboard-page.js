@@ -35,7 +35,7 @@ export default async function ReportDashboardPage() {
     { label: "Patients today", value: String(d.visits.total), icon: UserRound, tone: TONE.blue, note: `${d.visits.completed} seen · ${d.visits.inProgress} in consultation · ${d.visits.waiting} waiting` },
     { label: "Collected today (net)", value: formatMoney(d.collection.net), icon: IndianRupee, tone: TONE.green, note: `Cash ${formatMoney(d.collection.cash)} · UPI ${formatMoney(d.collection.upi)} · Card ${formatMoney(d.collection.card)}` },
     { label: "Procedure bills today", value: String(d.procedures.count), icon: Receipt, tone: TONE.sky, note: formatMoney(d.procedures.total) },
-    { label: "Pharmacy sales today", value: String(d.pharmacy.count), icon: Pill, tone: TONE.sky, note: formatMoney(d.pharmacy.total) },
+    { label: "Pharmacy sales today", value: String(d.pharmacy.count), icon: Pill, tone: TONE.sky, note: `${formatMoney(d.pharmacy.total)} net of returns` },
   ];
   const watch = [
     { label: "To collect", value: formatMoney(d.outstanding.balance), icon: HandCoins, tone: d.outstanding.count ? TONE.amber : TONE.green, note: `${d.outstanding.count} unpaid documents, last ${d.outstanding.days} days` },

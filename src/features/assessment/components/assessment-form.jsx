@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CheckCheck, Pencil, Plus, Save, ShieldAlert, Trash2, X } from "lucide-react";
+import { AlertTriangle, CheckCheck, HeartPulse, History, MessageSquareText, NotebookPen, Pencil, PersonStanding, Plus, Save, ShieldAlert, Stethoscope, Trash2, X, Zap } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { formatDateTime } from "@/lib/format-date-time";
 import { notifyError, notifySaved } from "@/lib/notify";
@@ -42,6 +42,8 @@ import {
 import { abnormalVitals, allergyBrief, allergySummary, bmi, fallRiskFrom, vitalFlag } from "../rules/assessment-rules";
 import { completeAssessmentSchema, assessmentSchema } from "../validations/assessment-validation";
 import { PregnancySection } from "./pregnancy-section";
+import { usePublishAssessmentLive } from "./assessment-live";
+import { liveFromAssessment } from "../rules/assessment-live";
 import { PainScale } from "./pain-scale";
 import { VitalGauge } from "./vital-gauge";
 import { VitalTrends } from "./vital-trends";
@@ -82,6 +84,16 @@ const TEXT_FIELDS = [
   "gcAppearance", "gcConsciousness", "gcOrientation", "gcMobility", "gcNutrition", "painPresent", "painLocation", "painDuration", "painType", "painCharacter",
   "fallRisk", "fallPrecautions", "nursingObservations", "nursingInstructions", "patientCondition", "escalationRemarks",
 ];
+// A card title with its icon and, once the section has something in it, a small "Filled" mark.
+function SectionTitle({ icon: Icon, children }) {
+  return (
+    <CardTitle className="flex items-center gap-2">
+      <Icon className="size-4 text-muted-foreground" aria-hidden="true" /> {children}
+    </CardTitle>
+  );
+}
+
+const AUTOSAVE_MS = 60_000;
 const VITAL_BORDER = ""; // the vital boxes use the same outline as the rest of the form
 const ALLERGY_TEXT =["allergyDrugDetails", "allergyFoodDetails", "allergyOtherDetails", "allergyReaction", "allergySeverity"];
 const FLAG_FIELDS = [
@@ -126,6 +138,9 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
   // Opens by itself only when the screen is opened to fill the assessment and no allergy answer has been recorded yet (not even "no known allergies").
   const [allergyOpen, setAllergyOpen] = useState(canEdit && !assessment?.allergyVerifiedBy && (allergySummary(assessment ?? {}) === "NOT_VERIFIED" || Boolean(prefill)));
   const [allergyError, setAllergyError] = useState(null);
+  const [autoSaved, setAutoSaved] = useState(false);
+  const [autoFailed, setAutoFailed] = useState(false);
+  const publish = usePublishAssessmentLive();
   const [fallTouched, setFallTouched] = useState(Boolean(assessment?.fallRisk)); // the classification is filled once the nurse has answered the fall questions
 
   const {
@@ -147,6 +162,14 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
   const complaints = useFieldArray({ control, name: "complaints" });
   const values = useWatch({ control });
   const flags = abnormalVitals(values, band);
+  const liveJson = JSON.stringify(liveFromAssessment(values, { band, showPregnancy }));
+  useEffect(() => {
+    publish(JSON.parse(liveJson));
+  }, [liveJson, publish]);
+
+  // What is stored, as text, to tell whether anything changed since the last save (a manual one or the automatic one).
+  const lastSaved = useRef(JSON.stringify(toFormValues(assessment, prefill, historyPrefill)));
+  const busy = useRef(false);
   const flagFor = (key) => vitalFlag(key, values[key], band);
   const bmiValue = bmi(values.weightKg, values.heightCm);
   const bmiFlag = vitalFlag("bmi", bmiValue, band);
@@ -214,13 +237,58 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
     });
   }
 
-  const saveDraft = handleSubmit((v) =>
+  const saveDraft = () => handleSubmit((v) =>
     run(async () => {
       const result = await unwrapAction(saveAssessmentAction(visit.id, v));
+      lastSaved.current = JSON.stringify(v);
+      setAutoSaved(false);
+      setAutoFailed(false);
       setSavedAt(new Date(result.savedAt));
       router.refresh();
     }),
-  );
+  )();
+
+  useEffect(() => {
+    busy.current = pending || confirmOpen || allergyOpen;
+  }, [pending, confirmOpen, allergyOpen]);
+
+  // A minute after the last change the draft is saved by itself (a draft only, never a completed assessment; the screen is not refreshed, so typing is not lost).
+  useEffect(() => {
+    if (!canEdit || assessment?.status === "COMPLETED") return undefined;
+    const id = setInterval(async () => {
+      if (busy.current || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+      const v = getValues();
+      const json = JSON.stringify(v);
+      if (json === lastSaved.current || !assessmentSchema.safeParse(v).success) return;
+      busy.current = true;
+      try {
+        const result = await unwrapAction(saveAssessmentAction(visit.id, v));
+        lastSaved.current = json;
+        setSavedAt(new Date(result.savedAt));
+        setAutoSaved(true);
+        setAutoFailed(false);
+      } catch {
+        setAutoFailed(true);
+      } finally {
+        busy.current = false;
+      }
+    }, AUTOSAVE_MS);
+    return () => clearInterval(id);
+  }, [canEdit, assessment?.status, visit.id, getValues]);
+
+  // Ctrl+S (or Cmd+S) saves the draft.
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (!canEdit || busy.current) return;
+        mode.current = "draft";
+        saveDraft();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   function startComplete() {
     mode.current = "complete";
@@ -297,7 +365,7 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         {/* B. Chief complaints */}
         <Card size="sm" id="assess-complaints" className="scroll-mt-4">
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b">
-            <CardTitle>Chief complaints</CardTitle>
+            <SectionTitle icon={MessageSquareText}>Chief complaints</SectionTitle>
             <div className="flex flex-wrap items-center gap-2">
               {/* Only the red dot blinks while an allergy is recorded, so it is not missed; the label stays still. */}
               <Button
@@ -363,8 +431,7 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         {/* C. Vital signs */}
         <Card size="sm" id="assess-vitals" className="scroll-mt-4">
           <CardHeader className="border-b">
-            <CardTitle>Vital signs</CardTitle>
-            <CardDescription>Leave a box empty when it was not measured. Abnormal values are marked in red ({band === "child" ? "child" : "adult"} limits).</CardDescription>
+            <SectionTitle icon={HeartPulse}>Vital signs</SectionTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             {flags.length > 0 && (
@@ -397,7 +464,7 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         {/* D. Medical history */}
         <Card size="sm" id="assess-history" className="scroll-mt-4">
           <CardHeader className="border-b">
-            <CardTitle>Medical history</CardTitle>
+            <SectionTitle icon={History}>Medical history</SectionTitle>
             {historyPrefill && !HISTORY_NAMES.some((name) => Boolean(assessment?.[name])) && (
               <CardDescription>Filled from the earlier visit ({formatDateTime(historyPrefill.recordedAt)}). Confirm or correct it with the patient.</CardDescription>
             )}
@@ -417,7 +484,7 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         {/* E. Allergy assessment */}
         <Card size="sm" id="assess-allergy" className="scroll-mt-4">
           <CardHeader className="border-b">
-            <CardTitle>Allergy assessment</CardTitle>
+            <SectionTitle icon={ShieldAlert}>Allergy assessment</SectionTitle>
             <CardDescription className={allergyState === "PRESENT" ? "font-medium text-destructive dark:text-stone-100" : undefined}>
               {allergyState === "PRESENT"
                 ? [...allergyBrief(values).lines, allergyBrief(values).reaction].filter(Boolean).join(" · ")
@@ -469,7 +536,7 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         {/* F. General clinical assessment */}
         <Card size="sm" id="assess-general" className="scroll-mt-4">
           <CardHeader className="border-b">
-            <CardTitle>General clinical assessment</CardTitle>
+            <SectionTitle icon={Stethoscope}>General clinical assessment</SectionTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <TextField register={register} errors={errors} name="gcAppearance" label="General appearance" maxLength={250} />
@@ -491,7 +558,7 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         {/* G. Pain assessment */}
         <Card size="sm" id="assess-pain" className="scroll-mt-4">
           <CardHeader className="border-b">
-            <CardTitle>Pain assessment</CardTitle>
+            <SectionTitle icon={Zap}>Pain assessment</SectionTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <PainScale control={control} />
@@ -510,7 +577,7 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         {/* H. Fall risk assessment */}
         <Card size="sm" id="assess-fall" className="scroll-mt-4">
           <CardHeader className="border-b">
-            <CardTitle>Fall risk assessment</CardTitle>
+            <SectionTitle icon={PersonStanding}>Fall risk assessment</SectionTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <CheckGroup control={control} items={FALL_FACTORS} onToggle={() => setFallTouched(true)} />
@@ -534,7 +601,7 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         {/* I. Nursing notes */}
         <Card size="sm" id="assess-notes" className="scroll-mt-4">
           <CardHeader className="border-b">
-            <CardTitle>Nursing notes</CardTitle>
+            <SectionTitle icon={NotebookPen}>Nursing notes</SectionTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <div className="grid gap-x-3 gap-y-3 sm:grid-cols-2">
@@ -567,7 +634,8 @@ export function AssessmentForm({ assessment, visit, band, canEdit, readOnlyReaso
         <Button type="button" variant="ghost" disabled={pending} onClick={() => router.push(paths.queue)}>
           <X /> Close
         </Button>
-        {canEdit && savedAt && <span className="text-xs text-muted-foreground sm:ml-auto">Draft saved at {savedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}</span>}
+        {canEdit && autoFailed && <span className="text-xs text-destructive sm:ml-auto">Autosave failed. Press Ctrl+S.</span>}
+        {canEdit && savedAt && <span className="text-xs text-muted-foreground sm:ml-auto">{autoSaved ? "Autosaved at" : "Draft saved at"} {savedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })}</span>}
       </div>
 
       <Dialog open={allergyOpen} onOpenChange={(open) => { if (open || !allergyLocked) setAllergyOpen(open); }}>

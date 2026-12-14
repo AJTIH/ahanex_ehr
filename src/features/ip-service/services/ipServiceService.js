@@ -7,17 +7,21 @@ import { auditService } from "@/services/auditService";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { todayInClinic } from "@/features/consultation-fee/rules/fee-rules";
 import { fromPaise, rateInRange, toPaise } from "@/features/billing/rules/bill-rules";
+import { pageInfo } from "@/lib/pagination";
 import { discountOf } from "@/features/ip-room-rent/rules/rent-rules";
 import * as doctorRepository from "@/features/doctor/repositories/doctorRepository";
 import * as procedureRepository from "@/features/procedure/repositories/procedureRepository";
 import { numberingService } from "@/features/numbering-series/services/numberingService";
 import * as ipServiceRepository from "@/features/ip-service/repositories/ipServiceRepository";
 import { batchTotals, rowLine, rowTime } from "@/features/ip-service/rules/service-batch-rules";
-import { feeService } from "@/features/consultation-fee/services/feeService";
 import { DIRECT_FEES, DIRECT_LINE } from "@/features/ip-visit/constants/visit-constants";
+import { SURGERY_CHARGES, SURGERY_GROUP } from "@/features/ip-surgery/constants/surgery-constants";
+import * as surgeryRepository from "@/features/ip-surgery/repositories/surgeryRepository";
+import { enterSurgerySchema } from "@/features/ip-surgery/validations/surgery-validation";
 import { clinicDate } from "@/features/ip-visit/rules/visit-rules";
 import { visitSchema } from "@/features/ip-visit/validations/visit-validation";
-import { batchSchema, cancelSchema, discountSchema, entrySchema, orderSchema, settingsSchema } from "@/features/ip-service/validations/service-validation";
+import { batchSchema, cancelSchema, discountSchema, entrySchema, orderSchema, } from "@/features/ip-service/validations/service-validation";
+import { chargeable } from "@/features/ip-discharge-entry/services/chargeable";
 
 // The one owner of IP service orders and service entries. A service is ordered by a doctor or a department and entered when it is performed (or entered
 // directly, when the hospital allows that); the entry is the charge IP billing reads. Rates follow the Procedure master: a line's rate stays between the
@@ -74,31 +78,18 @@ async function performIn(actor, conn, admission, row, { performedAt, batchId = n
 // A refusal of a grid row says which row it is ("Row 3: ...") and keeps the status and code of the refusal.
 const rowError = (index, error) => (error instanceof AppError ? new AppError(`Row ${index + 1}: ${error.message}`, { code: error.code, status: error.status }) : error);
 
-const allowDirectOf = async (campusId) => (await ipServiceRepository.getSettings(campusId))?.allowDirect ?? true;
 
-// What the Consultation fee master says a direct fee is for this doctor and patient today; null when no fee is set (the desk types the amount).
-async function masterFee(actor, conn, admission, feeType, doctorId) {
-  const categoryId = await ipServiceRepository.getPatientCategory(admission.id, conn);
-  try {
-    return (await feeService.quote(conn, { campusId: actor.activeCampusId, feeType, doctorId, categoryId, onDate: todayInClinic() })).amount;
-  } catch (error) {
-    if (error instanceof AppError) return null;
-    throw error;
-  }
-}
-
-// The line of a direct consultation fee: no procedure, no rate limits. The audit keeps the master's amount beside the amount charged.
+// The line of a consultation charge: no procedure, no rate limits; the amount is the one typed.
 async function directFeeIn(actor, conn, admission, data, { performedAt, batchId, discount }) {
   const fee = DIRECT_FEES[data.directFee];
   const amount = data.rate;
   const discountAmount = discount?.amount ?? "0.00";
   const netAmount = fromPaise(toPaise(amount) - toPaise(discountAmount));
-  const masterAmount = await masterFee(actor, conn, admission, fee.feeType, data.doctorId);
   const id = await ipServiceRepository.insertEntry(
     { campusId: actor.activeCampusId, admissionId: admission.id, orderId: null, batchId, performedAt: toDatetime(performedAt), procedureId: null, procedureCode: DIRECT_LINE.code, procedureName: fee.name, groupName: DIRECT_LINE.group, categoryName: DIRECT_LINE.category, departmentId: null, doctorId: data.doctorId, quantity: 1, rate: data.rate, amount, discountAmount, discountReason: discount?.reason ?? null, netAmount, performedBy: null, remarks: null, createdBy: actor.id },
     conn,
   );
-  await audit(actor, conn, { eventType: "IP_SERVICE_ENTERED", entityId: id, summary: `Service ${DIRECT_LINE.code} entered for ${admission.ipNo}`, newValues: { admissionId: admission.id, batchId, procedureId: null, quantity: 1, amount, discountAmount, masterAmount } });
+  await audit(actor, conn, { eventType: "IP_SERVICE_ENTERED", entityId: id, summary: `Service ${DIRECT_LINE.code} entered for ${admission.ipNo}`, newValues: { admissionId: admission.id, batchId, procedureId: null, quantity: 1, amount, discountAmount } });
   return { id, amount, discountAmount, netAmount };
 }
 
@@ -110,22 +101,75 @@ async function cancelIn(actor, conn, entry, reason) {
   return { admissionId: entry.admissionId };
 }
 
+const LIST_PAGE_SIZE = 25;
+const LIST_MAX_DAYS = 31;
+const isDay = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+// Cancels the standing lines of one numbered entry, inside the caller's transaction (used by Delete and by Edit). Refused for a doctor visit (Visit entry
+// owns it) and for an entry that is already cancelled. Returns the lines as they stood.
+async function cancelBatchIn(actor, conn, admission, batchId, reason) {
+  const batch = await ipServiceRepository.getBatch(batchId, conn);
+  if (!batch || batch.campusId !== Number(actor.activeCampusId) || batch.admissionId !== admission.id) throw errors.validation("Service entry not found.");
+  const lines = (await ipServiceRepository.listEntriesOfBatch(batch.id, conn)).filter((l) => l.status === "ACTIVE");
+  if (lines.length === 0) throw errors.validation("This entry is already cancelled.");
+  for (const line of lines) {
+    if (line.surgeryId) throw errors.validation("This entry is a surgery: cancel it on Surgery entry.");
+    if (line.procedureId === null || (await ipServiceRepository.isVisitProcedure(actor.activeCampusId, line.procedureId, conn))) throw errors.validation("This entry is a doctor visit: change it on Visit entry.");
+    const locked = await ipServiceRepository.getEntryForUpdate(line.id, conn);
+    await cancelIn(actor, conn, locked, reason);
+  }
+  return { batch, lines };
+}
+
 export const ipServiceService = {
-  // The IP service desk: what is ordered and waiting, and the admissions that stand with the services charged so far.
-  async overview(actor) {
+  // The numbered entries by date (clinic days, at most 31), paged. A bad or missing date means today.
+  async entries(actor, { from, to, page } = {}) {
     await requirePermission(actor, "IP.SERVICE.VIEW");
-    const [pending, admissions, allowDirect] = await Promise.all([ipServiceRepository.listPendingOrders(actor.activeCampusId), ipServiceRepository.listStandingWithServices(actor.activeCampusId), allowDirectOf(actor.activeCampusId)]);
-    return { pending, admissions, allowDirect, canSetPolicy: hasPermission(actor, "IP.SERVICE.POLICY.EDIT"), canPerform: hasPermission(actor, "IP.SERVICE.ADD") };
+    const today = todayInClinic();
+    let end = isDay(to) ? to : today;
+    let start = isDay(from) ? from : end;
+    if (start > end) [start, end] = [end, start];
+    const earliest = new Date(Date.parse(end) - (LIST_MAX_DAYS - 1) * 86400000).toISOString().slice(0, 10);
+    if (start < earliest) start = earliest;
+    const total = await ipServiceRepository.countEntryBatches(actor.activeCampusId, { from: start, to: end });
+    const info = pageInfo({ page: Number(page) || 1, pageSize: LIST_PAGE_SIZE, total });
+    const rows = await ipServiceRepository.listEntryBatches(actor.activeCampusId, { from: start, to: end, limit: LIST_PAGE_SIZE, offset: (info.page - 1) * LIST_PAGE_SIZE });
+    const canCancel = hasPermission(actor, "IP.SERVICE.CANCEL.ADD");
+    return { rows, total, page: info.page, pageSize: LIST_PAGE_SIZE, from: start, to: end, today, rights: { add: hasPermission(actor, "IP.SERVICE.ADD"), edit: canCancel && hasPermission(actor, "IP.SERVICE.ADD"), cancel: canCancel } };
   },
 
-  async updateSettings(actor, input) {
-    await requirePermission(actor, "IP.SERVICE.POLICY.EDIT");
-    const data = settingsSchema.parse(input);
+  // The Edit dialog of the list: the entry's lines and what the grid needs to change them.
+  async entryForEdit(actor, batchId) {
+    await requirePermission(actor, "IP.SERVICE.CANCEL.ADD");
+    await requirePermission(actor, "IP.SERVICE.ADD");
+    const header = await ipServiceRepository.getBatch(Number(batchId));
+    if (!header || header.campusId !== Number(actor.activeCampusId)) throw errors.validation("Service entry not found.");
+    const data = await this.forAdmission(actor, header.admissionId);
+    if (!data.rights.perform) throw errors.validation("The patient is no longer admitted: this entry cannot be edited.");
+    const batch = data.batches.find((b) => b.id === header.id);
+    if (!batch || !batch.lines.some((l) => l.status === "ACTIVE")) throw errors.validation("This entry cannot be edited: it is cancelled or too old to open.");
+    const { admission, pickers, rights, consultantDoctorId, orders, today } = data;
+    return { admission, pickers, rights, consultantDoctorId, orders, today, batch };
+  },
+
+  // The admission list dialog: the admissions that stand, searched.
+  async searchAdmissions(actor, text) {
+    await requirePermission(actor, "IP.SERVICE.VIEW");
+    return ipServiceRepository.searchStanding(actor.activeCampusId, String(text ?? "").trim().slice(0, 60));
+  },
+
+  // Delete in the list: every standing line of the entry is cancelled with one reason. Nothing is removed from the record.
+  async cancelBatch(actor, batchId, input) {
+    await requirePermission(actor, "IP.SERVICE.CANCEL.ADD");
+    const data = cancelSchema.parse(input);
+    const header = await ipServiceRepository.getBatch(Number(batchId));
+    if (!header || header.campusId !== Number(actor.activeCampusId)) throw errors.validation("Service entry not found.");
+    const admission = await loadAdmission(actor, header.admissionId);
+    if (!(await chargeable(admission))) throw errors.validation("The patient is no longer admitted: this entry cannot be deleted here.");
     return withTransaction(async (conn) => {
-      const before = (await ipServiceRepository.getSettings(actor.activeCampusId, conn))?.allowDirect ?? true;
-      await ipServiceRepository.upsertSettings(actor.activeCampusId, { allowDirect: data.allowDirect, userId: actor.id }, conn);
-      await audit(actor, conn, { eventType: "IP_SERVICE_POLICY_CHANGED", entityType: "ip_service_settings", entityId: actor.activeCampusId, summary: `Direct service entry ${data.allowDirect ? "allowed" : "stopped"}`, oldValues: { allowDirect: before }, newValues: data });
-      return { ok: true };
+      const { batch, lines } = await cancelBatchIn(actor, conn, admission, header.id, data.reason);
+      await audit(actor, conn, { eventType: "IP_SERVICE_BATCH_CANCELLED", entityType: "ip_service_batches", entityId: batch.id, summary: `Service entry ${batch.serviceNo} cancelled for ${admission.ipNo}`, newValues: { admissionId: admission.id, serviceNo: batch.serviceNo, lines: lines.length, reason: data.reason } });
+      return { admissionId: admission.id, serviceNo: batch.serviceNo };
     });
   },
 
@@ -137,15 +181,26 @@ export const ipServiceService = {
     if (!number) return { found: false };
     const match = await ipServiceRepository.findStandingByNumber(actor.activeCampusId, number);
     if (!match) return { found: false };
-    return { found: true, patient: { name: match.patientName, uhid: match.uhid, ipNo: match.ipNo }, data: await ipServiceService.forAdmission(actor, match.id) };
+    const [data, card] = await Promise.all([ipServiceService.forAdmission(actor, match.id), ipServiceRepository.getAdmissionCard(match.id)]);
+    return { found: true, patient: { name: match.patientName, uhid: match.uhid, ipNo: match.ipNo }, data, card };
+  },
+
+  // The surgery screen opened by the patient number (IP no or UHID).
+  async surgeriesByNumber(actor, rawNumber) {
+    await requirePermission(actor, "IP.SERVICE.VIEW");
+    const number = String(rawNumber ?? "").trim().toUpperCase().slice(0, 30);
+    const match = number ? await ipServiceRepository.findStandingByNumber(actor.activeCampusId, number) : null;
+    if (!match) return { found: false };
+    const [data, card] = await Promise.all([ipServiceService.surgeries(actor, match.id), ipServiceRepository.getAdmissionCard(match.id)]);
+    return { found: true, data, card };
   },
 
   // One admission: its orders, its services with the totals, what the user may do, and the pickers of the forms.
   async forAdmission(actor, admissionId) {
     await requirePermission(actor, "IP.SERVICE.VIEW");
     const admission = await loadAdmission(actor, admissionId);
-    const [orders, entries, allowDirect, headers] = await Promise.all([ipServiceRepository.listOrders(admission.id), ipServiceRepository.listEntries(admission.id), allowDirectOf(actor.activeCampusId), ipServiceRepository.listBatches(admission.id)]);
-    const standing = admission.status === "ADMITTED";
+    const [orders, entries, headers] = await Promise.all([ipServiceRepository.listOrders(admission.id), ipServiceRepository.listEntries(admission.id), ipServiceRepository.listBatches(admission.id)]);
+    const standing = (await chargeable(admission));
     const canOrder = standing && hasPermission(actor, "IP.SERVICE.ORDER.ADD");
     const canPerform = standing && hasPermission(actor, "IP.SERVICE.ADD");
     const active = entries.filter((e) => e.status === "ACTIVE");
@@ -163,8 +218,7 @@ export const ipServiceService = {
       }),
       earlierLines: entries.filter((e) => e.batchId === null),
       totals: { gross: sum("amount"), discount: sum("discountAmount"), net: sum("netAmount") },
-      allowDirect,
-      rights: { order: canOrder, perform: canPerform, direct: canPerform && allowDirect, discount: hasPermission(actor, "IP.SERVICE.EDIT"), cancel: hasPermission(actor, "IP.SERVICE.CANCEL.ADD"), print: hasPermission(actor, "IP.SERVICE.PRINT") },
+      rights: { order: canOrder, perform: canPerform, discount: hasPermission(actor, "IP.SERVICE.EDIT"), cancel: hasPermission(actor, "IP.SERVICE.CANCEL.ADD"), print: hasPermission(actor, "IP.SERVICE.PRINT") },
       pickers,
       today: todayInClinic(),
     };
@@ -189,7 +243,7 @@ export const ipServiceService = {
     await requirePermission(actor, "IP.SERVICE.ORDER.ADD");
     const data = orderSchema.parse(input);
     const admission = await loadAdmission(actor, data.admissionId);
-    if (admission.status !== "ADMITTED") throw errors.validation("A service can only be ordered for an admission that stands.");
+    if (!(await chargeable(admission))) throw errors.validation("A service can only be ordered for an admission that stands.");
     const procedure = await loadProcedure(actor, data.procedureId);
     const doctorId = await doctorRepository.findByUserId(actor.id);
     return withTransaction(async (conn) => {
@@ -211,13 +265,12 @@ export const ipServiceService = {
     });
   },
 
-  // A service performed: from a doctor's order, or directly (when the hospital allows that). The rate must stay between the service's lowest and highest.
+  // A service performed, directly or against an order. The rate must stay between the service's lowest and highest.
   async perform(actor, input) {
     await requirePermission(actor, "IP.SERVICE.ADD");
     const data = entrySchema.parse(input);
     const admission = await loadAdmission(actor, data.admissionId);
-    if (admission.status !== "ADMITTED") throw errors.validation("A service can only be entered for an admission that stands.");
-    if (data.orderId === null && !(await allowDirectOf(actor.activeCampusId))) throw errors.validation("Services can only be entered from a doctor's order. Pick the order, or ask for direct entry to be allowed.");
+    if (!(await chargeable(admission))) throw errors.validation("A service can only be entered for an admission that stands.");
 
     const time = rowTime({ performedDate: data.performedDate, performedTime: data.performedTime, admittedAt: admission.admittedAt });
     if (time.error) throw errors.validation(time.error);
@@ -244,16 +297,15 @@ export const ipServiceService = {
     }
     const data = parsed.data;
     if (data.rows.some((r) => r.discountPercent !== null)) await requirePermission(actor, "IP.SERVICE.EDIT");
+    if (data.replace) await requirePermission(actor, "IP.SERVICE.CANCEL.ADD");
     const admission = await loadAdmission(actor, Number(admissionId));
-    if (admission.status !== "ADMITTED") throw errors.validation("A service can only be entered for an admission that stands.");
-    const allowDirect = await allowDirectOf(actor.activeCampusId);
+    if (!(await chargeable(admission))) throw errors.validation("A service can only be entered for an admission that stands.");
     const [departments, doctorList] = await Promise.all([ipServiceRepository.listDepartments(actor.activeCampusId), doctorRepository.listDoctors(actor.activeCampusId, { activeOnly: true })]);
     const now = new Date();
     const entry = rowTime({ entryDate: data.entryDate, entryTime: data.entryTime, now, admittedAt: admission.admittedAt });
     if (entry.error) throw errors.validation(`Entry date: ${entry.error}`);
     const lines = data.rows.map((row, i) => {
       const fail = (message) => errors.validation(`Row ${i + 1}: ${message}`);
-      if (row.orderId === null && !allowDirect) throw fail("Services can only be entered from a doctor's order. Pick the order, or ask for direct entry to be allowed.");
       if (row.departmentId !== null && !departments.some((d) => d.id === row.departmentId)) throw fail("Choose an active department of this campus.");
       if (row.doctorId !== null && !doctorList.some((d) => d.id === row.doctorId)) throw fail("Choose an active doctor of this campus.");
       const time = rowTime({ entryDate: data.entryDate, entryTime: data.entryTime, performedDate: row.performedDate, performedTime: row.performedTime, now, admittedAt: admission.admittedAt });
@@ -264,6 +316,13 @@ export const ipServiceService = {
 
     try {
       return await withTransaction(async (conn) => {
+        // An edit cancels the old entry first (its orders wait again), in this same transaction: a refused row keeps the old entry as it was.
+        let replaced = null;
+        if (data.replace) {
+          replaced = await cancelBatchIn(actor, conn, admission, data.replace.batchId, data.replace.reason);
+          // A discount on the old entry is a right of its own: saving it again without that right would drop it silently.
+          if (replaced.lines.some((l) => toPaise(l.discountAmount) > 0)) await requirePermission(actor, "IP.SERVICE.EDIT");
+        }
         const { formatted } = await numberingService.issue(conn, { campusId: actor.activeCampusId, documentType: "IP_SERVICE" });
         const batchId = await ipServiceRepository.insertBatch({ campusId: actor.activeCampusId, admissionId: admission.id, serviceNo: formatted, entryAt: toDatetime(entry.at), requestId: data.requestId, createdBy: actor.id }, conn);
         const done = [];
@@ -275,7 +334,7 @@ export const ipServiceService = {
           }
         }
         const totals = batchTotals(done.map((d) => ({ amount: d.amount, discountAmount: d.discountAmount, netAmount: d.netAmount })));
-        await audit(actor, conn, { eventType: "IP_SERVICE_BATCH_ENTERED", entityType: "ip_service_batches", entityId: batchId, summary: `Service entry ${formatted} saved for ${admission.ipNo} (${done.length} line${done.length === 1 ? "" : "s"})`, newValues: { admissionId: admission.id, serviceNo: formatted, lines: done.length, net: totals.net } });
+        await audit(actor, conn, { eventType: "IP_SERVICE_BATCH_ENTERED", entityType: "ip_service_batches", entityId: batchId, summary: `Service entry ${formatted} saved for ${admission.ipNo} (${done.length} line${done.length === 1 ? "" : "s"})`, newValues: { admissionId: admission.id, serviceNo: formatted, lines: done.length, net: totals.net, ...(replaced ? { replaces: replaced.batch.serviceNo, reason: data.replace.reason } : {}) } });
         return { id: batchId, serviceNo: formatted, lineIds: done.map((d) => d.id), totals };
       });
     } catch (error) {
@@ -308,7 +367,7 @@ export const ipServiceService = {
   },
 
   // A doctor visit: one line under its own Service #, of a visit type (a procedure of a visit category, inside its rate limits) or a direct consultation fee.
-  // A visit follows no order, so the direct-entry policy does not apply. One visit per doctor, per type, per clinic day (the direct fees count as one type).
+  // One visit per doctor, per type, per clinic day (the direct fees count as one type).
   async enterVisit(actor, admissionId, input) {
     await requirePermission(actor, "IP.VISIT.ADD");
     const parsed = visitSchema.safeParse(input);
@@ -316,7 +375,7 @@ export const ipServiceService = {
     const data = parsed.data;
     if (data.discountPercent !== null) await requirePermission(actor, "IP.SERVICE.EDIT");
     const admission = await loadAdmission(actor, Number(admissionId));
-    if (admission.status !== "ADMITTED") throw errors.validation("A visit can only be entered for an admission that stands.");
+    if (!(await chargeable(admission))) throw errors.validation("A visit can only be entered for an admission that stands.");
     const doctor = (await doctorRepository.listDoctors(actor.activeCampusId, { activeOnly: true })).find((d) => d.id === data.doctorId);
     if (!doctor) throw errors.validation("Choose an active doctor of this campus.");
     const time = rowTime({ performedDate: data.performedDate, performedTime: data.performedTime, admittedAt: admission.admittedAt });
@@ -346,6 +405,104 @@ export const ipServiceService = {
     }
   },
 
+  // The surgeries of one admission, one row per Service # with its four charges, and what the form needs.
+  async surgeries(actor, admissionId) {
+    await requirePermission(actor, "IP.SERVICE.VIEW");
+    const admission = await loadAdmission(actor, Number(admissionId));
+    const standing = (await chargeable(admission));
+    const add = standing && hasPermission(actor, "IP.SERVICE.ADD");
+    const [entries, headers, masters, doctorList] = await Promise.all([
+      ipServiceRepository.listEntries(admission.id),
+      ipServiceRepository.listBatches(admission.id),
+      add ? surgeryRepository.listSurgeries(actor.activeCampusId, { activeOnly: true }) : [],
+      add ? doctorRepository.listDoctors(actor.activeCampusId, { activeOnly: true }) : [],
+    ]);
+    const rows = headers.flatMap((header) => {
+      const lines = entries.filter((e) => e.batchId === header.id && e.surgeryId);
+      if (lines.length === 0) return [];
+      const active = lines.filter((l) => l.status === "ACTIVE");
+      const shown = active.length > 0 ? active : lines;
+      const anaesthesia = (l) => l.categoryName === "Anaesthesia fee";
+      return [{
+        id: header.id,
+        serviceNo: header.serviceNo,
+        performedAt: lines[0].performedAt,
+        name: lines[0].procedureName.replace(/: [^:]*$/, ""),
+        surgeonName: lines.find((l) => !anaesthesia(l))?.doctorName ?? null,
+        anaesthetistName: lines.find(anaesthesia)?.doctorName ?? null,
+        charges: Object.fromEntries(SURGERY_CHARGES.map((c) => [c.key, shown.find((l) => l.categoryName === c.label)?.netAmount ?? null])),
+        total: fromPaise(shown.reduce((t, l) => t + toPaise(l.netAmount), 0)),
+        cancelled: active.length === 0,
+      }];
+    });
+    return {
+      admission: { id: admission.id, ipNo: admission.ipNo },
+      surgeries: rows,
+      total: fromPaise(rows.filter((r) => !r.cancelled).reduce((t, r) => t + toPaise(r.total), 0)),
+      rights: { add, cancel: standing && hasPermission(actor, "IP.SERVICE.CANCEL.ADD") },
+      masters,
+      doctors: doctorList.map((d) => ({ id: d.id, name: d.fullName })),
+      today: todayInClinic(),
+    };
+  },
+
+  // A surgery done: one service line for each charge above 0, under one Service #. The amounts are the ones agreed for this patient.
+  async enterSurgery(actor, admissionId, input) {
+    await requirePermission(actor, "IP.SERVICE.ADD");
+    const parsed = enterSurgerySchema.safeParse(input);
+    if (!parsed.success) throw errors.validation(parsed.error.issues[0].message);
+    const data = parsed.data;
+    const admission = await loadAdmission(actor, Number(admissionId));
+    if (!(await chargeable(admission))) throw errors.validation("A surgery can only be entered for an admission that stands.");
+    const surgery = await surgeryRepository.getSurgery(data.surgeryId);
+    if (!surgery || surgery.campusId !== Number(actor.activeCampusId) || !surgery.isActive) throw errors.validation("That surgery was not found or is no longer in use.");
+    const doctorList = await doctorRepository.listDoctors(actor.activeCampusId, { activeOnly: true });
+    const chosen = [data.surgeonId, data.anaesthetistId].filter((id) => id !== null);
+    if (chosen.some((id) => !doctorList.some((d) => d.id === id))) throw errors.validation("Choose an active doctor of this campus.");
+    const time = rowTime({ performedDate: data.performedDate, performedTime: data.performedTime, admittedAt: admission.admittedAt });
+    if (time.error) throw errors.validation(time.error);
+
+    try {
+      return await withTransaction(async (conn) => {
+        await ipServiceRepository.lockAdmission(admission.id, conn);
+        const { formatted } = await numberingService.issue(conn, { campusId: actor.activeCampusId, documentType: "IP_SERVICE" });
+        const batchId = await ipServiceRepository.insertBatch({ campusId: actor.activeCampusId, admissionId: admission.id, serviceNo: formatted, entryAt: toDatetime(time.at), requestId: data.requestId, createdBy: actor.id }, conn);
+        const charged = SURGERY_CHARGES.filter((c) => toPaise(data[c.key]) > 0);
+        for (const c of charged) {
+          const amount = fromPaise(toPaise(data[c.key]));
+          const doctorId = c.key === "anaesthesiaFee" ? data.anaesthetistId : data.surgeonId;
+          await ipServiceRepository.insertEntry(
+            { campusId: actor.activeCampusId, admissionId: admission.id, orderId: null, batchId, performedAt: toDatetime(time.at), procedureId: null, surgeryId: surgery.id, procedureCode: surgery.code, procedureName: `${surgery.name}: ${c.label}`.slice(0, 150), groupName: SURGERY_GROUP, categoryName: c.label, departmentId: null, doctorId, quantity: 1, rate: amount, amount, discountAmount: "0.00", discountReason: null, netAmount: amount, performedBy: null, remarks: null, createdBy: actor.id },
+            conn,
+          );
+        }
+        const total = fromPaise(charged.reduce((t, c) => t + toPaise(data[c.key]), 0));
+        await audit(actor, conn, { eventType: "IP_SURGERY_ENTERED", entityType: "ip_service_batches", entityId: batchId, summary: `Surgery ${surgery.code} entered for ${admission.ipNo}`, newValues: { admissionId: admission.id, serviceNo: formatted, surgeryId: surgery.id, surgeonId: data.surgeonId, anaesthetistId: data.anaesthetistId, total } });
+        return { id: batchId, serviceNo: formatted, total };
+      });
+    } catch (error) {
+      if (isDuplicateEntryError(error)) throw errors.conflict("This surgery was already saved.");
+      throw error;
+    }
+  },
+
+  // Cancels every standing charge of a surgery with one reason.
+  async cancelSurgery(actor, batchId, input) {
+    await requirePermission(actor, "IP.SERVICE.CANCEL.ADD");
+    const data = cancelSchema.parse(input);
+    const header = await ipServiceRepository.getBatch(Number(batchId));
+    if (!header || header.campusId !== Number(actor.activeCampusId)) throw errors.validation("Surgery not found.");
+    const admission = await loadAdmission(actor, header.admissionId);
+    if (!(await chargeable(admission))) throw errors.validation("The patient is no longer admitted: this surgery cannot be cancelled here.");
+    return withTransaction(async (conn) => {
+      const lines = (await ipServiceRepository.listEntriesOfBatch(header.id, conn)).filter((l) => l.status === "ACTIVE");
+      if (lines.length === 0 || lines.some((l) => !l.surgeryId)) throw errors.validation("This surgery is already cancelled.");
+      for (const line of lines) await cancelIn(actor, conn, await ipServiceRepository.getEntryForUpdate(line.id, conn), data.reason);
+      await audit(actor, conn, { eventType: "IP_SURGERY_CANCELLED", entityType: "ip_service_batches", entityId: header.id, summary: `Surgery ${header.serviceNo} cancelled for ${admission.ipNo}`, newValues: { admissionId: admission.id, serviceNo: header.serviceNo, lines: lines.length, reason: data.reason } });
+      return { admissionId: admission.id };
+    });
+  },
+
   // Cancels a doctor visit (with a reason). Only a visit line: any other service is cancelled with the service right.
   async cancelVisit(actor, entryId, input) {
     await requirePermission(actor, "IP.VISIT.CANCEL.ADD");
@@ -353,6 +510,7 @@ export const ipServiceService = {
     return withTransaction(async (conn) => {
       const entry = await ipServiceRepository.getEntryForUpdate(Number(entryId), conn);
       if (!entry || entry.campusId !== Number(actor.activeCampusId)) throw errors.validation("Visit not found.");
+      if (entry.surgeryId) throw errors.validation("This line is not a doctor visit.");
       if (entry.procedureId !== null && !(await ipServiceRepository.isVisitProcedure(actor.activeCampusId, entry.procedureId, conn))) throw errors.validation("This line is not a doctor visit.");
       return cancelIn(actor, conn, entry, data.reason);
     });

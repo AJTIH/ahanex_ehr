@@ -7,6 +7,7 @@ vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async ()
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
 vi.mock("@/features/consultation-fee/rules/fee-rules", () => ({ todayInClinic: vi.fn((now) => (now ? new Date(now.getTime() + 5.5 * 3600 * 1000).toISOString().slice(0, 10) : "2026-12-07")) }));
 vi.mock("@/features/ip-advance/repositories/ipAdvanceRepository", () => ({ findStandingByNumber: vi.fn(), findStandingById: vi.fn(), hasLiveDischarge: vi.fn() }));
+vi.mock("@/features/ip-inpatient/repositories/ipInpatientRepository", () => ({ listInpatients: vi.fn(async () => ({ rows: [{ admissionId: 1, ipNo: "IP000002" }], total: 1 })), listWardRooms: vi.fn(async () => []), listDoctorsWithInpatients: vi.fn(async () => []) }));
 vi.mock("@/features/ip-part-bill/repositories/ipPartBillRepository", () => ({ listSources: vi.fn(), listEntriesUpTo: vi.fn() }));
 
 const advanceRepo = await import("@/features/ip-advance/repositories/ipAdvanceRepository");
@@ -102,5 +103,13 @@ describe("forPrint", () => {
     advanceRepo.hasLiveDischarge.mockResolvedValue(true);
     await expect(ipPartBillService.forPrint(desk, 70, undefined)).rejects.toMatchObject({ status: 409, code: "IP_PART_BILL_DISCHARGING" });
     expect(repo.listSources).not.toHaveBeenCalled();
+  });
+});
+
+authorizationCases({ name: "ipPartBillService.admitted", right: "IP.PARTBILL.VIEW", call: (a) => ipPartBillService.admitted(a, {}), untouched: () => {} });
+
+describe("admitted", () => {
+  it("lists the admitted patients of the campus, 25 a page", async () => {
+    await expect(ipPartBillService.admitted(desk, { q: "IP0" })).resolves.toMatchObject({ total: 1, page: 1, pageSize: 25 });
   });
 });

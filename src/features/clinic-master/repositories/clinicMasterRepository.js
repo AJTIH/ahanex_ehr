@@ -7,6 +7,7 @@ const LIST_LIMIT = 1000; // bounded list (rule 16)
 // A master with a `department` link also returns the department's id and name.
 const columns = (master) =>
   `m.id, m.campus_id, m.code, m.name, ${master.flag ? `m.${master.flag.column}` : "0"} AS flag, m.is_active` +
+  (master.choice ? `, m.${master.choice.column} AS choice` : "") +
   (master.amount ? `, m.${master.amount.column} AS amount` : "") +
   (master.department ? `, m.${master.department.column} AS department_id, dp.name AS department_name` : "") +
   (master.speciality ? `, m.${master.speciality.column} AS speciality_id, sp.name AS speciality_name` : "");
@@ -44,6 +45,10 @@ export async function insertRow(master, d, conn = db) {
     names.push(master.flag.column);
     values.push(d.flag ? 1 : 0);
   }
+  if (master.choice) {
+    names.push(master.choice.column, master.choice.syncColumn);
+    values.push(d.choice, d.choice === master.choice.syncValue ? 1 : 0);
+  }
   if (master.department) {
     names.push(master.department.column);
     values.push(d.departmentId ?? null);
@@ -68,6 +73,10 @@ export async function updateRow(master, id, d, conn = db) {
   if (master.flag) {
     sets.push(`${master.flag.column} = ?`);
     values.push(d.flag ? 1 : 0);
+  }
+  if (master.choice) {
+    sets.push(`${master.choice.column} = ?`, `${master.choice.syncColumn} = ?`);
+    values.push(d.choice, d.choice === master.choice.syncValue ? 1 : 0);
   }
   if (master.department) {
     sets.push(`${master.department.column} = ?`);

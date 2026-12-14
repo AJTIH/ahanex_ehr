@@ -1,6 +1,6 @@
 import { forbidden, notFound } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { CalendarDays, ClipboardCheck, Hash, ShieldAlert, Stethoscope } from "lucide-react";
+import { CalendarDays, ClipboardCheck, Hash, Stethoscope } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { requirePagePermission, requireUser } from "@/lib/auth";
@@ -10,6 +10,10 @@ import { assessmentService } from "@/features/assessment/services/assessmentServ
 import { AssessmentForm } from "../components/assessment-form";
 import { KnownAllergyAlert } from "../components/known-allergy-alert";
 import { AssessmentSectionNav } from "../components/assessment-section-nav";
+import { AssessmentLiveProvider } from "../components/assessment-live";
+import { AssessmentLiveCard } from "../components/assessment-live-card";
+import { AssessmentBannerChips } from "../components/assessment-banner-chips";
+import { liveFromAssessment } from "../rules/assessment-live";
 import { ageBand, allergyBrief, pregnancyEligible } from "../rules/assessment-rules";
 
 export const metadata = { title: "Initial assessment — Ahanex" };
@@ -20,7 +24,7 @@ const dmy = (iso) => iso.split("-").reverse().join("/");
 // One fact of the patient card: an icon and the text (the label is for screen readers only).
 function Line({ icon: Icon, label, children }) {
   return (
-    <li className="flex items-start gap-2.5">
+    <li className="flex items-center gap-2">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className="min-w-0">
         <span className="sr-only">{label}: </span>
@@ -56,9 +60,48 @@ export default async function AssessmentRecordPage({ params }) {
   const formAsksAllergies = record.canEdit && !assessment?.allergyVerifiedBy && (brief.state === "NOT_VERIFIED" || Boolean(knownAllergies));
 
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem] [--border:var(--sidebar-border)] [--input:var(--sidebar-border)] **:data-[slot=card]:ring-(--sidebar-border)">
+    <AssessmentLiveProvider initial={liveFromAssessment(assessment, { band: ageBand(age), showPregnancy })}>
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[12rem_minmax(0,1fr)_19rem] [--border:var(--sidebar-border)] [--input:var(--sidebar-border)] **:data-[slot=card]:ring-(--sidebar-border)">
       {!formAsksAllergies && <KnownAllergyAlert allergies={knownAllergies} />}
+      <div className="hidden xl:block">
+        <div className="sticky top-0"><AssessmentSectionNav showPregnancy={showPregnancy} vertical /></div>
+      </div>
       <div className="flex min-w-0 flex-col gap-3">
+        {/* Fixed at the top of the column while the page scrolls: who the patient is, the visit and what needs watching. */}
+        <div className="sticky top-0 z-20 flex flex-col gap-1">
+          <Card size="sm">
+            <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Avatar className="size-12">
+                {patient.photoFileName && <AvatarImage src={`/api/patients/${patient.id}/photo?v=${encodeURIComponent(patient.photoFileName)}`} alt="Patient photo" />}
+                <AvatarFallback className="bg-primary/10 text-primary">{initials(patient.fullName)}</AvatarFallback>
+              </Avatar>
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate text-base font-semibold">{patient.fullName}</span>
+                <span className="text-xs text-muted-foreground">
+                  <span className="font-mono">{patient.uhid}</span> · {ageSexText(patient)}
+                </span>
+              </div>
+              <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                <Line icon={Hash} label="Visit">
+                  <span className="font-mono font-medium">{visit.visitNo}</span>
+                  <Badge variant="outline" className="ml-2 border-transparent bg-primary/10 text-primary">{visit.visitType === "NEW" ? "New" : "Revisit"}</Badge>
+                </Line>
+                <Line icon={CalendarDays} label="Visit date">
+                  {dmy(visit.visitDate)} · {visit.sessionName} · {visit.tokenNo ? `Token ${visit.tokenNo}` : visit.slotStart}
+                </Line>
+                <Line icon={Stethoscope} label="Doctor">{visit.doctorName}</Line>
+                <Line icon={ClipboardCheck} label="Assessed by">
+                  {assessment?.createdByName ?? actor.displayName}
+                  <span className="ml-1 text-xs text-muted-foreground">{assessment ? formatDateTime(assessment.startedAt) : "(time recorded at the first save)"}</span>
+                </Line>
+              </ul>
+              <div className="ml-auto flex flex-wrap items-center gap-1.5">
+                <AssessmentBannerChips />
+              </div>
+            </CardContent>
+          </Card>
+          <div className="xl:hidden"><AssessmentSectionNav showPregnancy={showPregnancy} /></div>
+        </div>
         <AssessmentForm
           key={`${visit.id}-${assessment?.updatedAt ?? "new"}`}
           assessment={assessment}
@@ -73,62 +116,11 @@ export default async function AssessmentRecordPage({ params }) {
           readOnlyReason={record.readOnlyReason}
         />
       </div>
-      <aside className="max-lg:order-first lg:sticky lg:top-0 lg:h-[calc(100svh-5rem)] lg:self-start">
-        {/* Fixed beside the form: it does not scroll with the page, and scrolls inside itself only if the window is too short for it. */}
-        <Card size="sm" className="h-full">
-          <CardContent className="flex flex-col gap-3 overflow-y-auto">
-            <div
-              role="status"
-              className={`rounded-md border px-3 py-2 text-sm ${brief.state === "PRESENT" ? "border-destructive/50 dark:border-stone-100/50 bg-destructive/10 text-destructive dark:text-stone-100" : brief.state === "NONE" ? "border-chart-2/50 bg-chart-2/10 text-chart-2" : "border-chart-3/50 bg-chart-3/10 text-chart-3"}`}
-            >
-              <span className="flex items-center gap-1.5 font-semibold">
-                <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
-                {brief.state === "PRESENT" ? "Allergies" : brief.state === "NONE" ? "No known allergies" : "Allergy status not recorded"}
-              </span>
-              {brief.state !== "PRESENT" && knownAllergies && (
-                <ul className="mt-1 flex flex-col gap-0.5 font-medium text-destructive dark:text-stone-100">
-                  <li className="text-xs uppercase">Recorded earlier</li>
-                  {knownAllergies.lines.map((line) => <li key={line}>{line}</li>)}
-                  {knownAllergies.reaction && <li className="text-xs font-normal">{knownAllergies.reaction}</li>}
-                </ul>
-              )}
-              {brief.state === "PRESENT" && (
-                <ul className="mt-1 flex flex-col gap-0.5">
-                  {brief.lines.map((line) => <li key={line}>{line}</li>)}
-                  {brief.reaction && <li className="text-xs opacity-90">{brief.reaction}</li>}
-                </ul>
-              )}
-            </div>
-            <div className="flex items-center gap-3">
-              <Avatar className="size-16">
-                {patient.photoFileName && <AvatarImage src={`/api/patients/${patient.id}/photo?v=${encodeURIComponent(patient.photoFileName)}`} alt="Patient photo" />}
-                <AvatarFallback className="bg-primary/10 text-lg text-primary">{initials(patient.fullName)}</AvatarFallback>
-              </Avatar>
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">{patient.fullName}</span>
-                <span className="font-mono text-xs text-muted-foreground">{patient.uhid}</span>
-                <span className="text-xs text-muted-foreground">{ageSexText(patient)}</span>
-              </div>
-            </div>
-            <ul className="flex flex-col gap-2 text-sm">
-              <Line icon={Hash} label="Visit">
-                <span className="font-mono font-medium">{visit.visitNo}</span>
-                <Badge variant="outline" className="ml-2 border-transparent bg-primary/10 text-primary">{visit.visitType === "NEW" ? "New" : "Revisit"}</Badge>
-              </Line>
-              <Line icon={CalendarDays} label="Visit date">
-                {dmy(visit.visitDate)} · {visit.sessionName} · {visit.tokenNo ? `Token ${visit.tokenNo}` : visit.slotStart}
-              </Line>
-              <Line icon={Stethoscope} label="Doctor">{visit.doctorName}</Line>
-              <Line icon={ClipboardCheck} label="Assessed by">
-                {assessment?.createdByName ?? actor.displayName}
-                <span className="block text-xs text-muted-foreground">{assessment ? formatDateTime(assessment.startedAt) : "Assessment time is recorded at the first save"}</span>
-              </Line>
-            </ul>
-            <p className="text-xs text-muted-foreground">Vital alerts use {age === null ? "adult limits (age not recorded)" : ageBand(age) === "child" ? "child limits" : "adult limits"}.</p>
-            <AssessmentSectionNav showPregnancy={showPregnancy} />
-          </CardContent>
-        </Card>
+      <aside className="no-scrollbar flex flex-col gap-3 max-lg:order-first lg:sticky lg:top-0 lg:max-h-[calc(100svh-5rem)] lg:self-start lg:overflow-y-auto">
+        <AssessmentLiveCard earlier={brief.state !== "PRESENT" ? knownAllergies : null} />
+        <p className="px-1 text-xs text-muted-foreground">Vital alerts use {age === null ? "adult limits (age not recorded)" : ageBand(age) === "child" ? "child limits" : "adult limits"}.</p>
       </aside>
     </div>
+    </AssessmentLiveProvider>
   );
 }

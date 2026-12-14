@@ -58,7 +58,7 @@ describe("FeeForm", () => {
     await user.type(screen.getByLabelText(/Amount/), "300");
     await user.click(screen.getByRole("button", { name: "Set fee" }));
     await waitFor(() => expect(setFeeAction).toHaveBeenCalledWith({ feeType: "CONSULTATION_NEW", doctorId: null, categoryId: null, amount: "300", effectiveFrom: "2026-12-01" }));
-    expect(push).toHaveBeenCalledWith("/clinic/masters/fees?type=CONSULTATION_NEW");
+    expect(push).toHaveBeenCalledWith("/settings/clinic/fees?type=CONSULTATION_NEW");
     expect(notifySaved).toHaveBeenCalledWith({ entity: "fee", name: "New consultation", isEdit: false });
   });
 
@@ -95,10 +95,10 @@ describe("FeeForm", () => {
 describe("FeeTypeTabs", () => {
   it("links each fee type and marks the current one", () => {
     render(<FeeTypeTabs feeType="REGISTRATION" />);
-    expect(screen.getByRole("link", { name: "All" }).getAttribute("href")).toBe("/clinic/masters/fees");
-    expect(screen.getByRole("link", { name: "Registration" }).getAttribute("href")).toBe("/clinic/masters/fees?type=REGISTRATION");
+    expect(screen.getByRole("link", { name: "All" }).getAttribute("href")).toBe("/settings/clinic/fees");
+    expect(screen.getByRole("link", { name: "Registration" }).getAttribute("href")).toBe("/settings/clinic/fees?type=REGISTRATION");
     expect(screen.getByRole("link", { name: "Registration" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "New consultation" }).getAttribute("href")).toBe("/clinic/masters/fees?type=CONSULTATION_NEW");
+    expect(screen.getByRole("link", { name: "New consultation" }).getAttribute("href")).toBe("/settings/clinic/fees?type=CONSULTATION_NEW");
     expect(screen.getByRole("link", { name: "Revisit" })).toBeTruthy();
   });
 });

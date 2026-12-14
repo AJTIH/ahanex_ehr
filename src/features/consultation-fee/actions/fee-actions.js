@@ -7,7 +7,7 @@ import { feeService } from "@/features/consultation-fee/services/feeService";
 export async function setFeeAction(data) {
   return runAction(async (actor) => {
     const result = await feeService.set(actor, data);
-    revalidatePath("/clinic/masters/fees");
+    revalidatePath("/settings/clinic/fees");
     return result;
   });
 }

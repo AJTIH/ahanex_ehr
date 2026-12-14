@@ -1,4 +1,4 @@
-// The starting inventory lists: item categories and a few example items (doc/plan: basic inventory, 2026-11-29). The items are examples to
+// The starting inventory lists: GST rates, item categories and a few example items (doc/plan: basic inventory, 2026-11-29). The items are examples to
 // browse with: Clinic -> Masters -> Items changes them. No stock is seeded: stock only comes in through a purchase receipt, so the ledger is
 // always complete. Loaded by database/seed.js; idempotent: a row whose code already exists for the campus is left as it is.
 
@@ -20,7 +20,14 @@ export const ITEMS = [
   ["GLOVE", "Examination gloves (pair)", "CONSUM", "NOS", 100, 0],
 ];
 
+// The GST rates the campus starts with (the same five migration 0148 gives every campus that existed when it ran): active from 2017-07-01,
+// no end. The accountant adds or retires slabs in Clinic -> Masters -> GST rates.
+export const GST_RATES = ["0.00", "5.00", "12.00", "18.00", "28.00"];
+
 export async function seedInventoryMasters(conn, campusId) {
+  for (const rate of GST_RATES) {
+    await conn.execute("INSERT IGNORE INTO gst_rates (campus_id, rate, effective_from) VALUES (?, ?, '2017-07-01')", [campusId, rate]);
+  }
   for (const [code, name] of ITEM_CATEGORIES) {
     await conn.execute("INSERT IGNORE INTO item_categories (campus_id, code, name) VALUES (?, ?, ?)", [campusId, code, name]);
   }

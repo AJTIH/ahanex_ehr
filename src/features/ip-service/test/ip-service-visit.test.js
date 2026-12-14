@@ -36,7 +36,7 @@ const ALL = ["IP.VISIT.ADD", "IP.VISIT.CANCEL.ADD", "IP.SERVICE.EDIT"];
 const clerk = makeActor({ id: 90, permissions: ALL });
 const noDiscount = makeActor({ id: 91, permissions: ["IP.VISIT.ADD"] });
 const round = { id: 4, code: "ROUND", name: "Ward round", groupName: "Visits", categoryName: "IP visit fee", rate: "300.00", minAmount: "200.00", maxAmount: "400.00", isActive: true };
-const visit = (extra = {}) => ({ requestId: "3f1c9f0e-5b0a-4d5c-9a52-0e0c2f6a1b11", directFee: "REVISIT", doctorId: 7, rate: "250", ...extra });
+const visit = (extra = {}) => ({ requestId: "3f1c9f0e-5b0a-4d5c-9a52-0e0c2f6a1b11", directFee: "CHARGE", doctorId: 7, rate: "250", ...extra });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -52,21 +52,15 @@ beforeEach(() => {
 });
 
 authorizationCases({ name: "ipServiceService.enterVisit", right: "IP.VISIT.ADD", call: (a) => ipServiceService.enterVisit(a, 70, visit()), untouched: () => expect(repo.insertBatch).not.toHaveBeenCalled() });
-authorizationCases({ name: "ipServiceService.cancelVisit", right: "IP.VISIT.CANCEL.ADD", call: (a) => ipServiceService.cancelVisit(a, 21, { reason: "Wrong doctor" }), untouched: () => expect(repo.getEntryForUpdate).not.toHaveBeenCalled() });
+authorizationCases({ name: "ipServiceService.cancelVisit", right: "IP.VISIT.CANCEL.ADD", call: (a) => { repo.getEntryForUpdate.mockResolvedValue({ id: 21, campusId: 1, admissionId: 70, orderId: null, status: "ACTIVE", procedureId: null, surgeryId: null, amount: "300.00", netAmount: "300.00", discountAmount: "0.00" }); return ipServiceService.cancelVisit(a, 21, { reason: "Wrong doctor" }); }, untouched: () => expect(repo.getEntryForUpdate).not.toHaveBeenCalled() });
 
 describe("enterVisit", () => {
-  it("saves a direct fee with no procedure and keeps the master's amount in the audit", async () => {
+  it("saves a consultation charge with no procedure and does not ask the OP fee master", async () => {
     const result = await ipServiceService.enterVisit(clerk, 70, visit());
     expect(result).toEqual({ id: 31, serviceNo: "SE000001", lineId: 21, netAmount: "250.00" });
-    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ procedureId: null, procedureCode: "CONS", procedureName: "Consultation fee (revisit)", groupName: "Consulting fees", categoryName: "Consulting fees", quantity: 1, amount: "250.00" }), TX);
-    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_SERVICE_ENTERED", newValues: expect.objectContaining({ masterAmount: "300.00" }) }), TX);
+    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ procedureId: null, procedureCode: "CONS", procedureName: "IP consultation charge", groupName: "Consulting fees", categoryName: "Consulting fees", quantity: 1, amount: "250.00" }), TX);
+    expect(feeService.quote).not.toHaveBeenCalled();
     expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_VISIT_ENTERED", entityId: 31 }), TX);
-  });
-
-  it("saves a typed amount when the master has no fee for the doctor", async () => {
-    feeService.quote.mockRejectedValue(new AppError("No fee is set.", { code: "VALIDATION", status: 400 }));
-    await ipServiceService.enterVisit(clerk, 70, visit());
-    expect(repo.insertEntry).toHaveBeenCalledTimes(1);
   });
 
   it("locks the admission before looking for the same day's visit, and refuses a second one without taking a number", async () => {
@@ -110,6 +104,14 @@ describe("cancelVisit", () => {
     repo.getEntryForUpdate.mockResolvedValue(entry({ procedureId: 5 }));
     repo.isVisitProcedure.mockResolvedValue(false);
     await expect(ipServiceService.cancelVisit(clerk, 21, { reason: "Wrong doctor" })).rejects.toThrow("This line is not a doctor visit.");
+    expect(repo.cancelEntry).not.toHaveBeenCalled();
+  });
+});
+
+describe("a surgery line", () => {
+  it("cannot be cancelled as a doctor visit", async () => {
+    repo.getEntryForUpdate.mockResolvedValue({ id: 22, campusId: 1, admissionId: 70, procedureId: null, surgeryId: 3 });
+    await expect(ipServiceService.cancelVisit(clerk, 22, { reason: "Wrong entry" })).rejects.toThrow("This line is not a doctor visit.");
     expect(repo.cancelEntry).not.toHaveBeenCalled();
   });
 });

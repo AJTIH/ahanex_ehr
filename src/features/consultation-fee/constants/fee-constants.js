@@ -9,4 +9,4 @@ export const FEE_TYPES = {
 
 export const FEE_TYPE_VALUES = Object.keys(FEE_TYPES);
 
-export const feesPath = "/clinic/masters/fees";
+export const feesPath = "/settings/clinic/fees";

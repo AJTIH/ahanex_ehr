@@ -33,7 +33,7 @@ const manager = makeActor({ permissions: ALL });
 const cashier = makeActor({ permissions: ["BILL.ACCESS", "BILL.ADD"] });
 
 const ecg = { id: 5, campusId: 1, code: "ECG", name: "ECG", groupId: 1, groupName: "Procedures", categoryId: 2, categoryName: "Cardiology", rate: "250.00", minAmount: "200.00", maxAmount: "300.00", isActive: true };
-const direct = (extra = {}) => ({ patientId: null, walkInName: "Ravi", lines: [{ procedureId: 5, quantity: 2, rate: "250" }], ...extra });
+const direct = (extra = {}) => ({ patientId: null, walkInName: "Ravi", walkInMobile: "9876543210", lines: [{ procedureId: 5, quantity: 2, rate: "250" }], ...extra });
 const standing = (extra = {}) => ({ id: 70, campusId: 1, billNo: "IN0000007", patientId: null, totalAmount: "500.00", status: "ACTIVE", creditNoteNo: null, paidAmount: "0.00", refundedAmount: "0.00", ...extra });
 
 beforeEach(() => {

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TX, fakeWithTransaction, makeActor } from "../../../../test-support/actors.js";
 import { authorizationCases } from "../../../../test-support/authorization-cases.js";
 
+vi.mock("@/features/ip-discharge-entry/repositories/ipDischargeEntryRepository", () => ({ getLive: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.2" })) }));
 vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransaction) }));
@@ -13,7 +14,6 @@ vi.mock("@/features/procedure/repositories/procedureRepository", () => ({ getPro
 vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({
   insertOrder: vi.fn(),
   listOrders: vi.fn(),
-  listPendingOrders: vi.fn(),
   getOrderForUpdate: vi.fn(),
   moveOrder: vi.fn(),
   insertEntry: vi.fn(),
@@ -21,10 +21,12 @@ vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({
   getEntryForUpdate: vi.fn(),
   cancelEntry: vi.fn(),
   setDiscount: vi.fn(),
-  getSettings: vi.fn(),
-  upsertSettings: vi.fn(),
   getAdmissionForService: vi.fn(),
-  listStandingWithServices: vi.fn(),
+  countEntryBatches: vi.fn(),
+  listEntryBatches: vi.fn(),
+  searchStanding: vi.fn(),
+  getAdmissionCard: vi.fn(),
+  isVisitProcedure: vi.fn(),
   findStandingByNumber: vi.fn(),
   listDepartments: vi.fn(),
   insertBatch: vi.fn(),
@@ -55,7 +57,6 @@ const batch = (rows = [row()], extra = {}) => ({ requestId: REQUEST, rows, ...ex
 beforeEach(() => {
   vi.clearAllMocks();
   repo.getAdmissionForService.mockResolvedValue(admission());
-  repo.getSettings.mockResolvedValue({ allowDirect: true });
   procedures.getProceduresForBill.mockImplementation(async (_c, ids) => [physio, lab].filter((p) => ids.includes(p.id)));
   repo.insertBatch.mockResolvedValue(31);
   let n = 20;
@@ -71,7 +72,7 @@ beforeEach(() => {
 });
 
 authorizationCases({ name: "ipServiceService.enterBatch", right: "IP.SERVICE.ADD", call: (a) => ipServiceService.enterBatch(a, 70, batch()), untouched: () => expect(repo.insertBatch).not.toHaveBeenCalled() });
-authorizationCases({ name: "ipServiceService.slip", right: "IP.SERVICE.PRINT", call: (a) => ipServiceService.slip(a, 31), untouched: () => expect(repo.getBatch).not.toHaveBeenCalled() });
+authorizationCases({ name: "ipServiceService.slip", right: "IP.SERVICE.PRINT", call: (a) => { repo.getBatch.mockResolvedValue({ id: 31, campusId: 1, admissionId: 70, serviceNo: "SE000001" }); repo.listEntriesOfBatch.mockResolvedValue([]); repo.getPatientForSlip.mockResolvedValue({ ipNo: "IP000001" }); return ipServiceService.slip(a, 31); }, untouched: () => expect(repo.getBatch).not.toHaveBeenCalled() });
 
 describe("enterBatch", () => {
   it("takes the number, writes the header and a line for each row under it, and audits", async () => {
@@ -135,10 +136,7 @@ describe("enterBatch", () => {
     expect(repo.insertBatch).toHaveBeenCalledWith(expect.objectContaining({ entryAt: "2021-05-03 04:00:00.000" }), TX);
   });
 
-  it("a row without an order is refused when direct entry is off, and a doctor or department of another campus is refused", async () => {
-    repo.getSettings.mockResolvedValue({ allowDirect: false });
-    await expect(ipServiceService.enterBatch(clerk, 70, batch())).rejects.toThrow(/^Row 1: Services can only be entered from a doctor's order/);
-    repo.getSettings.mockResolvedValue({ allowDirect: true });
+  it("refuses a doctor or department of another campus, naming the row", async () => {
     await expect(ipServiceService.enterBatch(clerk, 70, batch([row({ doctorId: 99 })]))).rejects.toThrow("Row 1: Choose an active doctor of this campus.");
     await expect(ipServiceService.enterBatch(clerk, 70, batch([row({ departmentId: 99 })]))).rejects.toThrow("Row 1: Choose an active department of this campus.");
     expect(repo.insertBatch).not.toHaveBeenCalled();
@@ -194,5 +192,38 @@ describe("slip", () => {
     await expect(ipServiceService.slip(clerk, 31)).rejects.toMatchObject({ status: 404 });
     await expect(ipServiceService.slip(clerk, "abc")).rejects.toMatchObject({ status: 404 });
     expect(auditService.recordSafe).not.toHaveBeenCalled();
+  });
+});
+
+describe("ipServiceService.enterBatch replacing an entry (Edit)", () => {
+  const old = (extra = {}) => ({ id: 21, status: "ACTIVE", procedureId: 4, orderId: null, discountAmount: "0.00", ...extra });
+  beforeEach(() => {
+    doctors.listDoctors.mockResolvedValue([]);
+    repo.listDepartments.mockResolvedValue([]);
+    repo.getBatch.mockResolvedValue({ id: 30, campusId: 1, admissionId: 70, serviceNo: "SE000000" });
+    repo.listEntriesOfBatch.mockResolvedValue([old()]);
+    repo.getEntryForUpdate.mockResolvedValue({ id: 21, campusId: 1, admissionId: 70, orderId: null, procedureCode: "PHYSIO", netAmount: "600.00" });
+    repo.cancelEntry.mockResolvedValue(true);
+    repo.isVisitProcedure.mockResolvedValue(false);
+    repo.insertEntry.mockResolvedValue(51);
+  });
+  const replace = { batchId: 30, reason: "Wrong quantity" };
+
+  it("cancels the old lines with the reason and saves the new ones", async () => {
+    await ipServiceService.enterBatch(clerk, 70, batch([row()], { replace }));
+    expect(repo.cancelEntry).toHaveBeenCalledWith(21, { userId: clerk.id, reason: "Wrong quantity" }, TX);
+    expect(repo.insertBatch).toHaveBeenCalled();
+  });
+
+  it("will not drop a discount for a user without the discount right", async () => {
+    repo.listEntriesOfBatch.mockResolvedValue([old({ discountAmount: "50.00" })]);
+    await expect(ipServiceService.enterBatch(noDiscount, 70, batch([row()], { replace }))).rejects.toMatchObject({ status: 403 });
+    expect(repo.insertEntry).not.toHaveBeenCalled();
+  });
+
+  it("refuses to replace a doctor visit", async () => {
+    repo.isVisitProcedure.mockResolvedValue(true);
+    await expect(ipServiceService.enterBatch(clerk, 70, batch([row()], { replace }))).rejects.toThrow(/Visit entry/);
+    expect(repo.cancelEntry).not.toHaveBeenCalled();
   });
 });

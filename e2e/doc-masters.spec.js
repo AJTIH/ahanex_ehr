@@ -3,7 +3,7 @@ import { expect, open, scalar, signIn, test } from "./support/test.js";
 
 // One of the three short Doc masters, end to end. Trusts and companies and Groups run through the very same files
 // (src/features/doc-master), so Streams stands for all three; the differences between them are unit-tested.
-const LIST = "/doc/masters/streams";
+const LIST = "/settings/doc/streams";
 const STAMP = Date.now().toString(36).toUpperCase();
 // The code takes 2 to 10 letters or digits: "E" + the 8-character stamp.
 const ITEM = { code: `E${STAMP}`.slice(0, 10), name: `E2E Stream ${STAMP}` };
@@ -19,10 +19,9 @@ test.describe.serial("document streams master (Super Administrator)", () => {
     await expect(page).toHaveURL(/\/modules$/);
   });
 
-  test("the Streams menu is in the Doc sidebar and the page lists the seeded streams", async ({ page }) => {
+  test("the Streams menu is in Doc settings and the page lists the seeded streams", async ({ page }) => {
     await open(page, LIST);
     await expect(page.getByRole("heading", { name: "Streams" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Streams" }).first()).toBeVisible();
     await expect(page.getByRole("tab", { name: /^All/ })).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "Asks for institution" })).toBeVisible();
     // Only Academic asks for the institution.
@@ -36,14 +35,14 @@ test.describe.serial("document streams master (Super Administrator)", () => {
     await page.getByRole("button", { name: "Create stream" }).click();
     await expect(page.getByText("Enter a name.")).toBeVisible();
     await expect(page.getByText("Enter 2 to 10 letters or digits, without spaces.")).toBeVisible();
-    await expect(page).toHaveURL(/\/doc\/masters\/streams\/new$/);
+    await expect(page).toHaveURL(/\/settings\/doc\/streams\/new$/);
 
     // A code with a space is refused too.
     await page.getByLabel("Code").fill("A B");
     await page.getByLabel("Name").fill("Spaced code");
     await page.getByRole("button", { name: "Create stream" }).click();
     await expect(page.getByText("Enter 2 to 10 letters or digits, without spaces.")).toBeVisible();
-    await expect(page).toHaveURL(/\/doc\/masters\/streams\/new$/);
+    await expect(page).toHaveURL(/\/settings\/doc\/streams\/new$/);
     expect(await scalar("SELECT COUNT(*) FROM document_streams WHERE name = 'Spaced code'")).toBe(0);
   });
 
@@ -55,7 +54,7 @@ test.describe.serial("document streams master (Super Administrator)", () => {
     await page.getByRole("checkbox", { name: "Ask for the institution" }).click();
     await page.getByRole("button", { name: "Create stream" }).click();
 
-    await expect(page).toHaveURL(/\/doc\/masters\/streams$/);
+    await expect(page).toHaveURL(/\/settings\/doc\/streams$/);
     await expect(rowOf(page, ITEM.name).getByText("Active", { exact: true })).toBeVisible();
     await expect(rowOf(page, ITEM.name).getByText("Yes", { exact: true })).toBeVisible();
     expect(await scalar("SELECT code FROM document_streams WHERE name = ?", [ITEM.name])).toBe(ITEM.code);
@@ -70,7 +69,7 @@ test.describe.serial("document streams master (Super Administrator)", () => {
     await page.getByLabel("Name").fill(`${ITEM.name} again`);
     await page.getByRole("button", { name: "Create stream" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "with this code already exists" }).first()).toBeVisible();
-    await expect(page).toHaveURL(/\/doc\/masters\/streams\/new$/);
+    await expect(page).toHaveURL(/\/settings\/doc\/streams\/new$/);
     expect(await scalar("SELECT COUNT(*) FROM document_streams WHERE code = ?", [ITEM.code])).toBe(1);
   });
 
@@ -80,7 +79,7 @@ test.describe.serial("document streams master (Super Administrator)", () => {
     await page.getByLabel("Name").fill(ITEM.name);
     await page.getByRole("button", { name: "Create stream" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "with this name already exists" }).first()).toBeVisible();
-    await expect(page).toHaveURL(/\/doc\/masters\/streams\/new$/);
+    await expect(page).toHaveURL(/\/settings\/doc\/streams\/new$/);
     expect(await scalar("SELECT COUNT(*) FROM document_streams WHERE name = ?", [ITEM.name])).toBe(1);
   });
 
@@ -95,7 +94,7 @@ test.describe.serial("document streams master (Super Administrator)", () => {
     await page.getByRole("checkbox", { name: "Ask for the institution" }).click();
     await page.getByRole("button", { name: "Save changes" }).click();
 
-    await expect(page).toHaveURL(/\/doc\/masters\/streams$/);
+    await expect(page).toHaveURL(/\/settings\/doc\/streams$/);
     await expect(rowOf(page, RENAMED).getByText("No", { exact: true })).toBeVisible();
     expect(await scalar("SELECT name FROM document_streams WHERE code = ?", [ITEM.code])).toBe(RENAMED);
     expect(await scalar("SELECT is_institution_required FROM document_streams WHERE code = ?", [ITEM.code])).toBe(0);
@@ -108,7 +107,7 @@ test.describe.serial("document streams master (Super Administrator)", () => {
     await page.waitForLoadState("networkidle");
     await page.getByRole("checkbox", { name: "Active", exact: true }).click();
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page).toHaveURL(/\/doc\/masters\/streams$/);
+    await expect(page).toHaveURL(/\/settings\/doc\/streams$/);
     await expect(rowOf(page, RENAMED).getByText("Inactive", { exact: true })).toBeVisible();
     expect(await scalar("SELECT is_active FROM document_streams WHERE code = ?", [ITEM.code])).toBe(0);
     expect(await audits("UPDATE", `Streams: ${ITEM.code} deactivated`)).toBe(1);
@@ -124,7 +123,7 @@ test.describe.serial("document streams master (Super Administrator)", () => {
     await expect(page.getByRole("checkbox", { name: "Active", exact: true })).not.toBeChecked();
     await page.getByRole("checkbox", { name: "Active", exact: true }).click();
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page).toHaveURL(/\/doc\/masters\/streams$/);
+    await expect(page).toHaveURL(/\/settings\/doc\/streams$/);
     await expect(rowOf(page, RENAMED).getByText("Active", { exact: true })).toBeVisible();
     expect(await scalar("SELECT is_active FROM document_streams WHERE code = ?", [ITEM.code])).toBe(1);
     // The rename before and the activation now are both plain updates.
@@ -132,19 +131,19 @@ test.describe.serial("document streams master (Super Administrator)", () => {
   });
 
   test("trusts and companies use the same screen without the switch", async ({ page }) => {
-    await open(page, "/doc/masters/legal-entities");
+    await open(page, "/settings/doc/legal-entities");
     await expect(page.getByRole("heading", { name: "Trusts and companies" })).toBeVisible();
     await expect(rowOf(page, "Quilon Medical Trust").getByRole("cell", { name: "QMT", exact: true })).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "Asks for institution" })).toHaveCount(0);
-    await open(page, "/doc/masters/legal-entities/new");
+    await open(page, "/settings/doc/legal-entities/new");
     await expect(page.getByRole("button", { name: "Create trust or company" })).toBeVisible();
     await expect(page.locator("form").getByRole("checkbox")).toHaveCount(0);
   });
 
   test("an unknown list name is a 404, not an error", async ({ page }) => {
-    await open(page, "/doc/masters/users");
+    await open(page, "/settings/doc/users");
     await expect(page.getByRole("heading", { name: /doesn.t exist/ })).toBeVisible();
-    await open(page, "/doc/masters/streams/999999999/edit");
+    await open(page, "/settings/doc/streams/999999999/edit");
     await expect(page.getByRole("heading", { name: /doesn.t exist/ })).toBeVisible();
   });
 });
@@ -182,10 +181,10 @@ test.describe("document streams master (Viewer)", () => {
   });
 
   test("a viewer reads the other two lists as well", async ({ page }) => {
-    await open(page, "/doc/masters/groups");
+    await open(page, "/settings/doc/groups");
     await expect(page.getByRole("heading", { name: "Groups" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Add group/ })).toHaveCount(0);
-    await open(page, "/doc/masters/legal-entities/new");
+    await open(page, "/settings/doc/legal-entities/new");
     await expect(page.getByRole("heading", { name: /have access/ })).toBeVisible();
   });
 });
@@ -194,7 +193,7 @@ test.describe("document masters (a role held for one organization only)", () => 
   test("a scoped right never opens these campus-wide lists", async ({ page }) => {
     await signIn(page, SCOPED, { unlockDocs: true });
     await expect(page).toHaveURL(/\/modules$/);
-    for (const url of [LIST, "/doc/masters/legal-entities", "/doc/masters/groups", "/doc/categories"]) {
+    for (const url of [LIST, "/settings/doc/legal-entities", "/settings/doc/groups", "/settings/doc/categories"]) {
       await open(page, url);
       await expect(page.getByRole("heading", { name: /have access/ }), url).toBeVisible();
     }

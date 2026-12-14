@@ -37,7 +37,10 @@ describe("Module registry — titles and icons", () => {
       ["task", "Task"],
       ["doc", "Doc"],
       ["clinic", "Clinic"],
+      ["nursing", "Nursing Station"],
       ["ip", "IP"],
+      ["purchase", "Purchase"],
+      ["pharmacy", "Pharmacy"],
       ["settings", "Settings"],
     ]);
   });

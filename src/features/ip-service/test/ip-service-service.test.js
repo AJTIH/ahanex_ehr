@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TX, fakeWithTransaction, makeActor } from "../../../../test-support/actors.js";
+import { grantAlso, TX, fakeWithTransaction, makeActor } from "../../../../test-support/actors.js";
 import { authorizationCases } from "../../../../test-support/authorization-cases.js";
 
 vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
@@ -12,7 +12,6 @@ vi.mock("@/features/procedure/repositories/procedureRepository", () => ({ getPro
 vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({
   insertOrder: vi.fn(),
   listOrders: vi.fn(),
-  listPendingOrders: vi.fn(),
   getOrderForUpdate: vi.fn(),
   moveOrder: vi.fn(),
   insertEntry: vi.fn(),
@@ -20,10 +19,12 @@ vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({
   getEntryForUpdate: vi.fn(),
   cancelEntry: vi.fn(),
   setDiscount: vi.fn(),
-  getSettings: vi.fn(),
-  upsertSettings: vi.fn(),
   getAdmissionForService: vi.fn(),
-  listStandingWithServices: vi.fn(),
+  countEntryBatches: vi.fn(),
+  listEntryBatches: vi.fn(),
+  searchStanding: vi.fn(),
+  getAdmissionCard: vi.fn(),
+  isVisitProcedure: vi.fn(),
   findStandingByNumber: vi.fn(),
   listDepartments: vi.fn(),
   insertBatch: vi.fn(),
@@ -39,7 +40,7 @@ const repo = await import("@/features/ip-service/repositories/ipServiceRepositor
 const { auditService } = await import("@/services/auditService");
 const { ipServiceService } = await import("@/features/ip-service/services/ipServiceService");
 
-const ALL = ["IP.SERVICE.ACCESS", "IP.SERVICE.VIEW", "IP.SERVICE.ADD", "IP.SERVICE.EDIT", "IP.SERVICE.CANCEL.ADD", "IP.SERVICE.ORDER.ADD", "IP.SERVICE.POLICY.EDIT"];
+const ALL = ["IP.SERVICE.ACCESS", "IP.SERVICE.VIEW", "IP.SERVICE.ADD", "IP.SERVICE.EDIT", "IP.SERVICE.CANCEL.ADD", "IP.SERVICE.ORDER.ADD"];
 const manager = makeActor({ id: 90, permissions: ALL });
 
 const admission = (extra = {}) => ({ id: 70, campusId: 1, ipNo: "IP000001", status: "ADMITTED", admittedAt: "2020-01-01T00:00:00.000Z", ...extra });
@@ -49,8 +50,8 @@ const entry = (extra = {}) => ({ admissionId: 70, orderId: "", procedureId: 4, q
 beforeEach(() => {
   vi.clearAllMocks();
   repo.getAdmissionForService.mockResolvedValue(admission());
-  repo.getSettings.mockResolvedValue({ allowDirect: true });
   procedures.getProceduresForBill.mockResolvedValue([physio]);
+  procedures.listProcedures.mockResolvedValue([physio]);
   repo.insertOrder.mockResolvedValue(11);
   repo.insertEntry.mockResolvedValue(21);
   repo.moveOrder.mockResolvedValue(true);
@@ -64,8 +65,11 @@ authorizationCases({ name: "ipServiceService.order", right: "IP.SERVICE.ORDER.AD
 authorizationCases({ name: "ipServiceService.perform", right: "IP.SERVICE.ADD", call: (a) => ipServiceService.perform(a, entry()), untouched: () => expect(repo.insertEntry).not.toHaveBeenCalled() });
 authorizationCases({ name: "ipServiceService.cancelEntry", right: "IP.SERVICE.CANCEL.ADD", call: (a) => { repo.getEntryForUpdate.mockResolvedValue({ id: 21, campusId: 1, admissionId: 70, orderId: 11, status: "ACTIVE", amount: "600.00", netAmount: "600.00", discountAmount: "0.00", procedureCode: "PHYSIO" }); repo.cancelEntry.mockResolvedValue(true); return ipServiceService.cancelEntry(a, 21, { reason: "Wrong patient" }); }, untouched: () => expect(repo.cancelEntry).not.toHaveBeenCalled() });
 authorizationCases({ name: "ipServiceService.discount", right: "IP.SERVICE.EDIT", call: (a) => { repo.getEntryForUpdate.mockResolvedValue({ id: 21, campusId: 1, admissionId: 70, orderId: 11, status: "ACTIVE", amount: "600.00", netAmount: "600.00", discountAmount: "0.00", procedureCode: "PHYSIO" }); repo.setDiscount.mockResolvedValue(true); return ipServiceService.discount(a, 21, { type: "PERCENT", value: "10", reason: "Staff" }); }, untouched: () => expect(repo.setDiscount).not.toHaveBeenCalled() });
-authorizationCases({ name: "ipServiceService.overview", right: "IP.SERVICE.VIEW", call: (a) => { repo.listPendingOrders.mockResolvedValue([]); repo.listStandingWithServices.mockResolvedValue([]); return ipServiceService.overview(a); }, untouched: () => expect(repo.listPendingOrders).not.toHaveBeenCalled() });
 authorizationCases({ name: "ipServiceService.byNumber", right: "IP.SERVICE.VIEW", call: (a) => ipServiceService.byNumber(a, "IP000001"), untouched: () => expect(repo.findStandingByNumber).not.toHaveBeenCalled() });
+authorizationCases({ name: "ipServiceService.entries", right: "IP.SERVICE.VIEW", call: (a) => { repo.countEntryBatches.mockResolvedValue(0); repo.listEntryBatches.mockResolvedValue([]); return ipServiceService.entries(a, {}); }, untouched: () => expect(repo.listEntryBatches).not.toHaveBeenCalled() });
+authorizationCases({ name: "ipServiceService.searchAdmissions", right: "IP.SERVICE.VIEW", call: (a) => ipServiceService.searchAdmissions(a, "x"), untouched: () => expect(repo.searchStanding).not.toHaveBeenCalled() });
+authorizationCases({ name: "ipServiceService.entryForEdit", right: "IP.SERVICE.CANCEL.ADD", call: (a) => { repo.getBatch.mockResolvedValue({ id: 31, campusId: 1, admissionId: 70, serviceNo: "SE000001" }); repo.listBatches.mockResolvedValue([{ id: 31, serviceNo: "SE000001" }]); repo.listOrders.mockResolvedValue([]); repo.listEntries.mockResolvedValue([{ id: 21, batchId: 31, status: "ACTIVE", amount: "600.00", discountAmount: "0.00", netAmount: "600.00", performedAt: "2026-12-01 10:00:00.000" }]); return ipServiceService.entryForEdit(grantAlso(a, ["IP.SERVICE.ADD", "IP.SERVICE.VIEW"]), 31); }, untouched: () => expect(repo.getBatch).not.toHaveBeenCalled() });
+authorizationCases({ name: "ipServiceService.cancelBatch", right: "IP.SERVICE.CANCEL.ADD", call: (a) => { repo.getBatch.mockResolvedValue({ id: 31, campusId: 1, admissionId: 70, serviceNo: "SE000001" }); repo.listEntriesOfBatch.mockResolvedValue([{ id: 21, status: "ACTIVE", procedureId: 4 }]); repo.getEntryForUpdate.mockResolvedValue({ id: 21, campusId: 1, admissionId: 70, orderId: null, procedureCode: "PHYSIO", netAmount: "600.00" }); repo.cancelEntry.mockResolvedValue(true); return ipServiceService.cancelBatch(a, 31, { reason: "Wrong patient" }); }, untouched: () => expect(repo.cancelEntry).not.toHaveBeenCalled() });
 
 describe("byNumber", () => {
   it("finds the standing admission by the number typed (trimmed, upper-cased) and returns its service data", async () => {
@@ -121,8 +125,8 @@ describe("perform", () => {
     expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ departmentId: 5, doctorId: 7 }), TX);
     vi.clearAllMocks();
     repo.getAdmissionForService.mockResolvedValue(admission());
-    repo.getSettings.mockResolvedValue({ allowDirect: true });
     procedures.getProceduresForBill.mockResolvedValue([physio]);
+  procedures.listProcedures.mockResolvedValue([physio]);
     doctors.listDoctors.mockResolvedValue([{ id: 7, fullName: "Dr. Rao" }]);
     repo.listDepartments.mockResolvedValue([{ id: 5, name: "General Medicine" }]);
     await expect(ipServiceService.perform(manager, entry({ departmentId: "99" }))).rejects.toThrow(/department of this campus/);
@@ -154,13 +158,6 @@ describe("perform", () => {
     expect(repo.insertEntry).not.toHaveBeenCalled();
   });
 
-  it("refuses a direct entry when the hospital has switched it off, but still takes one from an order", async () => {
-    repo.getSettings.mockResolvedValue({ allowDirect: false });
-    await expect(ipServiceService.perform(manager, entry())).rejects.toThrow(/doctor's order/);
-    repo.getOrderForUpdate.mockResolvedValue({ id: 11, campusId: 1, admissionId: 70, procedureId: 4, quantity: 2, status: "ORDERED" });
-    await expect(ipServiceService.perform(manager, entry({ orderId: 11 }))).resolves.toMatchObject({ id: 21 });
-  });
-
   it("refuses a time before the admission or in the future", async () => {
     await expect(ipServiceService.perform(manager, entry({ performedDate: "2019-12-31", performedTime: "10:00" }))).rejects.toThrow(/before the admission/);
     await expect(ipServiceService.perform(manager, entry({ performedDate: "2999-01-01", performedTime: "10:00" }))).rejects.toThrow(/future/);
@@ -188,12 +185,10 @@ describe("cancel and discount", () => {
     await expect(ipServiceService.discount(manager, 21, { type: "PERCENT", value: "10", reason: "Staff" })).rejects.toThrow(/cancelled/);
   });
 
-  it("only an order that is still waiting can be cancelled; the direct-entry switch is audited", async () => {
+  it("only an order that is still waiting can be cancelled", async () => {
     repo.getOrderForUpdate.mockResolvedValue({ id: 11, campusId: 1, admissionId: 70, status: "PERFORMED" });
     repo.moveOrder.mockResolvedValue(false);
     await expect(ipServiceService.cancelOrder(manager, 11, { reason: "Not needed" })).rejects.toThrow(/still waiting/);
-    await ipServiceService.updateSettings(manager, { allowDirect: false });
-    expect(repo.upsertSettings).toHaveBeenCalledWith(1, { allowDirect: false, userId: manager.id }, TX);
-    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_SERVICE_POLICY_CHANGED" }), TX);
+
   });
 });

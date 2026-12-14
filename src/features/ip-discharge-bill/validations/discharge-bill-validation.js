@@ -13,4 +13,6 @@ export const settleSchema = z.object({
   discount: discountSchema.nullish().transform((v) => v ?? null),
   useDeposit: amount.nullish().transform((v) => v ?? null),
   payment: paymentSchema.nullish().transform((v) => v ?? null),
-});
+  payType: z.enum(["CASH", "CREDIT"], { error: "Choose cash or credit." }),
+  creditCustomerId: z.preprocess((v) => (v === undefined || v === null || v === "" ? null : v), z.coerce.number().int().positive().nullable()),
+}).refine((d) => d.payType !== "CREDIT" || d.creditCustomerId !== null, { message: "Choose the credit customer.", path: ["creditCustomerId"] });

@@ -32,7 +32,7 @@ const { consultationService } = await import("@/features/consultation/services/c
 const cashier = makeActor({ permissions: ["BILL.ACCESS", "BILL.VIEW", "BILL.ADD", "BILL.PENDING.VIEW"] });
 const ecg = { id: 5, campusId: 1, code: "ECG", name: "ECG", groupId: 1, groupName: "Procedures", categoryId: 2, categoryName: "Cardiology", rate: "250.00", minAmount: "200.00", maxAmount: "300.00", isActive: true };
 const dressing = { ...ecg, id: 6, code: "DRESS", name: "Dressing", categoryName: "Nursing", rate: "300.00", minAmount: "200.00", maxAmount: "400.00" };
-const direct = { patientId: null, walkInName: "Ravi", walkInMobile: "", lines: [{ procedureId: 5, quantity: 2, rate: "250" }] };
+const direct = { patientId: null, walkInName: "Ravi", walkInMobile: "9876543210", lines: [{ procedureId: 5, quantity: 2, rate: "250" }] };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -60,7 +60,7 @@ describe("billService.create", () => {
   it("saves a direct bill: number from the INVOICE series, amounts worked out on the server, audited in the same transaction", async () => {
     expect(await billService.create(cashier, direct)).toMatchObject({ id: 70, billNo: "IN0000007", totalAmount: "500.00", paidAmount: "0.00", balance: "500.00", payments: [] });
     expect(numbering.numberingService.issue).toHaveBeenCalledWith(TX, { campusId: 1, documentType: "INVOICE" });
-    expect(bills.insertBill).toHaveBeenCalledWith(expect.objectContaining({ patientId: null, walkInName: "Ravi", walkInMobile: null, totalAmount: "500.00", createdBy: cashier.id }), TX);
+    expect(bills.insertBill).toHaveBeenCalledWith(expect.objectContaining({ patientId: null, walkInName: "Ravi", walkInMobile: "9876543210", totalAmount: "500.00", createdBy: cashier.id }), TX);
     expect(bills.insertLine).toHaveBeenCalledWith(expect.objectContaining({ billId: 70, lineNo: 1, procedureCode: "ECG", quantity: 2, rate: "250.00", amount: "500.00" }), TX);
     expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "BILL_CREATED", entityType: "bills", entityId: 70 }), TX);
   });
@@ -134,5 +134,34 @@ describe("billing the doctors' procedure requests", () => {
   it("gives the pending requests with the form options", async () => {
     consultationService.pendingProcedureRequests.mockResolvedValueOnce([{ id: 11, patientId: 9 }]);
     expect((await billService.formOptions(cashier)).pending).toEqual([{ id: 11, patientId: 9 }]);
+  });
+});
+
+describe("billService.create - editing a bill (cancel and re-bill)", () => {
+  const editor = makeActor({ permissions: ["BILL.ACCESS", "BILL.VIEW", "BILL.ADD", "BILL.CANCEL.ADD"] });
+  const old = { id: 3, campusId: 1, billNo: "IN0000003", status: "ACTIVE", totalAmount: "500.00", paidAmount: "0.00" };
+  beforeEach(() => {
+    bills.getBill.mockResolvedValue(old);
+    bills.markCancelled.mockResolvedValue(true);
+  });
+
+  it("cancels the old bill with a credit note, then saves the new one, in one transaction", async () => {
+    numbering.numberingService.issue.mockResolvedValueOnce({ number: 1, formatted: "CN0000001" }).mockResolvedValueOnce({ number: 8, formatted: "IN0000008" });
+    const result = await billService.create(editor, { ...direct, replacesBillId: 3 });
+    expect(bills.markCancelled).toHaveBeenCalledWith(expect.objectContaining({ id: 3, creditNoteNo: "CN0000001" }), TX);
+    expect(result).toMatchObject({ billNo: "IN0000008", replaced: { billNo: "IN0000003", creditNoteNo: "CN0000001" } });
+  });
+
+  it("needs the cancel right as well", async () => {
+    await expect(billService.create(cashier, { ...direct, replacesBillId: 3 })).rejects.toThrow();
+    expect(bills.insertBill).not.toHaveBeenCalled();
+  });
+
+  it("refuses a bill that has payments or is already cancelled, and saves nothing", async () => {
+    bills.getBill.mockResolvedValue({ ...old, paidAmount: "100.00" });
+    await expect(billService.create(editor, { ...direct, replacesBillId: 3 })).rejects.toThrow(/payments/);
+    bills.getBill.mockResolvedValue({ ...old, status: "CANCELLED" });
+    await expect(billService.create(editor, { ...direct, replacesBillId: 3 })).rejects.toThrow(/already cancelled/);
+    expect(bills.insertBill).not.toHaveBeenCalled();
   });
 });

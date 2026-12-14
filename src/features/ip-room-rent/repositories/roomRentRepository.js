@@ -138,6 +138,8 @@ const mapCharge = (r) => ({
   categoryId: num(r.procedure_category_id),
   headName: r.head_name ?? null,
   bedId: num(r.bed_id),
+  tariffId: num(r.tariff_id),
+  rateId: num(r.rate_id),
   description: r.description,
   fraction: Number(r.fraction),
   rate: String(r.rate),

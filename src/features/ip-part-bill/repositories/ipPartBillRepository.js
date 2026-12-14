@@ -18,6 +18,7 @@ function sources(admissionId, upTo) {
   return [
     {
       source: "ROOM_RENT",
+      kind: "'rent'",
       category: "COALESCE(pc.name, 'Room rent')",
       from: "ip_room_charges c LEFT JOIN procedure_categories pc ON pc.id = c.procedure_category_id WHERE c.admission_id = ? AND c.status = 'ACTIVE' AND c.charge_date <= ?",
       params: [admissionId, upTo],
@@ -30,8 +31,9 @@ function sources(admissionId, upTo) {
     },
     {
       source: "SERVICE",
+      kind: "IF(s.surgery_id IS NOT NULL, 'surgery', IF(s.procedure_id IS NULL OR vc.id IS NOT NULL, 'visit', 'service'))",
       category: "s.category_name",
-      from: `ip_service_entries s WHERE s.admission_id = ? AND s.status = 'ACTIVE' AND s.performed_at < ${endUtc}`,
+      from: `ip_service_entries s LEFT JOIN procedures sp ON sp.id = s.procedure_id LEFT JOIN ip_visit_categories vc ON vc.procedure_category_id = sp.category_id AND vc.campus_id = s.campus_id AND vc.is_active = 1 WHERE s.admission_id = ? AND s.status = 'ACTIVE' AND s.performed_at < ${endUtc}`,
       params: [admissionId, upTo],
       gross: "s.amount",
       discount: "s.discount_amount",
@@ -42,6 +44,7 @@ function sources(admissionId, upTo) {
     },
     {
       source: "INVESTIGATION",
+      kind: "'investigation'",
       category: "pc.name",
       from: `ip_investigation_orders o JOIN procedures p ON p.id = o.procedure_id JOIN procedure_categories pc ON pc.id = p.category_id
        WHERE o.admission_id = ? AND o.status IN ('COLLECTED', 'RESULTED', 'APPROVED') AND o.collected_at < ${endUtc}`,
@@ -55,6 +58,7 @@ function sources(admissionId, upTo) {
     },
     {
       source: "PHARMACY",
+      kind: "'medicine'",
       category: "'Pharmacy'",
       // The quantity returned up to the end of the day is taken off the quantity issued.
       from: `ip_medicine_issues i LEFT JOIN (SELECT issue_id, SUM(quantity) AS q FROM ip_medicine_returns WHERE returned_at < ${endUtc} GROUP BY issue_id) r ON r.issue_id = i.id
@@ -79,7 +83,7 @@ export async function listSources(admissionId, upTo, conn = db) {
       s.params,
     );
     if (totals.length === 0) continue;
-    const [lines] = await conn.execute(`SELECT ${s.category} AS category, ${s.date} AS date, ${s.description} AS description, ${s.net} AS amount FROM ${s.from} ORDER BY ${s.order} LIMIT ${LINE_LIMIT}`, s.params);
+    const [lines] = await conn.execute(`SELECT ${s.category} AS category, ${s.date} AS date, ${s.kind} AS kind, ${s.description} AS description, ${s.net} AS amount FROM ${s.from} ORDER BY ${s.order} LIMIT ${LINE_LIMIT}`, s.params);
     for (const t of totals) {
       out.push({
         source: s.source,
@@ -87,7 +91,7 @@ export async function listSources(admissionId, upTo, conn = db) {
         gross: money(t.gross),
         discount: money(t.discount),
         net: money(t.net),
-        lines: lines.filter((l) => l.category === t.category).map((l) => ({ date: isoDate(l.date), description: l.description, amount: money(l.amount) })),
+        lines: lines.filter((l) => l.category === t.category).map((l) => ({ date: isoDate(l.date), kind: l.kind, description: l.description, amount: money(l.amount) })),
       });
     }
   }

@@ -46,12 +46,12 @@ export function PatientLookup({ selected, onSelect, onClear, noneHint = "Use Dir
 
   if (selected) {
     return (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-8 rounded-lg border bg-muted/40 px-3 py-0.5 text-sm">
         <UserRound className="size-4 text-primary" />
         <span className="font-mono">{selected.uhid}</span>
         <span className="font-medium">{selected.fullName}</span>
         <span className="text-muted-foreground">{selected.mobileNo}</span>
-        <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={onClear}>
+        <Button type="button" variant="ghost" size="sm" className="ml-auto h-6" onClick={onClear}>
           <X />
           Change
         </Button>

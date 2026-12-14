@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { runAction } from "@/lib/auth/run-action";
 import { itemService } from "@/features/inventory/services/itemService";
 import { supplierService } from "@/features/inventory/services/supplierService";
-import { receiptService } from "@/features/inventory/services/receiptService";
 import { stockService } from "@/features/inventory/services/stockService";
 import { paths } from "@/features/inventory/constants/inventory-constants";
 
@@ -56,16 +55,6 @@ export async function deactivateSupplierAction(id) {
     await supplierService.deactivate(actor, id);
     revalidatePath(paths.suppliers);
     return { ok: true };
-  });
-}
-
-export async function receiveStockAction(data) {
-  return runAction(async (actor) => {
-    const result = await receiptService.receive(actor, data);
-    revalidatePath(paths.receipts);
-    revalidatePath(paths.stock);
-    revalidatePath(paths.ledger);
-    return result;
   });
 }
 

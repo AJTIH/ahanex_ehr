@@ -8,7 +8,7 @@ import { docMasterService } from "@/features/doc-master/services/docMasterServic
 export async function createDocMasterAction(key, data) {
   return runAction(async (actor) => {
     const result = await docMasterService.create(actor, key, data);
-    revalidatePath(`/doc/masters/${key}`);
+    revalidatePath(`/settings/doc/${key}`);
     return result;
   });
 }
@@ -16,8 +16,8 @@ export async function createDocMasterAction(key, data) {
 export async function updateDocMasterAction(key, id, data) {
   return runAction(async (actor) => {
     await docMasterService.update(actor, key, id, data);
-    revalidatePath(`/doc/masters/${key}`);
-    revalidatePath("/doc/categories"); // the category screen shows the trust codes
+    revalidatePath(`/settings/doc/${key}`);
+    revalidatePath("/settings/doc/categories"); // the category screen shows the trust codes
     return { ok: true };
   });
 }

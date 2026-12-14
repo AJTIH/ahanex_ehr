@@ -49,19 +49,6 @@ describe("IP service entry on MySQL", () => {
     await expect(ipServiceService.discount(actor, id, { type: "AMOUNT", value: "900", reason: "Too much" })).rejects.toThrow(/more than the amount/);
   });
 
-  it("direct entry follows the campus policy", async () => {
-    const actor = await ipActor();
-    const admissionId = await standingAdmission(actor);
-    const proc = await createProcedure();
-    await ipServiceService.updateSettings(actor, { allowDirect: false });
-    try {
-      await expect(ipServiceService.perform(actor, { admissionId, procedureId: proc.id, quantity: "1", rate: "500" })).rejects.toThrow(/doctor's order/);
-    } finally {
-      await ipServiceService.updateSettings(actor, { allowDirect: true });
-    }
-    await expect(ipServiceService.perform(actor, { admissionId, procedureId: proc.id, quantity: "1", rate: "500" })).resolves.toBeTruthy();
-  });
-
   it("refuses a service for an admission that is cancelled, and a user without the right", async () => {
     const actor = await ipActor();
     const proc = await createProcedure();

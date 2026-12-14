@@ -141,7 +141,7 @@ describe("SettingsForm", () => {
 
 describe("DoctorPicker", () => {
   it("shows the chosen doctor", () => {
-    render(<DoctorPicker doctors={[{ id: 4, name: "Dr. A. Kumar", hasSchedule: true }]} selectedId={4} basePath="/clinic/masters/consultation" />);
+    render(<DoctorPicker doctors={[{ id: 4, name: "Dr. A. Kumar", hasSchedule: true }]} selectedId={4} basePath="/settings/clinic/consultation" />);
     expect(screen.getByRole("combobox", { name: "Doctor" }).textContent).toContain("Dr. A. Kumar");
   });
 });

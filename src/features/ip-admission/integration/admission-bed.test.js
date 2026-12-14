@@ -30,11 +30,11 @@ describe("IP admission and bed on MySQL", () => {
     const bedId = await createBed();
     const input = await admissionInput(actor, { bedId });
     await ipAdmissionService.admit(actor, input);
-    await expect(ipAdmissionService.admit(actor, { ...input, bedId: null })).rejects.toThrow(/already admitted/);
+    await expect(ipAdmissionService.admit(actor, { ...input, bedId: await createBed() })).rejects.toThrow(/already admitted/);
 
-    const second = await admissionInput(actor);
-    const { id } = await ipAdmissionService.admit(actor, second);
-    await expect(ipBedService.allocate(actor, { admissionId: id, bedId })).rejects.toThrow(/not available|occupied/i);
+    // Another patient cannot be admitted into the bed that is taken.
+    const second = await admissionInput(actor, { bedId });
+    await expect(ipAdmissionService.admit(actor, second)).rejects.toThrow(/not available|occupied/i);
   });
 
   it("issues distinct IP numbers to concurrent admissions", async () => {

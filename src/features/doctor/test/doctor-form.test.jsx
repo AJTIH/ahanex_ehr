@@ -45,7 +45,7 @@ describe("DoctorForm — create", () => {
     await user.type(screen.getByLabelText("Qualification"), "MBBS");
     await user.click(screen.getByRole("button", { name: "Create doctor" }));
     await waitFor(() => expect(actions.createDoctorAction).toHaveBeenCalledWith(expect.objectContaining({ fullName: "Dr. B. Rao", qualification: "MBBS", userId: null })));
-    expect(push).toHaveBeenCalledWith("/clinic/masters/doctors");
+    expect(push).toHaveBeenCalledWith("/settings/clinic/doctors");
     expect(notifySaved).toHaveBeenCalledWith({ entity: "doctor", name: "Dr. B. Rao", isEdit: false });
   });
 
@@ -82,7 +82,7 @@ describe("DoctorForm — edit", () => {
     expect(screen.getByLabelText("Speciality").textContent).toContain("General Medicine");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(actions.updateDoctorAction).toHaveBeenCalledWith(4, expect.objectContaining({ specialityId: 3, specializationId: null, isActive: true, userId: null })));
-    expect(push).toHaveBeenCalledWith("/clinic/masters/doctors");
+    expect(push).toHaveBeenCalledWith("/settings/clinic/doctors");
   });
 
   it("offers the photo buttons only to someone who may edit", () => {

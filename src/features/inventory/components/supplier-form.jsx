@@ -12,7 +12,8 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { GstStateSelect } from "@/components/common/gst-state-select";
 import { MasterInfoDialog } from "@/components/common/master-info-dialog";
 import { SavingOverlay } from "@/components/common/saving-overlay";
 import { TextField } from "@/features/procedure/components/procedure-form-parts";
@@ -41,6 +42,11 @@ export function SupplierForm({ supplier, readOnly = false }) {
       mobileNo: supplier?.mobileNo ?? "",
       email: supplier?.email ?? "",
       address: supplier?.address ?? "",
+      gstin: supplier?.gstin ?? "",
+      pan: supplier?.pan ?? "",
+      stateCode: supplier?.stateCode ?? "",
+      drugLicenceNo: supplier?.drugLicenceNo ?? "",
+      paymentTerms: supplier?.paymentTerms ?? "",
       isActive: supplier ? supplier.isActive : true,
     },
   });
@@ -95,6 +101,18 @@ export function SupplierForm({ supplier, readOnly = false }) {
           <TextField id="mobileNo" label="Mobile number" register={register} errors={errors} disabled={readOnly} required={false} inputMode="numeric" maxLength={15} />
           <TextField id="email" label="Email" register={register} errors={errors} disabled={readOnly} required={false} type="email" />
           <TextField id="address" label="Address" register={register} errors={errors} disabled={readOnly} required={false} maxLength={250} />
+          <TextField id="gstin" label="GSTIN" register={register} errors={errors} disabled={readOnly} required={false} className="uppercase" maxLength={15} placeholder="32AABCU9603R1ZM" hint="15 characters. Leave blank if not registered." />
+          <Field className="gap-1" data-invalid={Boolean(errors.stateCode)}>
+            <FieldLabel htmlFor="stateCode" className="text-xs">State</FieldLabel>
+            <Controller control={control} name="stateCode" render={({ field }) => (
+              <GstStateSelect value={field.value} onValueChange={field.onChange} disabled={readOnly} invalid={Boolean(errors.stateCode)} />
+            )} />
+            <FieldDescription className="text-xs">Decides CGST + SGST (same state as the clinic) or IGST.</FieldDescription>
+            <FieldError className="text-xs" errors={[errors.stateCode]} />
+          </Field>
+          <TextField id="pan" label="PAN" register={register} errors={errors} disabled={readOnly} required={false} className="uppercase" maxLength={10} placeholder="AABCU9603R" />
+          <TextField id="drugLicenceNo" label="Drug licence number" register={register} errors={errors} disabled={readOnly} required={false} maxLength={40} />
+          <TextField id="paymentTerms" label="Payment terms" register={register} errors={errors} disabled={readOnly} required={false} maxLength={60} placeholder="30 days credit" />
           {isEdit && (
             <Controller
               control={control}

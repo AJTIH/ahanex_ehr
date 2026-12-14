@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, HandCoins, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { HandCoins, PackageMinus, Pencil, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved } from "@/lib/notify";
@@ -16,32 +17,59 @@ import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { normalizeAmount } from "@/features/consultation-fee/rules/fee-rules";
 import { PAYMENT_MODES } from "@/features/visit/constants/visit-constants";
 import { billOps } from "./bill-ops";
-import { toPaise } from "../rules/bill-rules";
+import { isFullyReturned, toPaise } from "../rules/bill-rules";
 import { BillPaymentDialog } from "./bill-payment-dialog";
 
 const LATER = "LATER";
 
 // The buttons at the end of a bill row. Each shows only when the bill is in the right state and the user holds the right (the server checks again).
-//   bill: a row of billService.listToday (or of the pharmacy sale list: ops.numberOf names its number)      rights: { canPay, canCancel, canRefund }
-//   ops: the Server Actions and the wording of the screen (billOps by default; the pharmacy passes its own)
-export function BillRowActions({ bill, rights, ops = billOps }) {
+//   bill: a row of billService.listToday (or of the pharmacy sale list: ops.numberOf names its number; bill.hasReturns closes Edit and Cancel)
+//   rights: { canPay, canCancel, canRefund, canReturn }
+//   ops: the Server Actions and the wording of the screen (billOps by default; the pharmacy passes its own, with returnHref for "Return items")
+export function BillRowActions({ bill, rights, ops = billOps, onChanged, onEdit }) {
   const standing = bill.status === "ACTIVE";
+  const returned = Boolean(bill.hasReturns); // a pharmacy sale with a credit note: cancel and edit are closed (return the rest instead)
   return (
     <div className="flex justify-end gap-1">
-      {standing && rights.canPay && toPaise(bill.balance) > 0 && <PayBalance bill={bill} ops={ops} />}
-      {standing && rights.canCancel && <CancelBill bill={bill} canRefund={rights.canRefund} ops={ops} />}
-      {!standing && rights.canRefund && toPaise(bill.refundDue) > 0 && <RefundBill bill={bill} ops={ops} />}
+      {onEdit && standing && rights.canCancel && toPaise(bill.paidAmount) === 0 && (
+        <Button type="button" variant="ghost" size="icon-sm" onClick={() => onEdit(bill)} disabled={returned} aria-label={`Edit ${ops.noun} ${ops.numberOf(bill)}`} title={returned ? "This sale has returns. Return the rest instead." : "Edit (cancels this bill and makes a new one)"}>
+          <Pencil />
+        </Button>
+      )}
+      {!onEdit && ops.hrefOf && (
+        <Button asChild variant="ghost" size="icon-sm">
+          <Link href={ops.hrefOf(bill)} aria-label={`Open ${ops.noun} ${ops.numberOf(bill)}`} title="Open">
+            <Pencil />
+          </Link>
+        </Button>
+      )}
+      {standing && rights.canPay && toPaise(bill.balance) > 0 && <PayBalance bill={bill} ops={ops} onChanged={onChanged} />}
+      {standing && ops.returnHref && rights.canReturn && !isFullyReturned(bill) && (
+        <Button asChild variant="ghost" size="sm">
+          <Link href={ops.returnHref(bill)} aria-label={`Return items of ${ops.noun} ${ops.numberOf(bill)}`}>
+            <PackageMinus /> Return items
+          </Link>
+        </Button>
+      )}
+      {standing && rights.canCancel && (returned ? (
+        <Button type="button" variant="ghost" size="icon-sm" disabled aria-label={`Cancel ${ops.noun} ${ops.numberOf(bill)}`} title="This sale has returns. Return the rest instead.">
+          <Trash2 />
+        </Button>
+      ) : (
+        <CancelBill bill={bill} canRefund={rights.canRefund} ops={ops} onChanged={onChanged} />
+      ))}
+      {(!standing || returned) && rights.canRefund && toPaise(bill.refundDue) > 0 && <RefundBill bill={bill} ops={ops} onChanged={onChanged} />}
     </div>
   );
 }
 
-function PayBalance({ bill, ops }) {
+export function PayBalance({ bill, ops, onChanged, label = "Pay" }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label={`Take payment for ${ops.noun} ${ops.numberOf(bill)}`}>
-        <HandCoins /> Pay
+        <HandCoins /> {label}
       </Button>
       <BillPaymentDialog
         open={open}
@@ -53,6 +81,7 @@ function PayBalance({ bill, ops }) {
           const result = await unwrapAction(ops.addPayments(bill.id, { payments }));
           notifySaved({ entity: "payment", name: `${ops.numberOf(bill)} · ${result.payments.map((p) => p.receiptNo).join(", ")}`, isEdit: false });
           router.refresh();
+          onChanged?.();
         }}
       />
     </>
@@ -60,7 +89,7 @@ function PayBalance({ bill, ops }) {
 }
 
 // Cancel a bill. It gets a credit note for its whole value. Money already received goes back now (needs the refund right) or stays due.
-function CancelBill({ bill, canRefund, ops }) {
+function CancelBill({ bill, canRefund, ops, onChanged }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -84,6 +113,7 @@ function CancelBill({ bill, canRefund, ops }) {
           description: `${ops.numberOf(bill)} is cancelled. Credit note ${result.creditNoteNo}.${result.refund ? ` ${formatRupees(result.refund.amount)} returned.` : paid ? ` ${formatRupees(result.refundDue)} still to be returned.` : ""}`,
         });
         router.refresh();
+          onChanged?.();
       } catch (e) {
         const message = e?.message ?? "Something went wrong. Try again.";
         setError(message);
@@ -94,8 +124,8 @@ function CancelBill({ bill, canRefund, ops }) {
 
   return (
     <>
-      <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label={`Cancel ${ops.noun} ${ops.numberOf(bill)}`}>
-        <Ban /> Cancel
+      <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" onClick={() => setOpen(true)} aria-label={`Cancel ${ops.noun} ${ops.numberOf(bill)}`} title="Delete (cancel with a reason)">
+        <Trash2 />
       </Button>
       <AlertDialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
         <AlertDialogContent>
@@ -161,7 +191,7 @@ function CancelBill({ bill, canRefund, ops }) {
 }
 
 // Money given back for a cancelled bill that still has an amount due.
-function RefundBill({ bill, ops }) {
+export function RefundBill({ bill, ops, onChanged, label }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState("CASH");
@@ -183,6 +213,7 @@ function RefundBill({ bill, ops }) {
         setOpen(false);
         notifySaved({ entity: "refund", name: `${ops.numberOf(bill)} · ${formatRupees(normalized)}`, isEdit: false });
         router.refresh();
+          onChanged?.();
       } catch (e) {
         const message = e?.message ?? "Something went wrong. Try again.";
         setError(message);
@@ -194,7 +225,7 @@ function RefundBill({ bill, ops }) {
   return (
     <>
       <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label={`Refund for ${ops.noun} ${ops.numberOf(bill)}`}>
-        <Undo2 /> Refund
+        <Undo2 /> {label ?? "Refund"}
       </Button>
       <AlertDialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
         <AlertDialogContent>
@@ -202,7 +233,7 @@ function RefundBill({ bill, ops }) {
             <AlertDialogHeader>
               <AlertDialogTitle>Refund for {ops.numberOf(bill)}</AlertDialogTitle>
               <AlertDialogDescription>
-                Credit note {bill.creditNoteNo}. {formatRupees(bill.refundDue)} is still to be returned to the patient.
+                {bill.creditNoteNo ? `Credit note ${bill.creditNoteNo}. ` : "The returns of this sale are credited. "}{formatRupees(bill.refundDue)} is still to be returned to the patient.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="grid gap-3 sm:grid-cols-2">

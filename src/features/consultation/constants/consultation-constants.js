@@ -35,6 +35,8 @@ export const INVESTIGATION_SCHEDULES = [
   { value: "URGENT", label: "Urgent (today)", needsSessions: false },
   { value: "FASTING", label: "Fasting sample", needsSessions: false },
   { value: "DAILY", label: "Daily", needsSessions: true },
+  { value: "TWICE_DAILY", label: "Twice a day", needsSessions: true },
+  { value: "THRICE_DAILY", label: "Three times a day", needsSessions: true },
   { value: "ALTERNATE", label: "Alternate days", needsSessions: true },
   { value: "WEEKLY", label: "Weekly", needsSessions: true },
   { value: "AFTER_MEDICATION", label: "After the medication", needsSessions: false },
@@ -45,7 +47,14 @@ export const INVESTIGATION_SCHEDULES = [
 ];
 // Every schedule code of either list, to show a stored value.
 export const REQUEST_SCHEDULE_LABELS = { ...Object.fromEntries(INVESTIGATION_SCHEDULES.map((s) => [s.value, s.label])), ...PROCEDURE_SCHEDULE_LABELS };
-export const REQUEST_KINDS = { PROCEDURE: { schedules: PROCEDURE_SCHEDULES, noun: "procedure" }, INVESTIGATION: { schedules: INVESTIGATION_SCHEDULES, noun: "investigation" } };
+export const REQUEST_KINDS = { PROCEDURE: { schedules: PROCEDURE_SCHEDULES, noun: "procedure" }, INVESTIGATION: { schedules: INVESTIGATION_SCHEDULES, noun: "request" } };
+
+// The type filter of the Investigation and Diagnosis card: All lists every procedure (normal, investigation and diagnostic), the others one procedure group type.
+export const REQUEST_FILTERS = [
+  { value: "ALL", label: "All" },
+  { value: "INVESTIGATION", label: "Investigation" },
+  { value: "DIAGNOSTIC", label: "Diagnosis Procedure" },
+];
 
 // ---- IP admission request (the doctor advises an admission from the consultation) ----
 export const ADMISSION_TYPES = [

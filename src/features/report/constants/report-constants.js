@@ -52,9 +52,9 @@ export const REPORTS = {
   pharmacy: {
     key: "pharmacy",
     title: "Pharmacy sales",
-    description: "What was sold of each medicine, before and after line discounts. Cancelled sales are left out.",
+    description: "What was sold of each medicine, before and after line discounts, and what customers returned in the range (a return counts on the day it was made). Cancelled sales are left out.",
     range: true,
-    totalsKeys: ["quantity", "gross", "discount", "net"],
+    totalsKeys: ["quantity", "gross", "discount", "net", "returnedQuantity", "returned", "netOfReturns"],
     columns: [
       { key: "item", label: "Medicine", type: "text" },
       { key: "category", label: "Category", type: "text" },
@@ -62,6 +62,9 @@ export const REPORTS = {
       { key: "gross", label: "Amount", type: "money" },
       { key: "discount", label: "Line discount", type: "money" },
       { key: "net", label: "Net", type: "money" },
+      { key: "returnedQuantity", label: "Returned quantity", type: "int" },
+      { key: "returned", label: "Returned (net)", type: "money" },
+      { key: "netOfReturns", label: "Net of returns", type: "money" },
     ],
   },
   outstanding: {

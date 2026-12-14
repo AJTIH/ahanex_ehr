@@ -522,6 +522,16 @@ export const patientService = {
     return { items: result.rows, total: result.total, page, pageSize: PAGE_SIZE };
   },
 
+  // The present address of a patient as one line, for the billing desk's patient card (View right and campus checked; nothing else is returned).
+  async addressLine(actor, id) {
+    await requirePermission(actor, "PATIENT.VIEW");
+    const patient = await loadPatient(actor, id);
+    const a = await detailRepository.getCurrentAddress(patient.id);
+    if (!a) return null;
+    const place = [a.line1, a.line2, a.city, a.district, a.state].filter(Boolean).join(", ");
+    return [place, a.pincode].filter(Boolean).join(" - ") || null;
+  },
+
   // The whole record. Opening it is itself audited (medical data, CLAUDE.md rule 3).
   async get(actor, id) {
     await requirePermission(actor, "PATIENT.VIEW");

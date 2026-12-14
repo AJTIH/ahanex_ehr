@@ -1,1 +1,1 @@
-export { default, metadata } from "@/features/ip-discharge/pages/admission-discharge-page";
+export { default, metadata } from "@/features/ip-discharge-summary/pages/admission-summary-page";

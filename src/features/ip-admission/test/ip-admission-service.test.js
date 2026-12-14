@@ -116,8 +116,9 @@ describe("beds", () => {
     expect(ipBedService.allocateInTransaction).toHaveBeenCalledWith(desk, TX, { admissionId: 70, bedId: 12 });
   });
 
-  it("does not touch beds when none is chosen", async () => {
-    await ipAdmissionService.admit(desk, form());
+  it("refuses an admission with no bed chosen, and touches nothing", async () => {
+    await expect(ipAdmissionService.admit(desk, form({ bedId: null }))).rejects.toThrow(/Choose a bed/);
+    expect(repo.insertAdmission).not.toHaveBeenCalled();
     expect(ipBedService.allocateInTransaction).not.toHaveBeenCalled();
   });
 

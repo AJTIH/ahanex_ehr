@@ -13,6 +13,7 @@ vi.mock("@/features/report/repositories/reportRepository", () => ({
   procedureRows: vi.fn(),
   procedureSummary: vi.fn(),
   pharmacyRows: vi.fn(),
+  pharmacyReturnRows: vi.fn(),
   pharmacySummary: vi.fn(),
   outstandingRows: vi.fn(),
   todayCounts: vi.fn(),
@@ -38,7 +39,8 @@ beforeEach(() => {
   repo.procedureRows.mockResolvedValue([]);
   repo.procedureSummary.mockResolvedValue({ count: 0, cancelled: 0, total: "0.00", billDiscount: "0.00" });
   repo.pharmacyRows.mockResolvedValue([]);
-  repo.pharmacySummary.mockResolvedValue({ count: 0, cancelled: 0, total: "0.00", billDiscount: "0.00" });
+  repo.pharmacyReturnRows.mockResolvedValue([]);
+  repo.pharmacySummary.mockResolvedValue({ count: 0, cancelled: 0, total: "0.00", billDiscount: "0.00", returned: "0.00", returnsCount: 0 });
   repo.outstandingRows.mockResolvedValue([]);
   repo.todayCounts.mockResolvedValue({ visits: 0, completed: 0, waiting: 0, inProgress: 0 });
   items.listItems.mockResolvedValue([]);
@@ -84,6 +86,37 @@ describe("run", () => {
     expect(r.tiles.map((t) => [t.label, t.value])).toEqual([["Bills", 4], ["Bills cancelled", 1], ["Billed (net of line discounts)", "1275.00"], ["Whole-bill discounts", "75.00"]]);
   });
 
+  it("nets the pharmacy report of returns made in the range, including a medicine only returned and a sale from an earlier range", async () => {
+    repo.pharmacyRows.mockResolvedValue([
+      { itemId: 1, item: "Paracetamol (PARA)", category: "Tablets", quantity: 10, gross: "100.00", discount: "10.00", net: "90.00" },
+      { itemId: 2, item: "Cough syrup (SYR)", category: "Syrups", quantity: 2, gross: "80.00", discount: "0.00", net: "80.00" },
+    ]);
+    repo.pharmacyReturnRows.mockResolvedValue([
+      { itemId: 1, item: "Paracetamol (PARA)", category: "Tablets", quantity: 4, gross: "40.00", discount: "4.00", net: "36.00" },
+      { itemId: 3, item: "Aspirin (ASP)", category: "Tablets", quantity: 1, gross: "12.50", discount: "0.00", net: "12.50" }, // sold before the range, returned in it
+    ]);
+    // Test data: summary.returned (52.50) is the exact credit of the return lines (tax included); the rows are on the report's own basis, before tax
+    // (36.00 + 12.50 = 48.50, the "returned" total below). The two figures are different bases and are not expected to match.
+    repo.pharmacySummary.mockResolvedValue({ count: 3, cancelled: 0, total: "200.00", billDiscount: "5.00", returned: "52.50", returnsCount: 2 });
+    const r = await reportService.run(reader, "pharmacy", { from: "2026-11-01", to: "2026-11-29" });
+    expect(repo.pharmacyReturnRows).toHaveBeenCalledWith(1, "2026-11-01", "2026-11-29");
+    expect(r.rows.map((x) => [x.item, x.quantity, x.net, x.returnedQuantity, x.returned, x.netOfReturns])).toEqual([
+      ["Cough syrup (SYR)", 2, "80.00", 0, "0.00", "80.00"],
+      ["Paracetamol (PARA)", 10, "90.00", 4, "36.00", "54.00"],
+      ["Aspirin (ASP)", 0, "0.00", 1, "12.50", "-12.50"],
+    ]);
+    expect(r.totals).toMatchObject({ quantity: "12", net: "170.00", returnedQuantity: "5", returned: "48.50", netOfReturns: "121.50" });
+    expect(r.tiles.map((t) => [t.label, t.value])).toContainEqual(["Net of returns", "121.50"]);
+  });
+
+  it("merges a returned medicine into its sold row by item id even when it was renamed in between", async () => {
+    repo.pharmacyRows.mockResolvedValue([{ itemId: 1, item: "Paracetamol 500 (PARA)", category: "Tablets", quantity: 10, gross: "100.00", discount: "0.00", net: "100.00" }]);
+    repo.pharmacyReturnRows.mockResolvedValue([{ itemId: 1, item: "Paracetamol (PARA)", category: "Tablets", quantity: 2, gross: "20.00", discount: "0.00", net: "20.00" }]);
+    const r = await reportService.run(reader, "pharmacy", { from: "2026-11-01", to: "2026-11-29" });
+    expect(r.rows).toHaveLength(1);
+    expect(r.rows[0]).toMatchObject({ item: "Paracetamol 500 (PARA)", quantity: 10, returnedQuantity: 2, returned: "20.00", netOfReturns: "80.00" });
+  });
+
   it("lists outstanding documents oldest first with their balance and days open, defaulting to the last 90 days", async () => {
     repo.outstandingRows.mockResolvedValue([
       { type: "Procedure bill", number: "IN2", day: addDays(today, -2), party: "Ravi", total: "500.00", paid: "200.00" },
@@ -101,12 +134,23 @@ describe("run", () => {
       { id: 2, code: "GAUZE", name: "Gauze", categoryName: "Consumables" },
     ]);
     stock.listStockedBatches.mockResolvedValue([
-      { itemId: 1, qtyOnHand: 100, unitCost: "2.50", mrp: "4.00" },
-      { itemId: 1, qtyOnHand: 10, unitCost: "3.00", mrp: "4.50" },
+      { id: 9, itemId: 1, departmentId: 2, qtyOnHand: 100, unitCost: "2.50", mrp: "4.00" },
+      { id: 10, itemId: 1, departmentId: 2, qtyOnHand: 10, unitCost: "3.00", mrp: "4.50" },
     ]);
     const r = await reportService.run(reader, "stock-value", {});
+    expect(stock.listStockedBatches).toHaveBeenCalledWith(1, {});
     expect(r.rows).toEqual([{ item: "Paracetamol (PARA)", category: "Tablets", batches: 2, quantity: 110, costValue: "280.00", mrpValue: "445.00" }]);
     expect(r.from).toBeNull();
+  });
+
+  it("adds every store's stock and counts a batch held in two stores once", async () => {
+    items.listItems.mockResolvedValue([{ id: 1, code: "PARA", name: "Paracetamol", categoryName: "Tablets" }]);
+    stock.listStockedBatches.mockResolvedValue([
+      { id: 9, itemId: 1, departmentId: 2, qtyOnHand: 100, unitCost: "2.50", mrp: "4.00" },
+      { id: 9, itemId: 1, departmentId: 4, qtyOnHand: 5, unitCost: "2.50", mrp: "4.00" },
+    ]);
+    const r = await reportService.run(reader, "stock-value", {});
+    expect(r.rows).toEqual([{ item: "Paracetamol (PARA)", category: "Tablets", batches: 1, quantity: 105, costValue: "262.50", mrpValue: "420.00" }]);
   });
 });
 
@@ -138,10 +182,12 @@ describe("dashboard", () => {
     repo.outstandingRows.mockResolvedValue([{ day: today, number: "IN1", total: "500.00", paid: "200.00" }]);
     items.listItems.mockResolvedValue([{ id: 1, isActive: true, reorderLevel: 200 }, { id: 2, isActive: true, reorderLevel: 0 }]);
     stock.listStockedBatches.mockResolvedValue([
-      { itemId: 1, qtyOnHand: 50, unitCost: "2.00", mrp: "3.00", expiryDate: addDays(today, 10) },
-      { itemId: 2, qtyOnHand: 5, unitCost: "10.00", mrp: "12.00", expiryDate: addDays(today, -1) },
+      { id: 9, itemId: 1, departmentId: 2, qtyOnHand: 30, unitCost: "2.00", mrp: "3.00", expiryDate: addDays(today, 10) },
+      { id: 9, itemId: 1, departmentId: 4, qtyOnHand: 20, unitCost: "2.00", mrp: "3.00", expiryDate: addDays(today, 10) }, // the same batch in a second store
+      { id: 11, itemId: 2, departmentId: 2, qtyOnHand: 5, unitCost: "10.00", mrp: "12.00", expiryDate: addDays(today, -1) },
     ]);
     const d = await reportService.dashboard(reader);
+    expect(stock.listStockedBatches).toHaveBeenCalledWith(1, {});
     expect(d.visits).toEqual({ total: 10, completed: 4, inProgress: 2, waiting: 4 });
     expect(d.collection).toMatchObject({ net: "300.00", cash: "300.00" });
     expect(d.trend).toHaveLength(7);
@@ -151,5 +197,11 @@ describe("dashboard", () => {
     expect(d.outstanding).toEqual({ count: 1, balance: "300.00", days: 90 });
     expect(d.stock).toEqual({ lowItems: 1, nearExpiry: 1, expired: 1, costValue: "150.00" });
     expect(d.procedures).toEqual({ count: 2, total: "700.00" });
+  });
+
+  it("shows the day's pharmacy sales less the credit given back by returns made today", async () => {
+    repo.pharmacySummary.mockResolvedValue({ count: 3, cancelled: 0, total: "500.00", billDiscount: "0.00", returned: "118.50", returnsCount: 1 });
+    const d = await reportService.dashboard(reader);
+    expect(d.pharmacy).toEqual({ count: 3, total: "381.50", returned: "118.50" });
   });
 });

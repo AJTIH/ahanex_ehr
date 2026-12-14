@@ -26,6 +26,8 @@ export async function collectionRows(campusId, from, to, conn = db) {
     part("bill_payments", "received_at", "PROCEDURE", "in"),
     part("bill_refunds", "refunded_at", "PROCEDURE", "out"),
     part("pharmacy_payments", "received_at", "PHARMACY", "in"),
+    // Pharmacy sale returns are NOT a further source here: money goes back only through pharmacy_refunds (a "refund now" on a return is a
+    // pharmacy_refunds row linked by return_id), so it is counted once already. A credit note not refunded yet moves no cash.
     part("pharmacy_refunds", "refunded_at", "PHARMACY", "out"),
   ];
   const [rows] = await conn.execute(
@@ -99,9 +101,34 @@ export async function pharmacyRows(campusId, from, to, conn = db) {
       GROUP BY l.item_id ORDER BY net DESC LIMIT ${ROW_LIMIT}`,
     [campusId, from, to],
   );
-  return rows.map((r) => ({ item: `${r.item_name} (${r.item_code})`, category: r.category_name, quantity: Number(r.quantity), gross: str(r.gross), discount: str(r.discount), net: str(r.net) }));
+  return rows.map((r) => ({ itemId: Number(r.item_id), item: `${r.item_name} (${r.item_code})`, category: r.category_name, quantity: Number(r.quantity), gross: str(r.gross), discount: str(r.discount), net: str(r.net) }));
 }
 
+// What went back in the range, per medicine, on the report's own basis (quantity, amount, line discount, net before any whole-sale discount): a
+// return line is its share of the sale line it returns (quantity returned / quantity sold). Returns belong to the RETURN date, so a return in this
+// range of a sale from an earlier range is netted here. A whole line returned in one go equals the line to the paisa.
+export async function pharmacyReturnRows(campusId, from, to, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT l.item_id, MAX(l.item_name) AS item_name, MAX(l.item_code) AS item_code, COALESCE(MAX(c.name), '') AS category_name,
+            SUM(rl.quantity) AS quantity,
+            SUM(ROUND(rl.quantity * l.amount / l.quantity, 2)) AS gross,
+            SUM(ROUND(rl.quantity * l.discount_amount / l.quantity, 2)) AS discount,
+            SUM(ROUND(rl.quantity * l.net_amount / l.quantity, 2)) AS net
+       FROM pharmacy_sale_return_lines rl
+       JOIN pharmacy_sale_returns r ON r.id = rl.return_id
+       JOIN pharmacy_sale_lines l ON l.id = rl.sale_line_id
+       JOIN pharmacy_sales s ON s.id = l.sale_id
+       JOIN items i ON i.id = l.item_id
+       LEFT JOIN item_categories c ON c.id = i.category_id
+      WHERE r.campus_id = ? AND s.status = 'ACTIVE' AND r.return_date BETWEEN ? AND ?
+      GROUP BY l.item_id LIMIT ${ROW_LIMIT}`,
+    [campusId, from, to],
+  );
+  return rows.map((r) => ({ itemId: Number(r.item_id), item: `${r.item_name} (${r.item_code})`, category: r.category_name, quantity: Number(r.quantity), gross: str(r.gross), discount: str(r.discount), net: str(r.net) }));
+}
+
+// Sale documents of the range, plus the credit given back by sale returns dated in the range: the EXACT sum of the return lines (taxable + GST),
+// never the rounded credit-note totals, the same figure the pharmacy screens use for what is still owed.
 export async function pharmacySummary(campusId, from, to, conn = db) {
   const [rows] = await conn.execute(
     `SELECT SUM(status = 'ACTIVE') AS sales, SUM(status = 'CANCELLED') AS cancelled,
@@ -110,8 +137,16 @@ export async function pharmacySummary(campusId, from, to, conn = db) {
        FROM pharmacy_sales WHERE campus_id = ? AND sale_date BETWEEN ? AND ?`,
     [campusId, from, to],
   );
+  const [[ret]] = await conn.execute(
+    `SELECT COALESCE(SUM(rl.line_total), 0) AS returned, COUNT(DISTINCT r.id) AS returns_count
+       FROM pharmacy_sale_returns r
+       JOIN pharmacy_sale_return_lines rl ON rl.return_id = r.id
+       JOIN pharmacy_sales s ON s.id = r.sale_id
+      WHERE r.campus_id = ? AND s.status = 'ACTIVE' AND r.return_date BETWEEN ? AND ?`,
+    [campusId, from, to],
+  );
   const r = rows[0];
-  return { count: Number(r.sales ?? 0), cancelled: Number(r.cancelled ?? 0), total: str(r.total), billDiscount: str(r.bill_discount) };
+  return { count: Number(r.sales ?? 0), cancelled: Number(r.cancelled ?? 0), total: str(r.total), billDiscount: str(r.bill_discount), returned: str(ret.returned), returnsCount: Number(ret.returns_count ?? 0) };
 }
 
 // Documents with money still to be paid, oldest first, for a date range: consultation visits, procedure bills and pharmacy sales (cancelled
@@ -137,7 +172,8 @@ export async function outstandingRows(campusId, from, to, conn = db) {
   );
   const [sales] = await conn.execute(
     `SELECT * FROM (
-       SELECT 'Pharmacy sale' AS type, s.sale_no AS number, s.sale_date AS day, p.uhid, COALESCE(p.full_name, s.customer_name) AS party, s.total_amount AS total,
+       SELECT 'Pharmacy sale' AS type, s.sale_no AS number, s.sale_date AS day, p.uhid, COALESCE(p.full_name, s.customer_name) AS party,
+              s.total_amount - COALESCE((SELECT SUM(rl.line_total) FROM pharmacy_sale_returns r JOIN pharmacy_sale_return_lines rl ON rl.return_id = r.id WHERE r.sale_id = s.id), 0) AS total,
               COALESCE((SELECT SUM(x.amount) FROM pharmacy_payments x WHERE x.sale_id = s.id), 0) AS paid
          FROM pharmacy_sales s LEFT JOIN patients p ON p.id = s.patient_id
         WHERE s.campus_id = ? AND s.status = 'ACTIVE' AND s.sale_date BETWEEN ? AND ?) t

@@ -5,7 +5,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BackButton } from "@/components/common/back-button";
+import { BackToSettingsButton } from "@/components/common/back-to-settings-button";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { doctorService } from "@/features/doctor/services/doctorService";
 import { doctorsPath } from "../constants/doctor-constants";
@@ -38,7 +38,7 @@ export default async function DoctorsPage() {
     <div className="flex flex-col gap-5">
       <header className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
-          <BackButton href="/clinic" label="Back to Clinic" />
+          <BackToSettingsButton />
           <div className="flex flex-col gap-0.5">
             <h1 className="font-heading text-2xl font-bold tracking-tight">Doctors</h1>
             <p className="text-sm text-muted-foreground">

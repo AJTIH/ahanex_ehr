@@ -5,23 +5,14 @@ import { withTransaction } from "@/lib/db/transaction";
 import { errors } from "@/lib/errors";
 import { auditService } from "@/services/auditService";
 import { resolveFee, todayInClinic } from "@/features/consultation-fee/rules/fee-rules";
-import * as feeRepository from "@/features/consultation-fee/repositories/feeRepository";
 import * as doctorRepository from "@/features/doctor/repositories/doctorRepository";
 import * as procedureRepository from "@/features/procedure/repositories/procedureRepository";
 import * as ipServiceRepository from "@/features/ip-service/repositories/ipServiceRepository";
 import * as ipVisitRepository from "@/features/ip-visit/repositories/ipVisitRepository";
-import { DIRECT_FEES } from "@/features/ip-visit/constants/visit-constants";
 import { visitSummary, visitsByDay } from "@/features/ip-visit/rules/visit-rules";
 import { visitCategorySchema } from "@/features/ip-visit/validations/visit-validation";
 
 // The Visit entry screen's reads and the visit-category setting. The visits themselves are saved and cancelled by ipServiceService.
-
-// { [doctorId]: { NEW: "300.00" | null, REVISIT: ... } }: what the fee master says today for each doctor and this patient's category.
-function feeMap(rows, doctors, categoryId, onDate) {
-  return Object.fromEntries(
-    doctors.map((d) => [d.id, Object.fromEntries(Object.values(DIRECT_FEES).map((f) => [f.value, resolveFee(rows, { feeType: f.feeType, doctorId: d.id, categoryId, onDate })?.amount ?? null]))]),
-  );
-}
 
 export const ipVisitService = {
   // The patient number (IP no or UHID) -> the standing admission, the form's pickers and the visits so far. { found: false } when nobody has it.
@@ -34,15 +25,14 @@ export const ipVisitService = {
     if (!match) return { found: false };
 
     const today = todayInClinic();
-    const [admission, patient, categoryId, lines, procedures, categoryIds, doctorList, fees] = await Promise.all([
+    const [admission, patient, lines, procedures, categoryIds, doctorList, card] = await Promise.all([
       ipServiceRepository.getAdmissionForService(match.id),
       ipServiceRepository.getPatientForSlip(match.id),
-      ipServiceRepository.getPatientCategory(match.id),
       ipVisitRepository.listVisitLines(campusId, match.id),
       procedureRepository.listProcedures(campusId, { activeOnly: true }),
       ipVisitRepository.listActiveCategoryIds(campusId),
       doctorRepository.listDoctors(campusId, { activeOnly: true }),
-      feeRepository.listFees(campusId),
+      ipServiceRepository.getAdmissionCard(match.id),
     ]);
     const doctors = doctorList.map((d) => ({ id: d.id, name: d.fullName }));
     const { ip } = await getRequestContext();
@@ -51,10 +41,10 @@ export const ipVisitService = {
     return {
       found: true,
       patient,
+      card,
       admission: { id: admission.id, ipNo: admission.ipNo, admittedAt: admission.admittedAt, consultantDoctorId: admission.consultantDoctorId },
       visitTypes: procedures.filter((p) => categoryIds.includes(p.categoryId)).map((p) => ({ id: p.id, code: p.code, name: p.name, categoryName: p.categoryName, rate: p.rate, minAmount: p.minAmount, maxAmount: p.maxAmount })),
       doctors,
-      fees: feeMap(fees, doctors, categoryId, today),
       days: visitsByDay(lines),
       summary: visitSummary(lines),
       rights: { add: hasPermission(actor, "IP.VISIT.ADD"), discount: hasPermission(actor, "IP.SERVICE.EDIT"), cancel: hasPermission(actor, "IP.VISIT.CANCEL.ADD"), print: hasPermission(actor, "IP.SERVICE.PRINT") },

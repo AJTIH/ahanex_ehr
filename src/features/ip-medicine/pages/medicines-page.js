@@ -1,23 +1,22 @@
 import { forbidden } from "next/navigation";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
+import { PatientDesk } from "@/features/ip-service/components/patient-desk";
 import { ipMedicineService } from "@/features/ip-medicine/services/ipMedicineService";
-import { MedicineOverview } from "../components/medicine-overview";
+import { PharmacyBills } from "../components/pharmacy-bills";
 
-export const metadata = { title: "Medicine usage — Ahanex" };
+export const metadata = { title: "Pharmacy bills — Ahanex" };
 
-// The medicine desk: doses due, orders waiting for the pharmacy, and what each admission is charged for medicine.
-export default async function MedicinesPage() {
+const first = (v) => (Array.isArray(v) ? v[0] : v);
+
+export default async function PharmacyBillsPage({ searchParams }) {
+  const number = String(first((await searchParams).patient) ?? "").trim();
   const actor = await requireUser();
   await requirePagePermission(actor, "IP.MEDICINE.ACCESS"); // this page
   if (!holdsAnywhere(actor, "IP.MEDICINE.VIEW")) forbidden();
-  const data = await ipMedicineService.overview(actor);
+  const result = number ? await ipMedicineService.pharmacyBillByNumber(actor, number) : null;
   return (
-    <div className="flex flex-col gap-3">
-      <header className="flex flex-col gap-0.5">
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Medicine usage</h1>
-        <p className="text-sm text-muted-foreground">The doctor orders, the pharmacy issues from the batches, and the nurse records each dose given. Issuing and giving are separate steps.</p>
-      </header>
-      <MedicineOverview {...data} />
-    </div>
+    <PatientDesk title="Pharmacy bills" description="Medicines billed to admitted patients and what was returned. Enter the patient number." number={number} result={result}>
+      {result?.found && <PharmacyBills key={result.data.admission.id} data={result.data} />}
+    </PatientDesk>
   );
 }

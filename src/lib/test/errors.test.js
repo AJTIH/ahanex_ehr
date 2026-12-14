@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { AppError, errors, isDuplicateEntryError, toActionErrorMessage, toErrorResponse } from "@/lib/errors";
+import { AppError, asStockBusy, errors, isDuplicateEntryError, isLockContentionError, toActionErrorMessage, toErrorResponse, validationMessage } from "@/lib/errors";
 
 describe("errors factories", () => {
   it.each([
@@ -84,5 +84,36 @@ describe("isDuplicateEntryError", () => {
     expect(isDuplicateEntryError({ code: "ER_DUP_ENTRY" })).toBe(true);
     expect(isDuplicateEntryError({ code: "ER_NO_SUCH_TABLE" })).toBe(false);
     expect(isDuplicateEntryError(null)).toBe(false);
+  });
+});
+
+describe("lock contention", () => {
+  it.each([[{ code: "ER_LOCK_DEADLOCK" }], [{ code: "ER_LOCK_WAIT_TIMEOUT" }], [{ errno: 1213 }], [{ errno: 1205 }]])("%j is lock contention", (error) => {
+    expect(isLockContentionError(error)).toBe(true);
+  });
+
+  it("is not set off by other errors", () => {
+    expect(isLockContentionError(new Error("x"))).toBe(false);
+    expect(isLockContentionError({ code: "ER_DUP_ENTRY", errno: 1062 })).toBe(false);
+    expect(isLockContentionError(null)).toBe(false);
+  });
+
+  it("asStockBusy turns a deadlock into a friendly 409 and returns anything else unchanged", () => {
+    const busy = asStockBusy({ code: "ER_LOCK_DEADLOCK", errno: 1213, sqlMessage: "Deadlock found" });
+    expect(busy).toBeInstanceOf(AppError);
+    expect(busy).toMatchObject({ status: 409, code: "STOCK_BUSY", message: "The stock was busy with another entry. Please save again." });
+    const other = errors.validation("x");
+    expect(asStockBusy(other)).toBe(other);
+    const plain = new Error("boom");
+    expect(asStockBusy(plain)).toBe(plain);
+  });
+});
+
+describe("validationMessage", () => {
+  it("gives the message of a validation failure and null for anything else", () => {
+    expect(validationMessage(errors.validation("Choose a range of at most 366 days."))).toBe("Choose a range of at most 366 days.");
+    expect(validationMessage(z.string().min(3).safeParse("a").error)).toBeTruthy();
+    expect(validationMessage(errors.forbidden())).toBeNull();
+    expect(validationMessage(new Error("x"))).toBeNull();
   });
 });

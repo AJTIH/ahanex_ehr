@@ -129,18 +129,37 @@ describe("organizationService campus", () => {
     await expect(organizationService.updateCampus(nobody, { name: "X", timezone: "Asia/Kolkata" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
-  it("updates name and time zone and audits both values", async () => {
+  it("updates name and time zone and audits both values (no GST registration given: both stay empty)", async () => {
     await organizationService.updateCampus(manager, { name: "Travancore Medicity", timezone: "Asia/Dubai" });
-    expect(repo.updateCampus).toHaveBeenCalledWith(1, { name: "Travancore Medicity", timezone: "Asia/Dubai", updatedBy: manager.id }, TX);
+    expect(repo.updateCampus).toHaveBeenCalledWith(1, { name: "Travancore Medicity", timezone: "Asia/Dubai", gstin: null, stateCode: null, updatedBy: manager.id }, TX);
     expect(auditService.record).toHaveBeenCalledWith(
       expect.objectContaining({
         entityType: "campuses",
         summary: "Campus TMC updated",
-        oldValues: { name: "Travancore Medicity Campus", timezone: "Asia/Kolkata" },
-        newValues: { name: "Travancore Medicity", timezone: "Asia/Dubai" },
+        oldValues: { name: "Travancore Medicity Campus", timezone: "Asia/Kolkata", gstin: null, stateCode: null },
+        newValues: { name: "Travancore Medicity", timezone: "Asia/Dubai", gstin: null, stateCode: null },
       }),
       TX,
     );
+  });
+
+  it("saves the clinic's GSTIN and state code (upper-cased) and audits them in the same transaction", async () => {
+    await organizationService.updateCampus(manager, { name: "Travancore Medicity Campus", timezone: "Asia/Kolkata", gstin: "32aabcu9603r1zm", stateCode: "32" });
+    expect(repo.updateCampus).toHaveBeenCalledWith(
+      1,
+      { name: "Travancore Medicity Campus", timezone: "Asia/Kolkata", gstin: "32AABCU9603R1ZM", stateCode: "32", updatedBy: manager.id },
+      TX,
+    );
+    expect(auditService.record).toHaveBeenCalledWith(
+      expect.objectContaining({ entityType: "campuses", newValues: { name: "Travancore Medicity Campus", timezone: "Asia/Kolkata", gstin: "32AABCU9603R1ZM", stateCode: "32" } }),
+      TX,
+    );
+  });
+
+  it("rejects a bad GSTIN and a state code that does not match the GSTIN, and writes nothing", async () => {
+    await expect(organizationService.updateCampus(manager, { name: "X", timezone: "Asia/Kolkata", gstin: "32AABCU9603R1Z" })).rejects.toThrow(/valid 15-character GSTIN/);
+    await expect(organizationService.updateCampus(manager, { name: "X", timezone: "Asia/Kolkata", gstin: "32AABCU9603R1ZM", stateCode: "29" })).rejects.toThrow(/must match the GSTIN/);
+    expect(repo.updateCampus).not.toHaveBeenCalled();
   });
 
   it("rejects an invalid time zone", async () => {

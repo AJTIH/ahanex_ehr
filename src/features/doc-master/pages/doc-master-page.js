@@ -2,7 +2,7 @@ import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BackButton } from "@/components/common/back-button";
+import { BackToSettingsButton } from "@/components/common/back-to-settings-button";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { getDocMaster, docMasterPath } from "@/features/doc-master/constants/doc-masters";
 import { docMasterService } from "@/features/doc-master/services/docMasterService";
@@ -37,7 +37,7 @@ export default async function DocMasterPage({ params }) {
     <div className="flex flex-col gap-5">
       <header className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
-          <BackButton href="/doc" label="Back to Doc" />
+          <BackToSettingsButton />
           <div className="flex flex-col gap-0.5">
             <h1 className="font-heading text-2xl font-bold tracking-tight">{master.title}</h1>
             <p className="text-sm text-muted-foreground">

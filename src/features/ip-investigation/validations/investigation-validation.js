@@ -20,6 +20,8 @@ export const orderSchema = z.object({
   priority: z.enum(PRIORITIES.map((p) => p.value), { error: "Choose the priority." }),
   clinicalNotes: optionalText(250),
 });
+// Direct billing needs only the admission and the tests.
+export const billSchema = orderSchema.pick({ admissionId: true, procedureIds: true });
 export const collectSchema = z.object({ sampleNote: optionalText(150) });
 export const resultSchema = z.object({
   resultText: z.string({ error: "Enter the result." }).trim().min(1, "Enter the result.").max(4000, "Keep it within 4000 characters."),

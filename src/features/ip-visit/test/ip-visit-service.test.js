@@ -6,13 +6,11 @@ vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.2" })) }));
 vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransaction) }));
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
-vi.mock("@/features/consultation-fee/repositories/feeRepository", () => ({ listFees: vi.fn() }));
 vi.mock("@/features/doctor/repositories/doctorRepository", () => ({ listDoctors: vi.fn() }));
 vi.mock("@/features/procedure/repositories/procedureRepository", () => ({ listProcedures: vi.fn(), listCategories: vi.fn(), getCategory: vi.fn() }));
-vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({ findStandingByNumber: vi.fn(), getAdmissionForService: vi.fn(), getPatientForSlip: vi.fn(), getPatientCategory: vi.fn() }));
+vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({ findStandingByNumber: vi.fn(), getAdmissionForService: vi.fn(), getPatientForSlip: vi.fn(), getPatientCategory: vi.fn(), getAdmissionCard: vi.fn() }));
 vi.mock("@/features/ip-visit/repositories/ipVisitRepository", () => ({ listVisitLines: vi.fn(), listActiveCategoryIds: vi.fn(), upsertCategory: vi.fn() }));
 
-const fees = await import("@/features/consultation-fee/repositories/feeRepository");
 const doctors = await import("@/features/doctor/repositories/doctorRepository");
 const procedures = await import("@/features/procedure/repositories/procedureRepository");
 const services = await import("@/features/ip-service/repositories/ipServiceRepository");
@@ -35,7 +33,6 @@ beforeEach(() => {
   procedures.listCategories.mockResolvedValue([category(), category({ id: 9, name: "Radiology" }), category({ id: 10, isActive: false })]);
   procedures.getCategory.mockResolvedValue(category());
   doctors.listDoctors.mockResolvedValue([{ id: 7, fullName: "Dr. Rao" }]);
-  fees.listFees.mockResolvedValue([{ id: 1, feeType: "CONSULTATION_REVISIT", doctorId: 7, categoryId: null, amount: "300.00", effectiveFrom: "2020-01-01" }]);
 });
 
 authorizationCases({ name: "ipVisitService.byNumber", right: "IP.VISIT.VIEW", call: (a) => ipVisitService.byNumber(a, "IP000001"), untouched: () => expect(repo.listVisitLines).not.toHaveBeenCalled() });
@@ -49,10 +46,9 @@ describe("byNumber", () => {
     expect(auditService.recordSafe).not.toHaveBeenCalled();
   });
 
-  it("offers only visit-category procedures, the master fee per doctor (null when none), and audits the read", async () => {
+  it("offers only visit-category procedures, reads no OP fee master, and audits the read", async () => {
     const data = await ipVisitService.byNumber(clerk, "ip000001");
     expect(data.visitTypes.map((t) => t.id)).toEqual([4]);
-    expect(data.fees).toEqual({ 7: { NEW: null, REVISIT: "300.00" } });
     expect(auditService.recordSafe).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_VISITS_VIEWED", entityId: 70 }));
   });
 });

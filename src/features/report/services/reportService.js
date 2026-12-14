@@ -57,13 +57,35 @@ const BUILDERS = {
   },
 
   async pharmacy(actor, { from, to }) {
-    const [rows, summary] = await Promise.all([reportRepository.pharmacyRows(actor.activeCampusId, from, to), reportRepository.pharmacySummary(actor.activeCampusId, from, to)]);
+    const [sold, returnedRows, summary] = await Promise.all([
+      reportRepository.pharmacyRows(actor.activeCampusId, from, to),
+      reportRepository.pharmacyReturnRows(actor.activeCampusId, from, to),
+      reportRepository.pharmacySummary(actor.activeCampusId, from, to),
+    ]);
+    // One row per medicine: what was sold in the range, what came back in the range (a medicine only returned still gets a row), and the net.
+    // Merged on the item id (the SQL groups by it): a medicine renamed between the sale and the return stays one row, not two.
+    const keyOf = (r) => r.itemId ?? r.item;
+    const byItem = new Map(sold.map((r) => [keyOf(r), { ...r, returnedQuantity: 0, returned: "0.00" }]));
+    for (const r of returnedRows) {
+      const row = byItem.get(keyOf(r)) ?? { itemId: r.itemId, item: r.item, category: r.category, quantity: 0, gross: "0.00", discount: "0.00", net: "0.00" };
+      byItem.set(keyOf(r), { ...row, returnedQuantity: r.quantity, returned: r.net });
+    }
+    const rows = [...byItem.values()]
+      .map((r) => ({ ...r, netOfReturns: fromPaiseSigned(toPaise(r.net) - toPaise(r.returned)) }))
+      .sort((a, b) => toPaiseSigned(b.netOfReturns) - toPaiseSigned(a.netOfReturns) || a.item.localeCompare(b.item));
     const totals = totalsFor(getReport("pharmacy"), rows);
     return {
       rows,
       totals,
-      tiles: [tile("Sales", summary.count), tile("Sales cancelled", summary.cancelled), tile("Sold (net of line discounts)", totals.net, "money"), tile("Whole-sale discounts", summary.billDiscount, "money")],
-      note: "The net of the lines is before any discount given on a whole sale; those discounts are shown apart.",
+      tiles: [
+        tile("Sales", summary.count),
+        tile("Sales cancelled", summary.cancelled),
+        tile("Sold (net of line discounts)", totals.net, "money"),
+        tile("Returned (net of line discounts)", totals.returned, "money"),
+        tile("Net of returns", totals.netOfReturns, "money"),
+        tile("Whole-sale discounts", summary.billDiscount, "money"),
+      ],
+      note: "The net of the lines is before any discount given on a whole sale (shown apart) and before GST. A return is counted on the day it was made, at its share of the line it returns.",
     };
   },
 
@@ -77,21 +99,22 @@ const BUILDERS = {
   },
 
   async "stock-value"(actor) {
-    const [items, batches] = await Promise.all([masterRepository.listItems(actor.activeCampusId), stockRepository.listStockedBatches(actor.activeCampusId)]);
+    // Every store's stock: one row per store and batch, so a batch held in two stores is counted once.
+    const [items, batches] = await Promise.all([masterRepository.listItems(actor.activeCampusId), stockRepository.listStockedBatches(actor.activeCampusId, {})]);
     const byItem = new Map();
     for (const b of batches) {
-      const t = byItem.get(b.itemId) ?? { quantity: 0, cost: 0, mrp: 0, batches: 0 };
+      const t = byItem.get(b.itemId) ?? { quantity: 0, cost: 0, mrp: 0, batchIds: new Set() };
       t.quantity += b.qtyOnHand;
       t.cost += b.qtyOnHand * toPaise(b.unitCost);
       t.mrp += b.qtyOnHand * toPaise(b.mrp);
-      t.batches += 1;
+      t.batchIds.add(b.id);
       byItem.set(b.itemId, t);
     }
     const rows = items
       .filter((i) => byItem.has(i.id))
       .map((i) => {
         const t = byItem.get(i.id);
-        return { item: `${i.name} (${i.code})`, category: i.categoryName, batches: t.batches, quantity: t.quantity, costValue: fromPaise(t.cost), mrpValue: fromPaise(t.mrp) };
+        return { item: `${i.name} (${i.code})`, category: i.categoryName, batches: t.batchIds.size, quantity: t.quantity, costValue: fromPaise(t.cost), mrpValue: fromPaise(t.mrp) };
       });
     const totals = totalsFor(getReport("stock-value"), rows);
     return { rows, totals, tiles: [tile("Items in stock", rows.length), tile("Units on hand", totals.quantity), tile("Value at cost", totals.costValue, "money"), tile("Value at MRP", totals.mrpValue, "money")] };
@@ -142,7 +165,7 @@ export const reportService = {
       reportRepository.pharmacySummary(campusId, today, today),
       reportRepository.outstandingRows(campusId, addDays(today, -OUTSTANDING_DAYS), today),
       masterRepository.listItems(campusId),
-      stockRepository.listStockedBatches(campusId),
+      stockRepository.listStockedBatches(campusId, {}), // every store
     ]);
 
     // Net collection per day for the chart (every day of the week, even one with nothing), and today's split by mode.
@@ -157,8 +180,10 @@ export const reportService = {
 
     const owed = outstanding.reduce((t, r) => t + (toPaise(r.total) - toPaise(r.paid)), 0);
     const summary = summarizeItems(items.filter((i) => i.isActive), batches);
-    const near = batches.filter((b) => expiryState(b.expiryDate, today) === "NEAR").length;
-    const expired = batches.filter((b) => expiryState(b.expiryDate, today) === "EXPIRED").length;
+    // Batches, not store rows: a batch held in two stores counts once.
+    const countBatches = (state) => new Set(batches.filter((b) => expiryState(b.expiryDate, today) === state).map((b) => b.id)).size;
+    const near = countBatches("NEAR");
+    const expired = countBatches("EXPIRED");
     const costValue = batches.reduce((t, b) => t + b.qtyOnHand * toPaise(b.unitCost), 0);
 
     return {
@@ -167,7 +192,8 @@ export const reportService = {
       collection: { net: todayTotals.net, cash: todayTotals.cash, upi: todayTotals.upi, card: todayTotals.card },
       trend,
       procedures: { count: procedures.count, total: procedures.total },
-      pharmacy: { count: pharmacy.count, total: pharmacy.total },
+      // The day's sale documents, and the day's sales less the credit given back by returns made today (exact line totals).
+      pharmacy: { count: pharmacy.count, total: fromPaiseSigned(toPaiseSigned(pharmacy.total) - toPaiseSigned(pharmacy.returned ?? "0.00")), returned: pharmacy.returned ?? "0.00" },
       outstanding: { count: outstanding.length, balance: fromPaiseSigned(owed), days: OUTSTANDING_DAYS },
       stock: { lowItems: summary.filter((i) => i.isLow).length, nearExpiry: near, expired, costValue: fromPaise(costValue) },
     };

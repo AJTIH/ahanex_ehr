@@ -1,5 +1,6 @@
 import { BackToSettingsButton } from "@/components/common/back-to-settings-button";
-import { requirePagePermission, requireUser } from "@/lib/auth";
+import { forbidden } from "next/navigation";
+import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { ipVisitService } from "@/features/ip-visit/services/ipVisitService";
 import { VisitCategories } from "../components/visit-categories";
 
@@ -7,7 +8,8 @@ export const metadata = { title: "Visit categories — Ahanex" };
 
 export default async function VisitCategoriesPage() {
   const actor = await requireUser();
-  await requirePagePermission(actor, "IP.VISITCAT.MANAGE");
+  await requirePagePermission(actor, "IP.VISITCAT.ACCESS"); // this page
+  if (!holdsAnywhere(actor, "IP.VISITCAT.MANAGE")) forbidden();
   const categories = await ipVisitService.categories(actor);
   return (
     <div className="flex flex-col gap-5">

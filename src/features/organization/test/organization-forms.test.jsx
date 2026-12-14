@@ -9,6 +9,14 @@ const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, back: vi.fn(), refresh }) }));
 vi.mock("@/features/organization/actions/organization-actions", () => ({ updateOrganizationAction: vi.fn(), updateCampusAction: vi.fn() }));
 vi.mock("@/lib/notify", () => ({ notifySaved: vi.fn(), notifyError: vi.fn() }));
+vi.mock("@/components/common/gst-state-select", () => ({
+  GstStateSelect: ({ id = "stateCode", value, onValueChange }) => (
+    <select id={id} value={value ?? ""} onChange={(e) => onValueChange(e.target.value)}>
+      <option value="">-</option>
+      <option value="32">Kerala</option>
+    </select>
+  ),
+}));
 
 const { updateOrganizationAction, updateCampusAction } = await import("@/features/organization/actions/organization-actions");
 const { notifyError, notifySaved } = await import("@/lib/notify");
@@ -76,9 +84,30 @@ describe("CampusForm", () => {
     await user.clear(screen.getByLabelText("Time zone"));
     await user.type(screen.getByLabelText("Time zone"), "Asia/Dubai");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(updateCampusAction).toHaveBeenCalledWith({ name: "Travancore Medicity Campus", timezone: "Asia/Dubai" }));
+    await waitFor(() => expect(updateCampusAction).toHaveBeenCalledWith({ name: "Travancore Medicity Campus", timezone: "Asia/Dubai", gstin: null, stateCode: null }));
     expect(notifySaved).toHaveBeenCalledWith({ entity: "campus", name: "Travancore Medicity Campus", isEdit: true });
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("saves the clinic's GSTIN and state", async () => {
+    updateCampusAction.mockResolvedValue({ ok: true });
+    const user = userEvent.setup();
+    render(<CampusForm campus={campus} />);
+    await user.type(screen.getByLabelText("GSTIN"), "32aabcu9603r1zm");
+    await user.selectOptions(screen.getByLabelText("State"), "32");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(updateCampusAction).toHaveBeenCalledWith({ name: "Travancore Medicity Campus", timezone: "Asia/Kolkata", gstin: "32AABCU9603R1ZM", stateCode: "32" }),
+    );
+  });
+
+  it("shows the GSTIN error from the shadcn Field and does not submit", async () => {
+    const user = userEvent.setup();
+    render(<CampusForm campus={campus} />);
+    await user.type(screen.getByLabelText("GSTIN"), "32AABCU9603R1Z");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText("Enter a valid 15-character GSTIN, for example 32AABCU9603R1ZM.")).toBeTruthy();
+    expect(updateCampusAction).not.toHaveBeenCalled();
   });
 
   it("rejects an unknown time zone before submitting", async () => {

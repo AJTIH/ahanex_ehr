@@ -21,12 +21,4 @@ export const ENTRY_TYPES = {
   REFUND_DEPOSIT: { label: "Deposit refunded", kind: "out", help: "A deposit given back" },
   DISCOUNT: { label: "Discount", kind: "adj", help: "A discount on the whole account" },
 };
-export const AUTH_STATUSES = [
-  { value: "PENDING", label: "Pending" },
-  { value: "APPROVED", label: "Approved" },
-  { value: "PARTIAL", label: "Partly approved" },
-  { value: "REJECTED", label: "Rejected" },
-  { value: "SETTLED", label: "Settled" },
-];
-export const AUTH_LABELS = Object.fromEntries(AUTH_STATUSES.map((s) => [s.value, s.label]));
-export const paths = { home: "/ip/billing", admission: (id) => `/ip/admissions/${id}/bill`, statement: (id, billId) => `/ip/admissions/${id}/bill/statement/${billId}`, receipt: (id, entryId) => `/ip/admissions/${id}/bill/receipt/${entryId}` };
+export const paths = { statement: (id, billId) => `/ip/admissions/${id}/bill/statement/${billId}`, receipt: (id, entryId) => `/ip/admissions/${id}/bill/receipt/${entryId}` };

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BedDouble, MoreVertical } from "lucide-react";
+import { MoreVertical } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +12,6 @@ import { BED_LABELS, BED_STATUSES, STATUS_TONES } from "../constants/ip-bed-cons
 import { AllocateDialog, StatusDialog, TransferDialog } from "./bed-dialogs";
 
 const ALL = "all";
-const when = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 const locationOf = (b) => `${b.buildingName} / ${b.floorName} / ${b.roomName} · bed ${b.bedNo}`;
 
 function BedTile({ bed, rights, onAction }) {
@@ -21,15 +20,14 @@ function BedTile({ bed, rights, onAction }) {
   if (bed.status === "OCCUPIED" && rights.canAllocate) menu.push({ key: "transfer", label: "Transfer to another bed" });
   if (bed.status !== "OCCUPIED" && rights.canManage) menu.push({ key: "status", label: bed.status === "CLEANING" ? "Mark cleaned (set status)" : "Change status" });
   return (
-    <div className={`flex flex-col gap-1 rounded-lg border p-2.5 text-sm ${STATUS_TONES[bed.status]}`}>
-      <div className="flex items-center gap-1.5">
-        <BedDouble className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="font-semibold">Bed {bed.bedNo}</span>
-        <Badge variant="outline" className="ml-auto bg-background/60 text-[10px]">{BED_LABELS.status[bed.status]}</Badge>
+    <div className={`flex min-w-0 flex-col gap-0.5 rounded-md border px-2 py-1.5 text-xs ${STATUS_TONES[bed.status]}`}>
+      <div className="flex min-h-6 items-center gap-1">
+        <span className="truncate font-semibold">Bed {bed.bedNo}</span>
+        <Badge variant="outline" className="ml-auto shrink-0 bg-background/60 px-1.5 text-[10px]">{BED_LABELS.status[bed.status]}</Badge>
         {menu.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label={`Actions for bed ${bed.bedNo}`}>
+              <Button type="button" variant="ghost" size="icon-xs" className="-mr-1 shrink-0" aria-label={`Actions for bed ${bed.bedNo}`}>
                 <MoreVertical />
               </Button>
             </DropdownMenuTrigger>
@@ -51,15 +49,14 @@ function BedTile({ bed, rights, onAction }) {
           </DropdownMenu>
         )}
       </div>
-      <span className="text-xs text-muted-foreground">{bed.roomTypeName}</span>
+      <span className="truncate text-[11px] text-muted-foreground" title={bed.roomTypeName}>{bed.roomTypeName}</span>
       {bed.occupant && (
-        <div className="flex flex-col text-xs">
-          <span className="font-medium">{bed.occupant.patientName}</span>
-          <span className="font-mono text-muted-foreground">{bed.occupant.ipNo}</span>
-          <span className="text-muted-foreground">since {when(bed.occupant.since)}</span>
+        <div className="flex min-w-0 flex-col text-[11px]">
+          <span className="truncate text-xs font-medium" title={bed.occupant.patientName}>{bed.occupant.patientName}</span>
+          <span className="truncate font-mono text-muted-foreground">{bed.occupant.ipNo}</span>
         </div>
       )}
-      {!bed.occupant && bed.statusNote && <span className="text-xs text-muted-foreground">{bed.statusNote}</span>}
+      {!bed.occupant && bed.statusNote && <span className="line-clamp-2 text-[11px] text-muted-foreground" title={bed.statusNote}>{bed.statusNote}</span>}
     </div>
   );
 }
@@ -119,7 +116,7 @@ export function BedBoard({ beds, counts, rights }) {
           <CardHeader className="border-b">
             <CardTitle className="text-sm">{g.title}</CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <CardContent className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-1.5">
             {g.beds.map((b) => (
               <BedTile key={b.id} bed={b} rights={rights} onAction={(kind, bed) => setDialog({ kind, bed })} />
             ))}

@@ -1,6 +1,6 @@
 // The short lookup lists of the Clinic module. They have the same shape (code, name, active), so one set of files serves
-// both; this file is the only place that tells them apart. The key is the URL segment: /clinic/masters/<key>.
-// `table` and `flag.column` are fixed here and never come from a request. Neither list has a yes/no switch (flag: null).
+// both; this file is the only place that tells them apart. The key is the URL segment: /settings/clinic/<key>, or /settings/inventory/<key> for the stock lists (item-categories).
+// `table` and `flag.column` are fixed here and never come from a request. A master may have a yes/no switch (`flag`) or a one-of-many choice (`choice`, e.g. the procedure group type).
 export const CLINIC_MASTERS = {
   "patient-categories": {
     key: "patient-categories",
@@ -49,8 +49,22 @@ export const CLINIC_MASTERS = {
     codeHelp: "Short code, 2 to 10 letters or digits.",
     codePlaceholder: "PROC",
     namePlaceholder: "Procedures",
-    // An investigation group (lab, radiology ...): its procedures are requested in the consultation as investigations (a fixed column, never from a request).
-    flag: { column: "is_investigation", label: "Investigation group (lab, radiology, ...)", header: "Investigations", help: "Tick it for a group of tests: its procedures are requested in the consultation as investigations, not as procedures." },
+    // The type of the group (a fixed column, never from a request). is_investigation follows it (1 only for Investigation).
+    flag: null,
+    choice: {
+      column: "group_type",
+      syncColumn: "is_investigation",
+      syncValue: "INVESTIGATION",
+      label: "Group type",
+      header: "Type",
+      help: "Where its procedures are requested: all of them appear in the consultation's Investigation and Diagnosis card; the type lets the doctor filter them.",
+      default: "PROCEDURE",
+      options: [
+        { value: "PROCEDURE", label: "Procedures" },
+        { value: "INVESTIGATION", label: "Investigation" },
+        { value: "DIAGNOSTIC", label: "Diagnostic Procedures" },
+      ],
+    },
     info: {
       whatIsIt: "The widest grouping of the services the clinic bills, for example Procedures, Laboratory or Injections.",
       whatItsFor: "Every procedure category sits under one group, and every procedure belongs to a group and one of its categories. The billing screen lets the desk narrow the procedure list by group. A group is deactivated, not deleted, so old bills keep their history.",
@@ -159,4 +173,6 @@ export function getClinicMaster(key) {
   return Object.hasOwn(CLINIC_MASTERS, key) ? CLINIC_MASTERS[key] : null;
 }
 
-export const clinicMasterPath = (master) => `/clinic/masters/${master.key}`;
+// Item categories belong to Inventory settings, every other list to Clinic settings.
+export const clinicMasterPathForKey = (key) => (key === "item-categories" ? `/settings/inventory/${key}` : `/settings/clinic/${key}`);
+export const clinicMasterPath = (master) => clinicMasterPathForKey(master.key);

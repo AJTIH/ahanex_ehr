@@ -4,6 +4,8 @@ import { getRequestContext } from "@/lib/auth/request-context";
 import { AppError } from "@/lib/errors";
 import { auditService } from "@/services/auditService";
 import { todayInClinic } from "@/features/consultation-fee/rules/fee-rules";
+import * as ipInpatientRepository from "@/features/ip-inpatient/repositories/ipInpatientRepository";
+import { inpatientFilterSchema } from "@/features/ip-inpatient/validations/ip-inpatient-validation";
 import * as ipAdvanceRepository from "@/features/ip-advance/repositories/ipAdvanceRepository";
 import * as ipPartBillRepository from "@/features/ip-part-bill/repositories/ipPartBillRepository";
 import { buildPartBill, resolveUpTo } from "@/features/ip-part-bill/rules/part-bill-rules";
@@ -12,6 +14,8 @@ import { upToSchema } from "@/features/ip-part-bill/validations/part-bill-valida
 // The part bill of an admitted patient: the charges from admission through a clinic date, by procedure category, with the money received up to then and what is
 // still payable. It is worked out on demand and never stored: no number, no table. The service only READS (and writes the audit log); money is taken only at the
 // IP advance desk. It is refused once a discharge entry exists.
+
+export const PART_BILL_LIST_PAGE_SIZE = 25;
 
 export const DISCHARGING_MESSAGE = "A discharge entry exists, so a part bill cannot be made. Use discharge billing.";
 
@@ -30,6 +34,19 @@ async function figures(admission, rawUpTo) {
 }
 
 export const ipPartBillService = {
+  // One page of the admitted patients of the campus, to choose whose part bill to open (name / IP no / UHID, ward, consultant). Bad filter values are ignored.
+  async admitted(actor, rawFilters = {}) {
+    await requirePermission(actor, "IP.PARTBILL.VIEW");
+    const filters = inpatientFilterSchema.parse(rawFilters ?? {});
+    const campusId = actor.activeCampusId;
+    const [{ rows, total }, wards, doctors] = await Promise.all([
+      ipInpatientRepository.listInpatients(campusId, filters, { limit: PART_BILL_LIST_PAGE_SIZE, offset: (filters.page - 1) * PART_BILL_LIST_PAGE_SIZE }),
+      ipInpatientRepository.listWardRooms(campusId),
+      ipInpatientRepository.listDoctorsWithInpatients(campusId),
+    ]);
+    return { rows, total, page: filters.page, pageSize: PART_BILL_LIST_PAGE_SIZE, filters, wards, doctors };
+  },
+
   // The screen for one patient number (an IP number or a UHID of a patient admitted now). Reading it is audited (no line detail in the audit).
   async forPatient(actor, rawNumber, rawUpTo) {
     await requirePermission(actor, "IP.PARTBILL.VIEW");

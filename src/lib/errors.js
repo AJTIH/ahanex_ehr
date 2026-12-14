@@ -37,6 +37,26 @@ export function isDuplicateEntryError(error) {
   return error?.code === "ER_DUP_ENTRY";
 }
 
+// The message of a bad-input failure (a VALIDATION_ERROR or a ZodError) for a page that shows it inline; null for any other error.
+export function validationMessage(error) {
+  if (error instanceof AppError) return error.code === "VALIDATION_ERROR" ? error.message : null;
+  if (error?.name === "ZodError") return error.issues?.[0]?.message ?? "Invalid request data.";
+  return null;
+}
+
+// MySQL gave up on this transaction: it was the deadlock victim (1213) or waited too long for a row lock (1205). Nothing was written.
+export function isLockContentionError(error) {
+  return error?.code === "ER_LOCK_DEADLOCK" || error?.code === "ER_LOCK_WAIT_TIMEOUT" || error?.errno === 1213 || error?.errno === 1205;
+}
+
+// For the catch of a stock-writing transaction (GRN, purchase return, transfer, sale, sale return, cancel, IP issue): a lock contention
+// becomes a friendly 409 (save again; the screen keeps its request key, so a retry makes one document); anything else comes back unchanged.
+// Deliberately not in runAction/toErrorResponse: those serve every module, and "the stock was busy" is only true for the stock writers.
+export function asStockBusy(error) {
+  if (!isLockContentionError(error)) return error;
+  return new AppError("The stock was busy with another entry. Please save again.", { code: "STOCK_BUSY", status: 409 });
+}
+
 // Maps any thrown value to the standard, client-safe error response. SQL errors, stack traces and
 // raw ZodErrors never reach the client; anything unrecognised becomes a generic 500.
 // `onUnexpected` lets the caller log the real error server-side.

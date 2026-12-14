@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
-import { ClipboardList, ClipboardPlus, FileText, Lock, UserRound } from "lucide-react";
+import { ClipboardCheck, ClipboardList, ClipboardPlus, FileText, History, Lock, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,8 +15,12 @@ import { consultationService } from "@/features/consultation/services/consultati
 import { StartConsultationButton } from "../components/start-consultation-button";
 import { AddendumForm, ConsultationForm } from "../components/consultation-form";
 import { AddendaList, ConsultationHistory, ConsultationReadTabs } from "../components/consultation-view";
-import { ConsultationSectionNav } from "../components/consultation-tabs";
-import { ConsultationOverview } from "../components/consultation-overview";
+import { ConsultationSectionNav } from "../components/consultation-nav";
+import { buildAlerts } from "../components/consultation-alerts";
+import { ConsultationLiveProvider } from "../components/consultation-live";
+import { ConsultationSummary } from "../components/consultation-summary";
+import { CollapsibleSection } from "../components/collapsible-section";
+import { allergenWords, liveFromConsultation } from "../rules/consultation-live";
 import { AssessmentHistory } from "@/features/assessment/components/assessment-history";
 import { paths } from "../constants/consultation-constants";
 
@@ -72,7 +76,17 @@ export default async function ConsultationRecordPage({ params }) {
   const knownAllergies = await assessmentService.knownAllergies(actor, patient.id);
 
   const noRight = <Card size="sm"><CardContent className="py-8 text-center text-sm text-muted-foreground">You do not have the right to view the initial assessment.</CardContent></Card>;
-  const overviewNode = <ConsultationOverview patient={patient} visit={visit} consultation={consultation} assessment={canSeeAssessment ? assessment : null} knownAllergies={knownAllergies} statusBadge={stateBadge(visit, consultation)} />;
+  const alerts = buildAlerts({ consultation, assessment: canSeeAssessment ? assessment : null, knownAllergies });
+  // The medicine allergy of the patient (its words), so a prescribed medicine of the same name is flagged; the last completed consultation, for "Same as last visit".
+  const drugWords = knownAllergies?.fields?.allergyDrug === "YES" ? allergenWords(knownAllergies.fields.allergyDrugDetails) : [];
+  const drugAllergy = drugWords.length ? { words: drugWords } : null;
+  const lastVisit = history[0] ? { visitId: history[0].visitId, visitDate: history[0].visitDate } : null;
+  const attention = [
+    assessment && canSeeAssessment && assessment.needsAttention ? "Needs attention" : null,
+    canSeeAssessment && assessment?.fallRisk === "HIGH" ? "High fall risk" : null,
+    canSeeAssessment && assessment?.pregHighRisk === "YES" ? "High-risk pregnancy" : null,
+    consultation?.admission ? "Admission advised" : null,
+  ].filter(Boolean);
   const historyNode = canSeeAssessment ? <AssessmentHistory assessment={assessment} /> : noRight;
   const assessmentNode = canSeeAssessment ? (
     <AssessmentSummary
@@ -85,8 +99,13 @@ export default async function ConsultationRecordPage({ params }) {
   ) : noRight;
 
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <ConsultationLiveProvider initial={liveFromConsultation(consultation)}>
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_19rem] xl:grid-cols-[11rem_minmax(0,1fr)_19rem]">
       <KnownAllergyAlert allergies={knownAllergies} />
+      {/* The section menu as a rail on a wide screen; under the header on a narrower one. */}
+      <div className="hidden xl:block">
+        {consultation && <div className="sticky top-0"><ConsultationSectionNav rights={record.rights} vertical /></div>}
+      </div>
       <div className="flex min-w-0 flex-col gap-3">
       {/* Fixed at the top of the column while the page scrolls. */}
       <div className="sticky top-0 z-20">
@@ -104,14 +123,16 @@ export default async function ConsultationRecordPage({ params }) {
           <span className="text-muted-foreground">
             {dmy(visit.visitDate)} · {visit.sessionName} · {visit.tokenNo ? `Token ${visit.tokenNo}` : visit.slotStart}
           </span>
+          {attention.map((a) => (
+            <Badge key={a} variant="outline" className="border-transparent bg-destructive/10 text-destructive dark:text-stone-100">{a}</Badge>
+          ))}
         </div>
       </PatientRecordHeader>
-      {consultation && <div className="mt-1"><ConsultationSectionNav /></div>}
+      {consultation && <div className="mt-1 xl:hidden"><ConsultationSectionNav rights={record.rights} /></div>}
       </div>
 
           {!consultation && (
             <>
-              {overviewNode}
               <Card size="sm">
                 <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
                   <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -138,9 +159,10 @@ export default async function ConsultationRecordPage({ params }) {
               admissionRoomTypes={admissionRoomTypes}
               rights={record.rights}
               visit={{ id: visit.id, visitNo: visit.visitNo, visitDate: visit.visitDate }}
-              overview={overviewNode}
               history={historyNode}
               assessment={assessmentNode}
+              drugAllergy={drugAllergy}
+              lastVisit={lastVisit}
             />
           )}
           {consultation && !record.canEdit && (
@@ -148,7 +170,6 @@ export default async function ConsultationRecordPage({ params }) {
               consultation={consultation}
               printHref={record.rights.prescription.print ? `${paths.record(visit.id)}/prescription` : null}
               rights={record.rights}
-              overview={overviewNode}
               history={historyNode}
               assessment={assessmentNode}
               addenda={
@@ -166,9 +187,10 @@ export default async function ConsultationRecordPage({ params }) {
             />
           )}
         </div>
-      <aside className="max-lg:order-first lg:sticky lg:top-0 lg:h-[calc(100svh-5rem)] lg:self-start">
-        {/* Fixed beside the form, like the initial assessment card: it does not scroll with the page, only inside itself if the window is short. */}
-        <Card size="sm" className="h-full">
+      <aside className="no-scrollbar flex flex-col gap-3 max-lg:order-first lg:sticky lg:top-0 lg:max-h-[calc(100svh-5rem)] lg:self-start lg:overflow-y-auto">
+        {/* Fixed beside the form: it does not scroll with the page, only inside itself if the window is short. */}
+        <ConsultationSummary alerts={alerts} />
+        <Card size="sm">
           <CardContent className="no-scrollbar flex flex-col gap-3 overflow-y-auto">
             <ConsultationHistory history={history} bare />
             {consultation?.status === "COMPLETED" && record.rights.prescription.print && (
@@ -196,5 +218,6 @@ export default async function ConsultationRecordPage({ params }) {
         </Card>
       </aside>
     </div>
+    </ConsultationLiveProvider>
   );
 }

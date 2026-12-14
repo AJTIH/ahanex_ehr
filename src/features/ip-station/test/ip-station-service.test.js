@@ -28,7 +28,7 @@ const { ipStationService } = await import("@/features/ip-station/services/ipStat
 const ALL = ["IP.STATION.ACCESS", "IP.STATION.VIEW", "IP.STATION.ADD", "IP.STATION.EDIT"];
 const manager = makeActor({ id: 60, permissions: ALL });
 
-const station = (extra = {}) => ({ id: 5, campusId: 1, code: "NS1", name: "Ward A", departmentId: 4, departmentName: "Nursing", isStockable: true, isActive: true, ...extra });
+const station = (extra = {}) => ({ id: 5, campusId: 1, code: "NS1", name: "Ward A", departmentId: 4, departmentName: "Nursing", isStore: true, isActive: true, ...extra });
 const input = (extra = {}) => ({ code: "ns1", name: "Ward A", departmentId: 4, roomIds: [3, 7], ...extra });
 
 beforeEach(() => {

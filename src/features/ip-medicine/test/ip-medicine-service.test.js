@@ -7,10 +7,12 @@ vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.2" })) }));
 vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransaction) }));
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
+vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({ findStandingByNumber: vi.fn(), getAdmissionCard: vi.fn() }));
 vi.mock("@/features/doctor/repositories/doctorRepository", () => ({ findByUserId: vi.fn() }));
 vi.mock("@/features/inventory/repositories/masterRepository", () => ({ getItem: vi.fn(), listItems: vi.fn() }));
 vi.mock("@/features/inventory/repositories/stockRepository", () => ({ listStockedBatches: vi.fn() }));
 vi.mock("@/features/inventory/services/stockService", () => ({ stockService: { lockBatches: vi.fn(), issueToAdmission: vi.fn(), returnFromAdmission: vi.fn() } }));
+vi.mock("@/features/store-map/services/storeMapService", () => ({ storeMapService: { resolveDepartment: vi.fn() } }));
 vi.mock("@/features/clinic-master/repositories/clinicMasterRepository", () => ({ listRows: vi.fn(async () => []) }));
 vi.mock("@/features/ip-medicine/repositories/ipMedicineRepository", () => ({
   insertOrder: vi.fn(),
@@ -27,6 +29,7 @@ vi.mock("@/features/ip-medicine/repositories/ipMedicineRepository", () => ({
   listDueDoses: vi.fn(),
   insertIssue: vi.fn(),
   listIssues: vi.fn(),
+  listReturns: vi.fn(),
   getIssueForUpdate: vi.fn(),
   insertReturn: vi.fn(),
   getAdmissionForMedicine: vi.fn(),
@@ -37,6 +40,8 @@ const doctors = await import("@/features/doctor/repositories/doctorRepository");
 const masters = await import("@/features/inventory/repositories/masterRepository");
 const stockRepo = await import("@/features/inventory/repositories/stockRepository");
 const { stockService } = await import("@/features/inventory/services/stockService");
+const { storeMapService } = await import("@/features/store-map/services/storeMapService");
+const { errors } = await import("@/lib/errors");
 const repo = await import("@/features/ip-medicine/repositories/ipMedicineRepository");
 const { auditService } = await import("@/services/auditService");
 const { ipMedicineService } = await import("@/features/ip-medicine/services/ipMedicineService");
@@ -48,7 +53,8 @@ const today = todayInClinic();
 const admission = (extra = {}) => ({ id: 70, campusId: 1, ipNo: "IP000001", status: "ADMITTED", ...extra });
 const item = { id: 4, campusId: 1, code: "PARA", name: "Paracetamol", unit: "TAB", isActive: true };
 const order = (extra = {}) => ({ admissionId: 70, itemId: 4, dose: "500 mg", route: "ORAL", frequency: "1-0-1", timesPerDay: "2", unitsPerDose: "1", durationDays: "3", startDate: today, timing: "AFTER", instructions: "", ...extra });
-const batch = (extra = {}) => ({ id: 9, campusId: 1, itemId: 4, batchNo: "B1", expiryDate: "2999-01-01", qtyOnHand: 100, mrp: "2.00", unit: "TAB", itemName: "Paracetamol", ...extra });
+const IP_STORE = 6; // the store mapped to IP medicines (store map default)
+const batch = (extra = {}) => ({ id: 9, campusId: 1, itemId: 4, batchNo: "B1", expiryDate: "2999-01-01", qtyOnHand: 100, mrp: "2.00", unit: "TAB", itemName: "Paracetamol", departmentId: IP_STORE, ...extra });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -59,6 +65,7 @@ beforeEach(() => {
   repo.insertDose.mockResolvedValue(true);
   stockRepo.listStockedBatches.mockResolvedValue([batch()]);
   stockService.lockBatches.mockResolvedValue(new Map([[9, batch()]]));
+  storeMapService.resolveDepartment.mockResolvedValue(IP_STORE);
   repo.insertIssue.mockResolvedValue(50);
 });
 
@@ -126,9 +133,29 @@ describe("issue and return", () => {
     repo.getOrderForUpdate.mockResolvedValue(stored());
     repo.issuedNet.mockResolvedValue(0);
     await ipMedicineService.issue(manager, { admissionId: 70, orderId: 30, quantity: 6 });
-    expect(stockService.lockBatches).toHaveBeenCalledWith(TX, manager, [9]);
-    expect(repo.insertIssue).toHaveBeenCalledWith(expect.objectContaining({ orderId: 30, kind: "ORDER", batchId: 9, quantity: 6, rate: "2.00", issuedBy: manager.id }), TX);
-    expect(stockService.issueToAdmission).toHaveBeenCalledWith(TX, manager, expect.objectContaining({ quantity: 6, issueId: 50, ipNo: "IP000001" }));
+    expect(storeMapService.resolveDepartment).toHaveBeenCalledWith(TX, manager, "IP_MEDICINES", null);
+    expect(stockRepo.listStockedBatches).toHaveBeenCalledWith(1, { departmentId: IP_STORE }, TX);
+    expect(stockService.lockBatches).toHaveBeenCalledWith(TX, manager, [9], IP_STORE);
+    expect(repo.insertIssue).toHaveBeenCalledWith(expect.objectContaining({ departmentId: IP_STORE, orderId: 30, kind: "ORDER", batchId: 9, quantity: 6, rate: "2.00", issuedBy: manager.id }), TX);
+    expect(stockService.issueToAdmission).toHaveBeenCalledWith(TX, manager, { batch: batch(), quantity: 6, issueId: 50, ipNo: "IP000001" });
+  });
+  it("issues from a requested store when it is mapped to IP medicines", async () => {
+    storeMapService.resolveDepartment.mockResolvedValue(8);
+    stockService.lockBatches.mockResolvedValue(new Map([[9, batch({ departmentId: 8 })]]));
+    await ipMedicineService.issue(manager, { admissionId: 70, itemId: 4, quantity: 2, departmentId: "8" });
+    expect(storeMapService.resolveDepartment).toHaveBeenCalledWith(TX, manager, "IP_MEDICINES", 8);
+    expect(stockRepo.listStockedBatches).toHaveBeenCalledWith(1, { departmentId: 8 }, TX);
+    expect(stockService.lockBatches).toHaveBeenCalledWith(TX, manager, [9], 8);
+    expect(repo.insertIssue).toHaveBeenCalledWith(expect.objectContaining({ departmentId: 8 }), TX);
+  });
+  it("refuses with 409 and writes nothing when no store is mapped to IP medicines", async () => {
+    storeMapService.resolveDepartment.mockRejectedValue(errors.conflict("No store is mapped to IP medicines."));
+    await expect(ipMedicineService.issue(manager, { admissionId: 70, itemId: 4, quantity: 2 })).rejects.toMatchObject({ status: 409 });
+    expect(stockRepo.listStockedBatches).not.toHaveBeenCalled();
+    expect(stockService.lockBatches).not.toHaveBeenCalled();
+    expect(repo.insertIssue).not.toHaveBeenCalled();
+    expect(stockService.issueToAdmission).not.toHaveBeenCalled();
+    expect(auditService.record).not.toHaveBeenCalled();
   });
   it("will not issue more than the course needs, and not for a stopped order", async () => {
     repo.getOrderForUpdate.mockResolvedValue(stored());
@@ -138,22 +165,31 @@ describe("issue and return", () => {
     await expect(ipMedicineService.issue(manager, { admissionId: 70, orderId: 30, quantity: 1 })).rejects.toThrow(/stopped/);
     expect(repo.insertIssue).not.toHaveBeenCalled();
   });
-  it("an emergency issue needs no order but a reason, and says so in the audit", async () => {
-    await ipMedicineService.issue(manager, { admissionId: 70, itemId: 4, quantity: 2, remarks: "Seizure" });
-    expect(repo.insertIssue).toHaveBeenCalledWith(expect.objectContaining({ orderId: null, kind: "EMERGENCY", remarks: "Seizure" }), TX);
-    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_MEDICINE_ISSUED_EMERGENCY" }), TX);
-    await expect(ipMedicineService.issue(manager, { admissionId: 70, itemId: 4, quantity: 2 })).rejects.toThrow();
+  it("a medicine is billed directly with no order and no reason needed, and says so in the audit", async () => {
+    await ipMedicineService.issue(manager, { admissionId: 70, itemId: 4, quantity: 2 });
+    expect(repo.insertIssue).toHaveBeenCalledWith(expect.objectContaining({ orderId: null, kind: "EMERGENCY" }), TX);
+    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_MEDICINE_ISSUED" }), TX);
   });
   it("refuses when the stock is short, and skips an expired batch", async () => {
     stockRepo.listStockedBatches.mockResolvedValue([batch({ qtyOnHand: 3 }), batch({ id: 10, expiryDate: "2000-01-01", qtyOnHand: 500 })]);
     await expect(ipMedicineService.issue(manager, { admissionId: 70, itemId: 4, quantity: 10, remarks: "Seizure" })).rejects.toThrow(/only 3/);
     expect(stockService.issueToAdmission).not.toHaveBeenCalled();
   });
-  it("a return goes back into the same batch and is limited to what was kept", async () => {
-    repo.getIssueForUpdate.mockResolvedValue({ id: 50, campusId: 1, admissionId: 70, batchId: 9, itemCode: "PARA", quantity: 6, returnedQty: 2 });
+  it("a return goes back into the same batch of the store it was issued from (not a re-resolved default) and is limited to what was kept", async () => {
+    repo.getIssueForUpdate.mockResolvedValue({ id: 50, campusId: 1, departmentId: 8, admissionId: 70, batchId: 9, itemCode: "PARA", quantity: 6, returnedQty: 2 });
     await ipMedicineService.returnIssue(manager, 50, { quantity: 3, reason: "Order stopped" });
     expect(repo.insertReturn).toHaveBeenCalledWith(expect.objectContaining({ issueId: 50, quantity: 3, returnedBy: manager.id }), TX);
-    expect(stockService.returnFromAdmission).toHaveBeenCalledWith(TX, manager, { batchId: 9, quantity: 3, issueId: 50, ipNo: "IP000001" });
+    expect(stockService.returnFromAdmission).toHaveBeenCalledWith(TX, manager, { batchId: 9, departmentId: 8, quantity: 3, issueId: 50, ipNo: "IP000001" });
+    expect(storeMapService.resolveDepartment).not.toHaveBeenCalled();
     await expect(ipMedicineService.returnIssue(manager, 50, { quantity: 5, reason: "Order stopped" })).rejects.toThrow(/Only 4/);
+  });
+});
+
+describe("pharmacyBill", () => {
+  it("totals what was billed and returned, and charges the difference", async () => {
+    (await import("@/features/inventory/repositories/masterRepository")).listItems.mockResolvedValue([]);
+    repo.listIssues.mockResolvedValue([{ id: 1, quantity: 10, rate: "2.50" }]);
+    repo.listReturns.mockResolvedValue([{ id: 2, quantity: 4, rate: "2.50" }]);
+    await expect(ipMedicineService.pharmacyBill(manager, 70)).resolves.toMatchObject({ totals: { billed: "25.00", returned: "10.00", net: "15.00" } });
   });
 });

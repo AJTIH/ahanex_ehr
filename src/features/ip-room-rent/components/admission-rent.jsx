@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Calculator, Percent, Plus, X } from "lucide-react";
+import { Calculator, Pencil, Percent, Plus, X } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved, notifyWarning } from "@/lib/notify";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
-import { addAddonAction, cancelChargeAction, discountChargeAction, generateRentAction, stopAddonAction } from "../actions/room-rent-actions";
+import { addAddonAction, cancelChargeAction, discountChargeAction, editRentRateAction, generateRentAction, stopAddonAction } from "../actions/room-rent-actions";
 import { ADDONS, LABELS, POLICY_LABELS } from "../constants/room-rent-constants";
 import { RentDetails } from "./rent-details";
 
@@ -66,13 +66,15 @@ function ReasonDialog({ title, description, submitLabel, destructive = false, ex
 
 // The room rent of one admission: the policy it runs under, the lines (a day, a 24-hour block, a cut-off day or a part of a day each), the totals, "Work out
 // room rent" for what is not charged yet, and the add-ons (extra bed, attendant bed, isolation).   data: roomRentService.forAdmission()
-export function AdmissionRent({ data }) {
+// calculateOnTop puts the total and "Calculate rent" above everything and leaves the add-ons read-only (the Admission list patient page).
+export function AdmissionRent({ data, calculateOnTop = false }) {
   const router = useRouter();
   const { admission, charges, details, addons, basis, totals, rights, today } = data;
   const [pending, startTransition] = useTransition();
   const [dialog, setDialog] = useState(null); // { kind: "cancel" | "discount", charge }
   const [discountType, setDiscountType] = useState("PERCENT");
   const [discountValue, setDiscountValue] = useState("");
+  const [newRate, setNewRate] = useState("");
   const [addonCode, setAddonCode] = useState("EXTRA_BED");
   const [addonFrom, setAddonFrom] = useState(today);
 
@@ -97,12 +99,27 @@ export function AdmissionRent({ data }) {
 
   return (
     <div className="flex flex-col gap-3">
+      {calculateOnTop && (
+        <Card size="sm">
+          <CardContent className="flex flex-wrap items-center gap-3">
+            <p className="flex items-baseline gap-2">
+              <span className="text-xs text-muted-foreground">Total amount</span>
+              <span className="text-lg font-semibold text-primary tabular-nums">{formatRupees(totals.net)}</span>
+            </p>
+            {rights.generate && (
+              <Button type="button" size="sm" className="ml-auto" disabled={pending} onClick={generate}>
+                <Calculator /> {pending ? "Calculating..." : "Calculate rent"}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
       <RentDetails details={details} />
       <Card size="sm">
         <CardHeader className="border-b">
           <CardTitle>Room rent</CardTitle>
           <span className="text-xs text-muted-foreground">{basis ? `Counted as: ${POLICY_LABELS[basis.policy]}${basis.policy === "CUTOFF" ? ` (${basis.cutoffTime})` : ""}` : "Not charged yet"}</span>
-          {rights.generate && (
+          {rights.generate && !calculateOnTop && (
             <Button type="button" size="sm" className="ml-auto" disabled={pending} onClick={generate}>
               <Calculator /> {pending ? "Working out..." : "Work out room rent"}
             </Button>
@@ -146,6 +163,11 @@ export function AdmissionRent({ data }) {
                   <TableCell>
                     {c.status === "ACTIVE" && (
                       <div className="flex justify-end">
+                        {rights.editRate && (
+                          <Button type="button" variant="ghost" size="icon-sm" aria-label="Edit the rate" title="Edit the rate" onClick={() => { setNewRate(c.rate); setDialog({ kind: "rate", charge: c }); }}>
+                            <Pencil />
+                          </Button>
+                        )}
                         {rights.discount && (
                           <Button type="button" variant="ghost" size="icon-sm" aria-label="Give a discount" title="Give a discount" onClick={() => setDialog({ kind: "discount", charge: c })}>
                             <Percent />
@@ -187,14 +209,14 @@ export function AdmissionRent({ data }) {
             <div key={a.id} className="flex flex-wrap items-center gap-2 text-sm">
               <span className="font-medium">{LABELS.addon[a.code]}</span>
               <span className="text-muted-foreground">from {dmy(a.fromDate)}{a.toDate ? ` to ${dmy(a.toDate)}` : " (still on)"}</span>
-              {!a.toDate && rights.generate && (
+              {!a.toDate && rights.generate && !calculateOnTop && (
                 <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => run(() => unwrapAction(stopAddonAction(admission.id, a.id)))}>
                   Stop today
                 </Button>
               )}
             </div>
           ))}
-          {rights.generate && (
+          {rights.generate && !calculateOnTop && (
             <div className="flex flex-wrap items-end gap-2">
               <Field className="gap-1">
                 <FieldLabel htmlFor="addonCode" className="text-xs">Add</FieldLabel>
@@ -229,6 +251,24 @@ export function AdmissionRent({ data }) {
           destructive
           onSubmit={async (reason) => {
             await unwrapAction(cancelChargeAction(admission.id, dialog.charge.id, { reason }));
+            router.refresh();
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog?.kind === "rate" && (
+        <ReasonDialog
+          title="Edit the rate"
+          description={`${dmy(dialog.charge.chargeDate)} · ${dialog.charge.description} · now ${formatRupees(dialog.charge.rate)} a day. The old line stays on the record as cancelled and a line with the new rate replaces it.`}
+          submitLabel="Update rate"
+          extra={
+            <Field className="gap-1">
+              <FieldLabel htmlFor="rentRate" className="text-xs">Rate a day (₹)</FieldLabel>
+              <Input id="rentRate" inputMode="decimal" autoComplete="off" value={newRate} onChange={(e) => setNewRate(e.target.value)} />
+            </Field>
+          }
+          onSubmit={async (reason) => {
+            await unwrapAction(editRentRateAction(admission.id, dialog.charge.id, { rate: newRate.trim(), reason }));
             router.refresh();
           }}
           onClose={() => setDialog(null)}

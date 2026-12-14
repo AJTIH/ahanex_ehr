@@ -5,7 +5,7 @@ const id = (message) => z.preprocess((v) => (blank(v) ? undefined : v), z.coerce
 
 // Room ids may arrive as strings from a form; blanks are dropped and repeats removed.
 const roomIds = z
-  .array(z.preprocess((v) => (blank(v) ? undefined : v), z.coerce.number({ error: "Choose valid rooms." }).int().positive("Choose valid rooms.")).optional())
+  .array(z.preprocess((v) => (blank(v) ? undefined : v), z.coerce.number({ error: "Choose valid rooms." }).int().positive("Choose valid rooms.").optional()))
   .default([])
   .transform((list) => [...new Set(list.filter((v) => v !== undefined))]);
 

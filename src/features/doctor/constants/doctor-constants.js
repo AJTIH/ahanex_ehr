@@ -1,1 +1,1 @@
-export const doctorsPath = "/clinic/masters/doctors";
+export const doctorsPath = "/settings/clinic/doctors";

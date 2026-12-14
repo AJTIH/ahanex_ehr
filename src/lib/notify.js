@@ -42,3 +42,12 @@ export function notifyError(title, message) {
 export function notifyWarning(title, message) {
   toast.warning(title, { description: message, duration: WARNING_DURATION });
 }
+
+// A success toast with one button (for example a receipt saved, with "Print" next to it). onAction runs when the button is pressed.
+export function notifyWithAction({ title, description, actionLabel, onAction }) {
+  toast.success(title, {
+    description,
+    duration: WARNING_DURATION,
+    action: onAction ? { label: actionLabel, onClick: onAction } : undefined,
+  });
+}

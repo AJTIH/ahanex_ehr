@@ -174,9 +174,9 @@ const mapIssue = (r) => ({
 
 export async function insertIssue(d, conn = db) {
   const [result] = await conn.execute(
-    `INSERT INTO ip_medicine_issues (campus_id, admission_id, order_id, kind, item_id, batch_id, item_code, item_name, batch_no, expiry_date, quantity, rate, remarks, issued_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.campusId, d.admissionId, d.orderId, d.kind, d.itemId, d.batchId, d.itemCode, d.itemName, d.batchNo, d.expiryDate, d.quantity, d.rate, d.remarks, d.issuedBy],
+    `INSERT INTO ip_medicine_issues (campus_id, department_id, admission_id, order_id, kind, item_id, batch_id, item_code, item_name, batch_no, expiry_date, quantity, rate, remarks, issued_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.campusId, d.departmentId, d.admissionId, d.orderId, d.kind, d.itemId, d.batchId, d.itemCode, d.itemName, d.batchNo, d.expiryDate, d.quantity, d.rate, d.remarks, d.issuedBy],
   );
   return Number(result.insertId);
 }
@@ -186,10 +186,21 @@ export async function listIssues(admissionId, conn = db) {
   return rows.map(mapIssue);
 }
 
+// What went back to the pharmacy for an admission, newest first, with the rate of the issue it came from.
+export async function listReturns(admissionId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT r.id, r.quantity, r.reason, r.returned_at, s.item_name, s.batch_no, s.rate, u.display_name AS returned_by_name
+       FROM ip_medicine_returns r JOIN ip_medicine_issues s ON s.id = r.issue_id JOIN users u ON u.id = r.returned_by
+      WHERE s.admission_id = ? ORDER BY r.returned_at DESC, r.id DESC LIMIT 300`,
+    [admissionId],
+  );
+  return rows.map((r) => ({ id: Number(r.id), itemName: r.item_name, batchNo: r.batch_no, quantity: Number(r.quantity), rate: String(r.rate), reason: r.reason, returnedAt: r.returned_at instanceof Date ? r.returned_at.toISOString() : String(r.returned_at), returnedByName: r.returned_by_name }));
+}
+
 export async function getIssueForUpdate(id, conn = db) {
   const [rows] = await conn.execute("SELECT * FROM ip_medicine_issues WHERE id = ? LIMIT 1 FOR UPDATE", [id]);
   const r = rows[0];
-  return r ? { ...mapIssue(r), campusId: Number(r.campus_id), admissionId: Number(r.admission_id) } : null;
+  return r ? { ...mapIssue(r), campusId: Number(r.campus_id), departmentId: Number(r.department_id), admissionId: Number(r.admission_id) } : null;
 }
 
 export async function insertReturn(d, conn = db) {

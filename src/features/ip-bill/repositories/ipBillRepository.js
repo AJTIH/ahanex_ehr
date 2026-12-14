@@ -49,6 +49,12 @@ export async function listCategories(admissionId, conn = db) {
   return out;
 }
 
+// The value of the medicines returned from this admission's issues, as money text (the pharmacy charge is already less this).
+export async function returnedAmount(admissionId, conn = db) {
+  const [[row]] = await conn.execute("SELECT COALESCE(SUM(returned_qty * rate), 0) AS amount FROM ip_medicine_issues WHERE admission_id = ?", [admissionId]);
+  return String(row.amount);
+}
+
 const mapEntry = (r) => ({
   id: Number(r.id),
   entryType: r.entry_type,
@@ -144,47 +150,6 @@ export async function getBill(id, conn = db) {
   if (!rows[0]) return null;
   const [lines] = await conn.execute("SELECT category, description, amount, gross_amount, discount_amount FROM ip_interim_bill_lines WHERE bill_id = ? ORDER BY line_no LIMIT 200", [id]);
   return { ...mapBill(rows[0]), campusId: Number(rows[0].campus_id), lines: lines.map((l) => ({ category: l.category, description: l.description, amount: String(l.amount), gross: l.gross_amount == null ? null : String(l.gross_amount), discount: l.discount_amount == null ? null : String(l.discount_amount) })) };
-}
-
-// ---- insurance authorizations ----
-const mapAuth = (r) => ({ id: Number(r.id), insurer: r.insurer, policyNo: r.policy_no, authNo: r.auth_no ?? null, approvedAmount: r.approved_amount == null ? null : String(r.approved_amount), status: r.status, remarks: r.remarks ?? null, updatedAt: isoTime(r.updated_at) });
-
-export async function listAuths(admissionId, conn = db) {
-  const [rows] = await conn.execute("SELECT * FROM ip_insurance_auths WHERE admission_id = ? ORDER BY id LIMIT 50", [admissionId]);
-  return rows.map(mapAuth);
-}
-
-export async function insertAuth(d, conn = db) {
-  const [result] = await conn.execute("INSERT INTO ip_insurance_auths (campus_id, admission_id, insurer, policy_no, auth_no, approved_amount, status, remarks, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [d.campusId, d.admissionId, d.insurer, d.policyNo, d.authNo, d.approvedAmount, d.status, d.remarks, d.createdBy]);
-  return Number(result.insertId);
-}
-
-export async function getAuthForUpdate(id, conn = db) {
-  const [rows] = await conn.execute("SELECT * FROM ip_insurance_auths WHERE id = ? LIMIT 1 FOR UPDATE", [id]);
-  return rows[0] ? { ...mapAuth(rows[0]), campusId: Number(rows[0].campus_id), admissionId: Number(rows[0].admission_id) } : null;
-}
-
-export async function updateAuth(id, d, conn = db) {
-  await conn.execute("UPDATE ip_insurance_auths SET auth_no = ?, approved_amount = ?, status = ?, remarks = ?, updated_by = ? WHERE id = ?", [d.authNo, d.approvedAmount, d.status, d.remarks, d.updatedBy, id]);
-}
-
-// ---- overview ----
-// The admissions that stand with the pieces of their account, to work the totals out in code with the same rules as the account page.
-export async function listStandingAccounts(campusId, conn = db) {
-  const [rows] = await conn.execute(
-    `SELECT a.id, a.ip_no, a.insurance_type, pt.full_name, pt.uhid,
-            (SELECT COALESCE(SUM(net_amount), 0) FROM ip_room_charges WHERE admission_id = a.id AND status = 'ACTIVE')
-          + (SELECT COALESCE(SUM(net_amount), 0) FROM ip_service_entries WHERE admission_id = a.id AND status = 'ACTIVE')
-          + (SELECT COALESCE(SUM((quantity - returned_qty) * rate), 0) FROM ip_medicine_issues WHERE admission_id = a.id)
-          + (SELECT COALESCE(SUM(rate), 0) FROM ip_investigation_orders WHERE admission_id = a.id AND status IN ('COLLECTED', 'RESULTED', 'APPROVED')) AS charges,
-            (SELECT COALESCE(SUM(amount), 0) FROM ip_account_entries WHERE admission_id = a.id AND status = 'ACTIVE' AND entry_type IN ('ADVANCE', 'PAYMENT', 'DEPOSIT_ADJUST')) AS money_in,
-            (SELECT COALESCE(SUM(amount), 0) FROM ip_account_entries WHERE admission_id = a.id AND status = 'ACTIVE' AND entry_type = 'REFUND_ADVANCE') AS refunded,
-            (SELECT COALESCE(SUM(amount), 0) FROM ip_account_entries WHERE admission_id = a.id AND status = 'ACTIVE' AND entry_type = 'DISCOUNT') AS discount,
-            (SELECT COALESCE(SUM(CASE entry_type WHEN 'DEPOSIT' THEN amount ELSE -amount END), 0) FROM ip_account_entries WHERE admission_id = a.id AND status = 'ACTIVE' AND entry_type IN ('DEPOSIT', 'REFUND_DEPOSIT', 'DEPOSIT_ADJUST')) AS deposit_held
-       FROM ip_admissions a JOIN patients pt ON pt.id = a.patient_id WHERE a.campus_id = ? AND a.status = 'ADMITTED' ORDER BY a.admitted_at DESC LIMIT 300`,
-    [campusId],
-  );
-  return rows.map((r) => ({ id: Number(r.id), ipNo: r.ip_no, insuranceType: r.insurance_type, patientName: r.full_name, uhid: r.uhid, charges: String(r.charges), moneyIn: String(r.money_in), refunded: String(r.refunded), discount: String(r.discount), depositHeld: String(r.deposit_held) }));
 }
 
 export { num };

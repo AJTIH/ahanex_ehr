@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Printer, X } from "lucide-react";
+import { Banknote, CreditCard, Landmark, Printer, X } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifyWarning } from "@/lib/notify";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { LEDGER_MODES } from "@/features/ip-bill/constants/ip-bill-constants";
@@ -66,50 +65,53 @@ function CancelDialog({ advance, onClose }) {
   );
 }
 
-// The advances taken on the admission, newest first, with Print and Cancel.   rights: { print, cancel }
+const MODE_ICON = { CASH: Banknote, CARD: CreditCard, CHQ: Landmark, DD: Landmark, TRF: Landmark };
+
+// The advances taken on the admission, newest first, each with how it was paid, Print and Cancel.   rights: { print, cancel }
 export function AdvanceList({ advances, rights }) {
   const [cancelling, setCancelling] = useState(null);
+  const live = advances.filter((a) => a.status === "ACTIVE");
+  const liveTotal = live.reduce((t, a) => t + Math.round(Number(a.total) * 100), 0) / 100;
   return (
     <Card size="sm">
-      <CardHeader className="border-b">
-        <CardTitle>Advances taken on this admission</CardTitle>
+      <CardHeader className="flex flex-wrap items-center gap-3 border-b">
+        <CardTitle>Advances on this admission</CardTitle>
+        <Badge variant="secondary" className="tabular-nums">{live.length}</Badge>
+        <p className="ml-auto flex items-baseline gap-2">
+          <span className="text-xs text-muted-foreground">Collected</span>
+          <span className="text-lg font-semibold text-chart-2 tabular-nums">{formatRupees(liveTotal.toFixed(2))}</span>
+        </p>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Advance no.</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Paid by</TableHead>
-              <TableHead className="text-right">Total</TableHead>
-              <TableHead className="max-md:hidden">Taken by</TableHead>
-              <TableHead className="w-28" />
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {advances.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={6} className="py-8 text-center text-muted-foreground">No advance taken yet.</TableCell>
-              </TableRow>
-            )}
-            {advances.map((a) => (
-              <TableRow key={a.id} className={a.status === "CANCELLED" ? "text-muted-foreground line-through" : undefined}>
-                <TableCell className="font-mono">
-                  {a.advanceNo}
-                  {a.status === "CANCELLED" && <Badge variant="outline" className="ml-1 no-underline">Cancelled</Badge>}
-                </TableCell>
-                <TableCell>{dmy(a.advanceDate)}</TableCell>
-                <TableCell className="text-xs">
-                  {a.lines.map((l) => (
-                    <span key={l.id} className="block">{lineText(l)}</span>
-                  ))}
-                  {a.description && <span className="block text-muted-foreground">{a.description}</span>}
-                  {a.cancelReason && <span className="block no-underline">Cancelled: {a.cancelReason}</span>}
-                </TableCell>
-                <TableCell className="text-right font-medium tabular-nums">{formatRupees(a.total)}</TableCell>
-                <TableCell className="max-md:hidden">{a.createdByName}</TableCell>
-                <TableCell>
-                  <div className="flex justify-end">
+        {advances.length === 0 ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">No advance taken yet.</p>
+        ) : (
+          <ul className="flex flex-col divide-y">
+            {advances.map((a) => {
+              const cancelled = a.status === "CANCELLED";
+              return (
+                <li key={a.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
+                  <div className="flex min-w-36 flex-col">
+                    <span className={`font-mono text-sm font-semibold ${cancelled ? "text-muted-foreground line-through" : ""}`}>{a.advanceNo}</span>
+                    <span className="text-xs text-muted-foreground">{dmy(a.advanceDate)} · {a.createdByName}</span>
+                    {cancelled && <Badge variant="outline" className="mt-1 w-fit">Cancelled</Badge>}
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <div className="flex flex-wrap gap-1.5">
+                      {a.lines.map((l) => {
+                        const Icon = MODE_ICON[l.mode] ?? Banknote;
+                        return (
+                          <Badge key={l.id} variant="outline" className="gap-1 font-normal">
+                            <Icon className="size-3" /> {lineText(l)}
+                          </Badge>
+                        );
+                      })}
+                    </div>
+                    {a.description && <span className="text-xs text-muted-foreground">{a.description}</span>}
+                    {a.cancelReason && <span className="text-xs text-destructive">Cancelled: {a.cancelReason}</span>}
+                  </div>
+                  <div className="ml-auto flex items-center gap-1">
+                    <span className={`font-heading text-lg font-bold tabular-nums ${cancelled ? "text-muted-foreground line-through" : ""}`}>{formatRupees(a.total)}</span>
                     {rights.print && (
                       <Button asChild variant="ghost" size="icon-sm" aria-label={`Print advance ${a.advanceNo}`} title="Print">
                         <Link href={paths.receipt(a.id)}>
@@ -117,17 +119,17 @@ export function AdvanceList({ advances, rights }) {
                         </Link>
                       </Button>
                     )}
-                    {rights.cancel && a.status === "ACTIVE" && (
+                    {rights.cancel && !cancelled && (
                       <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label={`Cancel advance ${a.advanceNo}`} title="Cancel this advance" onClick={() => setCancelling(a)}>
                         <X />
                       </Button>
                     )}
                   </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </CardContent>
       {cancelling && <CancelDialog advance={cancelling} onClose={() => setCancelling(null)} />}
     </Card>

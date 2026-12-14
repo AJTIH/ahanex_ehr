@@ -48,7 +48,7 @@ describe("file", () => {
   it("opens an admitted patient's file, shows only the links the user may use, and audits the open", async () => {
     const result = await ipInpatientService.file(viewer, "70");
     expect(repo.getInpatient).toHaveBeenCalledWith(1, 70);
-    expect(result.rights).toMatchObject({ chart: true, medication: false, bill: false });
+    expect(result.rights).toMatchObject({ chart: true, medication: false });
     expect(auditService.recordSafe).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_PATIENT_FILE_OPENED", entityId: 70 }));
   });
 

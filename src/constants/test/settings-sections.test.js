@@ -4,8 +4,8 @@ import { getModule, settingsSectionForPath } from "../nav";
 describe("Settings sections", () => {
   const settings = getModule("settings");
 
-  it("has the three sidebar buttons", () => {
-    expect(settings.sections.map((s) => s.key)).toEqual(["common", "hrm", "bis"]);
+  it("has the seven sidebar buttons", () => {
+    expect(settings.sections.map((s) => s.key)).toEqual(["common", "hrm", "clinic", "inventory", "doc", "ip", "bis"]);
   });
 
   it("puts every menu group in exactly one known section", () => {
@@ -21,6 +21,12 @@ describe("Settings sections", () => {
     expect(settingsSectionForPath("/settings/hrm/categories/1/edit")).toBe("hrm");
     expect(settingsSectionForPath("/settings/hrm/leave-policy")).toBe("hrm");
     expect(settingsSectionForPath("/settings/hrm/leave-by-category")).toBe("hrm");
+    expect(settingsSectionForPath("/settings/ip")).toBe("ip");
+    expect(settingsSectionForPath("/settings/ip/room-tariff")).toBe("ip");
+    expect(settingsSectionForPath("/settings/clinic")).toBe("clinic");
+    expect(settingsSectionForPath("/settings/clinic/doctors/new")).toBe("clinic");
+    expect(settingsSectionForPath("/settings/inventory")).toBe("inventory");
+    expect(settingsSectionForPath("/settings/inventory/store-map/PHARMACY/edit")).toBe("inventory");
     expect(settingsSectionForPath("/settings/bis")).toBe("bis");
     expect(settingsSectionForPath("/settings/bis-fetch")).toBe("bis");
   });

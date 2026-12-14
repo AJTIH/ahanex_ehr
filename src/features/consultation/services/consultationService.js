@@ -82,8 +82,7 @@ async function assemble(consultation) {
   return { ...consultation, diagnoses, prescriptions, procedures, investigations, admission, addenda };
 }
 
-// Every requested procedure or investigation must exist and be active in the doctor's campus, and be of the right kind: an investigation is a
-// procedure of an investigation group, a procedure is one of any other group.
+// Every requested procedure or investigation must exist and be active in the doctor's campus.
 async function checkProcedures(actor, lines, kind = "PROCEDURE") {
   if (lines.length === 0) return;
   const ids = [...new Set(lines.map((l) => l.procedureId))];
@@ -92,7 +91,8 @@ async function checkProcedures(actor, lines, kind = "PROCEDURE") {
   for (const id of ids) {
     const p = found.find((x) => x.id === id);
     if (!p || !p.isActive) throw errors.validation(`A requested ${noun} was not found or is no longer active.`);
-    if (Boolean(p.groupIsInvestigation) !== (kind === "INVESTIGATION")) throw errors.validation(`${p.name} is ${kind === "INVESTIGATION" ? "not an investigation" : "an investigation"}. Request it in the ${kind === "INVESTIGATION" ? "Procedure" : "Investigation"} section.`);
+    // The Investigation and Diagnosis card takes any procedure (normal, investigation or diagnostic); only the old Procedure kind stays limited to non-investigations.
+    if (kind === "PROCEDURE" && p.groupIsInvestigation) throw errors.validation(`${p.name} is an investigation. Request it in the Investigation and Diagnosis section.`);
   }
 }
 
@@ -267,6 +267,11 @@ export const consultationService = {
 
   // Called by the billing service inside its transaction: marks the requests billed on the bill line just made. Refuses a request that is not
   // this patient's, not for this procedure, or already billed.
+  // The requests billed on a bill (the billing service checked the right); lets an edited bill take them again.
+  async requestsBilledOnBill(actor, billId) {
+    return consultationRepository.listRequestsBilledOnBill(actor.activeCampusId, billId);
+  },
+
   async claimProcedureRequests(actor, conn, { patientId, procedureId, requestIds, billLineId }) {
     for (const requestId of requestIds) {
       const ok = await consultationRepository.claimProcedureRequest({ campusId: actor.activeCampusId, patientId, requestId, procedureId, billLineId }, conn);
@@ -325,7 +330,7 @@ export const consultationService = {
     const doctorId = await myDoctorId(actor);
     const [list, favoriteIds] = await Promise.all([procedureRepository.listProcedures(actor.activeCampusId, { activeOnly: true }), doctorId ? consultationRepository.listFavoriteProcedureIds(doctorId) : []]);
     return {
-      procedures: list.map((p) => ({ id: p.id, code: p.code, name: p.name, groupName: p.groupName, isInvestigation: p.groupIsInvestigation })),
+      procedures: list.map((p) => ({ id: p.id, code: p.code, name: p.name, groupName: p.groupName, groupType: p.groupType, isInvestigation: p.groupIsInvestigation })),
       favoriteIds,
       canFavorite: Boolean(doctorId),
     };

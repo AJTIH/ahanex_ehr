@@ -10,7 +10,7 @@ import * as ipRoomTypeRepository from "@/features/ip-room-type/repositories/ipRo
 import * as roomRentRepository from "@/features/ip-room-rent/repositories/roomRentRepository";
 import { ITEM_LABELS, LABELS } from "@/features/ip-room-rent/constants/room-rent-constants";
 import { addonDays, amountOf, baseKey, chargePeriods, discountOf, fromPaise, headAmount, headKey, rentDetails, repricePlan, resolveHeadRate, resolveRate, toPaise } from "@/features/ip-room-rent/rules/rent-rules";
-import { addonSchema, cancelChargeSchema, discountSchema, policySchema, tariffSchema } from "@/features/ip-room-rent/validations/room-rent-validation";
+import { addonSchema, cancelChargeSchema, editRateSchema, discountSchema, policySchema, tariffSchema } from "@/features/ip-room-rent/validations/room-rent-validation";
 
 // The one owner of room rates, the room rent policy, add-ons and room rent charges. The rent of an admission is worked out from its bed allocations, the
 // policy it started under and the rates in force on each day, and written as one line per period and charge head (a head is a procedure category; the room
@@ -265,15 +265,15 @@ export const roomRentService = {
       addons,
       basis,
       totals: { gross: sum("amount"), discount: sum("discountAmount"), net: sum("netAmount") },
-      rights: { generate: standing && hasPermission(actor, "IP.ROOMRENT.ADD"), discount: hasPermission(actor, "IP.ROOMRENT.EDIT"), cancel: hasPermission(actor, "IP.ROOMRENT.CANCEL.ADD") },
+      rights: { generate: standing && hasPermission(actor, "IP.ROOMRENT.ADD"), discount: hasPermission(actor, "IP.ROOMRENT.EDIT"), cancel: hasPermission(actor, "IP.ROOMRENT.CANCEL.ADD"), editRate: standing && hasPermission(actor, "IP.ROOMRENT.ADD") && hasPermission(actor, "IP.ROOMRENT.CANCEL.ADD") },
       today: todayInClinic(),
     };
   },
 
   // For the discharge, inside its transaction: the rent up to now, so the final bill holds all of it. A period with no tariff in force stops the discharge.
-  async finalizeInTransaction(actor, conn, admissionId) {
+  async finalizeInTransaction(actor, conn, admissionId, asOf = new Date()) {
     const admission = await loadAdmission(actor, admissionId);
-    const result = await generate(actor, conn, admission);
+    const result = await generate(actor, conn, admission, asOf);
     if (result.missing.length > 0) throw errors.validation(`Room rent cannot be finished: no tariff is in force for ${result.missing.length} day${result.missing.length === 1 ? "" : "s"} (for example ${result.missing[0].item} on ${result.missing[0].date}). Add the tariff first.`);
     return result;
   },
@@ -360,6 +360,38 @@ export const roomRentService = {
       if (!(await roomRentRepository.cancelCharge(charge.id, { userId: actor.id, reason: data.reason }, conn))) throw errors.validation("This charge is already cancelled.");
       await audit(actor, conn, { eventType: "ROOM_CHARGE_CANCELLED", entityId: charge.id, summary: `Room rent line of ${charge.chargeDate} cancelled`, newValues: { admissionId: charge.admissionId, amount: charge.netAmount, reason: data.reason } });
       return { admissionId: charge.admissionId };
+    });
+  },
+
+  // Another day rate for one line. Lines are never changed: the old one is cancelled and a replacement of the same period is added (its key with "~<n>", so
+  // the period is still not charged twice). It needs both the charge and the cancel right. A discount on the line is carried over.
+  async editRate(actor, chargeId, input) {
+    await requirePermission(actor, "IP.ROOMRENT.ADD");
+    await requirePermission(actor, "IP.ROOMRENT.CANCEL.ADD");
+    const data = editRateSchema.parse(input);
+    return withTransaction(async (conn) => {
+      const charge = await roomRentRepository.getChargeForUpdate(Number(chargeId), conn);
+      if (!charge || charge.campusId !== Number(actor.activeCampusId)) throw errors.validation("Charge not found.");
+      if (charge.status !== "ACTIVE") throw errors.validation("A cancelled line cannot be edited.");
+      const admission = await loadAdmission(actor, charge.admissionId);
+      if (admission.status !== "ADMITTED") throw errors.validation("The rate can only be changed while the admission stands.");
+      const amount = amountOf(data.rate, charge.fraction);
+      if (toPaise(charge.discountAmount) > toPaise(amount)) throw errors.validation("The discount on this line is more than the new charge. Change the discount first.");
+      const keys = await roomRentRepository.listChargeKeys(admission.id, conn);
+      const key = baseKey(charge.periodKey);
+      let n = 1;
+      while (keys.has(`${key}~${n}`)) n += 1;
+      if (!(await roomRentRepository.cancelCharge(charge.id, { userId: actor.id, reason: data.reason }, conn))) throw errors.conflict("This line was just changed by someone else. Refresh and try again.");
+      const periodKey = `${key}~${n}`;
+      const added = await roomRentRepository.insertCharge({ campusId: actor.activeCampusId, admissionId: admission.id, periodKey, chargeDate: charge.chargeDate, kind: charge.kind, itemCode: charge.itemCode, roomTypeId: charge.roomTypeId, categoryId: charge.categoryId, bedId: charge.bedId, description: charge.description, fraction: charge.fraction, rate: data.rate, amount, tariffId: charge.tariffId, rateId: charge.rateId, createdBy: actor.id }, conn);
+      if (!added) throw errors.conflict("A rent line was just added by someone else. Refresh and try again.");
+      const net = fromPaise(toPaise(amount) - toPaise(charge.discountAmount));
+      if (toPaise(charge.discountAmount) > 0) {
+        const line = (await roomRentRepository.listCharges(admission.id, conn)).find((c) => c.periodKey === periodKey);
+        await roomRentRepository.setDiscount(line.id, { discountAmount: charge.discountAmount, reason: charge.discountReason, netAmount: net }, conn);
+      }
+      await audit(actor, conn, { eventType: "ROOM_CHARGE_RATE_CHANGED", entityId: charge.id, summary: `Rate of the room rent line of ${charge.chargeDate} changed`, oldValues: { rate: charge.rate, amount: charge.amount }, newValues: { admissionId: admission.id, rate: data.rate, amount, reason: data.reason } });
+      return { admissionId: admission.id };
     });
   },
 

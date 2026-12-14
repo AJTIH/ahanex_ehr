@@ -94,9 +94,12 @@ describe("investigation requests", () => {
     expect(parsed.investigations).toEqual([{ procedureId: 8, schedule: "FASTING", sessions: null, instructions: "before breakfast" }]);
   });
 
-  it("has none when none are sent, and refuses a procedure-only schedule", () => {
+  it("has none when none are sent, and refuses a schedule that is not its own", () => {
     expect(consultationSchema.parse(base).investigations).toEqual([]);
-    expect(consultationSchema.safeParse({ ...base, investigations: [{ procedureId: "8", schedule: "THRICE_DAILY", sessions: "3" }] }).success).toBe(false);
+    expect(consultationSchema.safeParse({ ...base, investigations: [{ procedureId: "8", schedule: "NOT_A_SCHEDULE" }] }).success).toBe(false);
+    expect(consultationSchema.safeParse({ ...base, procedures: [{ procedureId: "8", schedule: "FASTING" }] }).success).toBe(false);
+    expect(consultationSchema.safeParse({ ...base, investigations: [{ procedureId: "8", schedule: "FASTING" }] }).success).toBe(true);
+    expect(consultationSchema.safeParse({ ...base, investigations: [{ procedureId: "8", schedule: "THRICE_DAILY", sessions: "3" }] }).success).toBe(true);
   });
 });
 

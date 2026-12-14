@@ -270,3 +270,25 @@ describe("repricing after a room shift", () => {
     expect(repo.insertBasis).not.toHaveBeenCalled();
   });
 });
+
+describe("editRate", () => {
+  const charge = (extra = {}) => ({ id: 5, campusId: 1, admissionId: 70, status: "ACTIVE", periodKey: "D2026-12-03", chargeDate: "2026-12-03", kind: "ROOM", itemCode: "R1:2", fraction: 0.5, rate: "1000.00", amount: "500.00", discountAmount: "0.00", description: "General ward", ...extra });
+
+  it("cancels the old line and adds one of the same period with the new rate", async () => {
+    repo.getChargeForUpdate.mockResolvedValue(charge());
+    repo.cancelCharge.mockResolvedValue(true);
+    repo.insertCharge.mockResolvedValue(true);
+    repo.listChargeKeys.mockResolvedValue(new Set(["D2026-12-03"]));
+    await roomRentService.editRate(manager, 5, { rate: "1200", reason: "Agreed rate" });
+    expect(repo.cancelCharge).toHaveBeenCalledWith(5, { userId: manager.id, reason: "Agreed rate" }, TX);
+    expect(repo.insertCharge).toHaveBeenCalledWith(expect.objectContaining({ periodKey: "D2026-12-03~1", rate: "1200", amount: "600.00" }), TX);
+  });
+
+  it("refuses a cancelled line and one whose discount is above the new charge", async () => {
+    repo.getChargeForUpdate.mockResolvedValue(charge({ status: "CANCELLED" }));
+    await expect(roomRentService.editRate(manager, 5, { rate: "1200", reason: "Agreed rate" })).rejects.toThrow("cancelled line");
+    repo.getChargeForUpdate.mockResolvedValue(charge({ discountAmount: "400.00" }));
+    await expect(roomRentService.editRate(manager, 5, { rate: "600", reason: "Agreed rate" })).rejects.toThrow("discount");
+    expect(repo.insertCharge).not.toHaveBeenCalled();
+  });
+});

@@ -35,10 +35,18 @@ export async function countActiveDependents(id, conn = db) {
 }
 
 export async function getCampus(id, conn = db) {
-  const [rows] = await conn.execute("SELECT id, code, name, timezone, is_active FROM campuses WHERE id = ? LIMIT 1", [id]);
+  const [rows] = await conn.execute("SELECT id, code, name, timezone, gstin, state_code, is_active FROM campuses WHERE id = ? LIMIT 1", [id]);
   return rows[0] ?? null;
 }
 
+// gstin / state_code: the clinic's own GST registration (blank = NULL).
 export async function updateCampus(id, c, conn = db) {
-  await conn.execute("UPDATE campuses SET name = ?, timezone = ?, updated_by = ? WHERE id = ?", [c.name, c.timezone, c.updatedBy, id]);
+  await conn.execute("UPDATE campuses SET name = ?, timezone = ?, gstin = ?, state_code = ?, updated_by = ? WHERE id = ?", [
+    c.name,
+    c.timezone,
+    c.gstin ?? null,
+    c.stateCode ?? null,
+    c.updatedBy,
+    id,
+  ]);
 }

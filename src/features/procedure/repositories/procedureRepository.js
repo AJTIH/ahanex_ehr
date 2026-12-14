@@ -78,6 +78,7 @@ const mapProcedure = (r) => ({
   groupId: Number(r.group_id),
   groupName: r.group_name,
   groupIsInvestigation: Boolean(Number(r.group_is_investigation)),
+  groupType: r.group_type ?? "PROCEDURE",
   categoryId: Number(r.category_id),
   categoryName: r.category_name,
   rate: String(r.rate),
@@ -86,7 +87,7 @@ const mapProcedure = (r) => ({
   isActive: Boolean(Number(r.is_active)),
 });
 
-const PROCEDURE_SELECT = `SELECT p.id, p.campus_id, p.code, p.name, p.group_id, g.name AS group_name, g.is_investigation AS group_is_investigation, p.category_id, c.name AS category_name,
+const PROCEDURE_SELECT = `SELECT p.id, p.campus_id, p.code, p.name, p.group_id, g.name AS group_name, g.is_investigation AS group_is_investigation, g.group_type AS group_type, p.category_id, c.name AS category_name,
               p.rate, p.min_amount, p.max_amount, p.is_active
        FROM procedures p
        JOIN procedure_groups g ON g.id = p.group_id

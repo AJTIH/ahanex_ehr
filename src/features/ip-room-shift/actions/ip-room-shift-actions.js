@@ -12,7 +12,6 @@ export async function saveRoomShiftAction(data) {
     revalidatePath(paths.home);
     revalidatePath("/ip/beds");
     revalidatePath("/ip/room-rent");
-    revalidatePath("/ip/billing");
     revalidatePath("/ip/admissions");
     return result;
   });

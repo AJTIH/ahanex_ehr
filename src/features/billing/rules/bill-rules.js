@@ -57,6 +57,10 @@ export function computeBill(lines, billDiscount = null) {
   };
 }
 
+// A sale whose returns credited all of it (a pharmacy sale only: other bills carry no returnsCredited). The row's status code stays as the
+// service worked it (NO_CHARGE on a zero effective total); the list words it "Fully returned".
+export const isFullyReturned = (bill) => Boolean(bill?.hasReturns) && bill.status !== "CANCELLED" && toPaise(bill.totalAmount) > 0 && toPaise(bill.returnsCredited ?? "0.00") >= toPaise(bill.totalAmount);
+
 // paid - refunded, never below 0 (all text)
 export const balanceOf = (total, paid) => fromPaise(Math.max(toPaise(total) - toPaise(paid), 0));
 

@@ -11,6 +11,7 @@ import { seedProcedureMasters } from "./seeds/procedure-masters.js";
 import { seedPrescriptionMasters } from "./seeds/prescription-masters.js";
 import { seedSpecialityMasters } from "./seeds/speciality-masters.js";
 import { seedInventoryMasters } from "./seeds/inventory-masters.js";
+import { seedStores } from "./seeds/stores.js";
 import { seedNumberingPrefixes } from "./seeds/numbering-prefixes.js";
 import { seedConsultationDefaults } from "./seeds/consultation-defaults.js";
 import { seedProfileCompletionFields } from "./seeds/profile-completion-fields.js";
@@ -143,7 +144,8 @@ try {
   await seedConsultationDefaults(conn, campus.id); // Morning / Evening sessions and the settings row (migration 0089)
   await seedClinicMasters(conn, campus.id); // patient categories and emergency-contact relationships (migration 0086)
   await seedAddressMasters(conn, campus.id); // India, the states, the districts of Kerala and its localities with pincodes (the HRM address masters)
-  await seedInventoryMasters(conn, campus.id); // item categories and example items (migration 0094)
+  await seedInventoryMasters(conn, campus.id); // GST rates (migration 0148), item categories and example items (migration 0094)
+  await seedStores(conn, campus.id); // the Main store department and the default store map (migrations 0146 / 0147; a new installation has no MAIN yet)
   await seedSpecialityMasters(conn, campus.id); // specialities and specializations (migration 0099)
   await seedPrescriptionMasters(conn, campus.id); // dosages and frequencies (migration 0110)
   await seedProcedureMasters(conn, campus.id); // procedure groups, categories and procedures (migration 0092)

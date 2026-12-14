@@ -16,8 +16,8 @@ const EXPIRY = {
   NEAR: <Badge variant="outline" className="border-transparent bg-chart-3/20 text-chart-3">Near expiry</Badge>,
 };
 
-// The stock each stockable department keeps, batch by batch, one block per department. Stock gets here by issuing from the central store
-// (Stock -> Move -> Issue to a department). ?department=<id> shows one department.
+// The stock each store (a department with Store switched on) holds, batch by batch, one block per store, from the one stock table
+// (department_stock). Stock gets into a store by a purchase receipt or a transfer (Stock -> Move -> Issue to a store). ?department=<id> shows one store.
 export default async function DepartmentStockPage({ searchParams }) {
   const { department } = await searchParams;
   const actor = await requireUser();
@@ -34,7 +34,7 @@ export default async function DepartmentStockPage({ searchParams }) {
       <header className="flex flex-col gap-0.5">
         <h1 className="font-heading text-2xl font-bold tracking-tight">Department stock</h1>
         <p className="text-sm text-muted-foreground">
-          Stock kept by the stockable departments (set in Settings → Departments), separate from the central store. It reaches a department when it is issued from the Stock page.
+          Stock held by each store (set in Settings → Departments). It reaches a store by a purchase receipt or when it is issued to the store from the Stock page.
         </p>
       </header>
 
@@ -47,12 +47,12 @@ export default async function DepartmentStockPage({ searchParams }) {
             {d.name}
           </Link>
         ))}
-        {data.departments.length === 0 && <p className="text-sm text-muted-foreground">No stockable department yet. Switch on &ldquo;Stockable&rdquo; on a department.</p>}
+        {data.departments.length === 0 && <p className="text-sm text-muted-foreground">No store yet. Switch on &ldquo;Store&rdquo; on a department.</p>}
       </div>
 
       {data.departments.length > 0 && byDepartment.size === 0 && (
         <Card size="sm">
-          <CardContent className="py-8 text-center text-sm text-muted-foreground">No department holds any stock yet. Issue stock to a department from the Stock page.</CardContent>
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">No store holds any stock yet. Receive stock, or issue stock to a store from the Stock page.</CardContent>
         </Card>
       )}
 

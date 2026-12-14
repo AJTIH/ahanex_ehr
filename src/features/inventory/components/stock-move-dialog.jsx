@@ -15,10 +15,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { moveStockAction } from "../actions/inventory-actions";
 import { MOVE_KINDS, UNITS } from "../constants/inventory-constants";
 
-const CENTRAL = "central"; // not a department
+const NO_STORE = "none"; // issued for use: not kept as stock by another store
 
-// Issue for use / adjust up / adjust down for one batch. Only the kinds the user holds the right for are offered (the server checks again).
-//   batch: a row of stockService.overview().batches      rights: { canIssue, canAdjust }
+// Issue for use / transfer to another store / adjust up / adjust down for one batch in one store (the row's store). Only the kinds the user
+// holds the right for are offered (the server checks again).
+//   batch: a row of stockService.overview().batches (one store's stock of a batch: departmentId, departmentName)
+//   rights: { canIssue, canAdjust }      departments: the stores an issue can go to (stockService.issueTargets())
 export function StockMoveButton({ batch, rights, departments = [] }) {
   const kinds = Object.values(MOVE_KINDS).filter((k) => (k.value === "ISSUE" ? rights.canIssue : rights.canAdjust));
   const [open, setOpen] = useState(false);
@@ -33,13 +35,15 @@ export function StockMoveButton({ batch, rights, departments = [] }) {
   );
 }
 
-function MoveDialog({ batch, kinds, departments, onClose }) {
+function MoveDialog({ batch, kinds, departments: stores, onClose }) {
+  // A transfer goes to another store, never back into the one the stock is in.
+  const departments = stores.filter((d) => d.id !== batch.departmentId);
   const router = useRouter();
   const online = useOnlineStatus();
   const [kind, setKind] = useState(kinds[0].value);
   const [quantity, setQuantity] = useState("");
   const [reason, setReason] = useState("");
-  const [departmentId, setDepartmentId] = useState(CENTRAL);
+  const [departmentId, setDepartmentId] = useState(NO_STORE);
   const [error, setError] = useState(null);
   const [pending, startTransition] = useTransition();
   const unit = UNITS[batch.unit] ?? batch.unit;
@@ -49,12 +53,12 @@ function MoveDialog({ batch, kinds, departments, onClose }) {
     event.preventDefault();
     const qty = Number(quantity);
     if (!Number.isInteger(qty) || qty < 1) return setError("The quantity must be a whole number, at least 1.");
-    if (sign < 0 && qty > batch.qtyOnHand) return setError(`Only ${batch.qtyOnHand} ${unit} is in this batch.`);
+    if (sign < 0 && qty > batch.qtyOnHand) return setError(`Only ${batch.qtyOnHand} ${unit} of this batch is in ${batch.departmentName}.`);
     if (reason.trim().length < 3) return setError("Give a reason.");
     setError(null);
     startTransition(async () => {
       try {
-        const result = await unwrapAction(moveStockAction({ batchId: batch.id, kind, quantity: qty, reason: reason.trim(), departmentId: kind === "ISSUE" && departmentId !== CENTRAL ? Number(departmentId) : null }));
+        const result = await unwrapAction(moveStockAction({ batchId: batch.id, fromDepartmentId: batch.departmentId, kind, quantity: qty, reason: reason.trim(), departmentId: kind === "ISSUE" && departmentId !== NO_STORE ? Number(departmentId) : null }));
         notifySaved({ entity: "stock movement", name: `${MOVE_KINDS[kind].label}: ${qty} ${unit} · balance ${result.balance}`, isEdit: false });
         onClose();
         router.refresh();
@@ -73,7 +77,7 @@ function MoveDialog({ batch, kinds, departments, onClose }) {
           <DialogHeader>
             <DialogTitle>{batch.itemName}</DialogTitle>
             <DialogDescription>
-              Batch {batch.batchNo} · {batch.qtyOnHand} {unit} on hand{batch.expiryDate ? ` · expires ${batch.expiryDate}` : ""}.
+              Batch {batch.batchNo} · {batch.qtyOnHand} {unit} in {batch.departmentName}{batch.expiryDate ? ` · expires ${batch.expiryDate}` : ""}.
             </DialogDescription>
           </DialogHeader>
           <Field className="gap-1">
@@ -100,15 +104,15 @@ function MoveDialog({ batch, kinds, departments, onClose }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={CENTRAL}>Used (not kept as stock)</SelectItem>
+                  <SelectItem value={NO_STORE}>Used (not kept as stock)</SelectItem>
                   {departments.map((d) => (
                     <SelectItem key={d.id} value={String(d.id)}>
-                      {d.name} (department stock)
+                      {d.name} (store)
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              <FieldDescription className="text-xs">A stockable department keeps what it is issued as its own stock.</FieldDescription>
+              <FieldDescription className="text-xs">A store keeps what it is issued as its own stock.</FieldDescription>
             </Field>
           )}
           <Field className="gap-1">

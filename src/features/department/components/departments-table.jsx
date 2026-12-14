@@ -60,10 +60,19 @@ export function DepartmentsTable({ items, canManage }) {
     },
     { accessorKey: "organization_name", header: "Organization", meta: { hideBelow: "sm" } },
     {
-      accessorKey: "is_stockable",
-      header: "Stockable",
+      id: "stock_role",
+      header: "Store",
       meta: { hideBelow: "md" },
-      cell: ({ getValue }) => (Number(getValue()) ? <span className="font-medium">Yes</span> : <span className="text-muted-foreground">No</span>),
+      cell: ({ row }) => {
+        const { is_store: isStore, is_pharmacy: isPharmacy } = row.original;
+        if (!Number(isStore) && !Number(isPharmacy)) return <span className="text-muted-foreground">No</span>;
+        return (
+          <span className="flex flex-wrap gap-1">
+            {Number(isStore) ? <Badge variant="outline">Store</Badge> : null}
+            {Number(isPharmacy) ? <Badge variant="outline">Pharmacy</Badge> : null}
+          </span>
+        );
+      },
     },
     {
       accessorKey: "parent_name",

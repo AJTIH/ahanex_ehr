@@ -4,7 +4,7 @@ import { ipBillService } from "@/features/ip-bill/services/ipBillService";
 import { ipDischargeService } from "@/features/ip-discharge/services/ipDischargeService";
 import { ipPartBillService } from "@/features/ip-part-bill/services/ipPartBillService";
 import { campusId, closePool, one, unique } from "../../../../test-support/integration-db.js";
-import { createProcedure, createStockedItem, ipActor, standingAdmission } from "../../../../test-support/ip-fixtures.js";
+import { createProcedure, createStockedItem, ipActor, mainDepartmentId, standingAdmission } from "../../../../test-support/ip-fixtures.js";
 
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.9" })) }));
 
@@ -18,8 +18,8 @@ const insert = async (sql, params) => Number((await db.execute(sql, params))[0].
 
 async function createHead(name) {
   const campus = await campusId();
-  const group = await insert("INSERT INTO procedure_groups (campus_id, code, name) VALUES (?, ?, ?)", [campus, unique("G").slice(0, 10).toUpperCase(), unique("Group")]);
-  return insert("INSERT INTO procedure_categories (campus_id, group_id, code, name) VALUES (?, ?, ?, ?)", [campus, group, unique("C").slice(0, 10).toUpperCase(), name]);
+  const group = await insert("INSERT INTO procedure_groups (campus_id, code, name) VALUES (?, ?, ?)", [campus, unique("G").slice(-10), unique("Group")]);
+  return insert("INSERT INTO procedure_categories (campus_id, group_id, code, name) VALUES (?, ?, ?, ?)", [campus, group, unique("C").slice(-10), name]);
 }
 
 // An admission that was admitted 6 days ago, with charges and money on known days:
@@ -69,8 +69,8 @@ async function stay(actor) {
 
   const { itemId, batchId } = await createStockedItem({ quantity: 100 });
   const issueId = await insert(
-    "INSERT INTO ip_medicine_issues (campus_id, admission_id, order_id, kind, item_id, batch_id, item_code, item_name, batch_no, quantity, returned_qty, rate, issued_at, issued_by) VALUES (?, ?, NULL, 'EMERGENCY', ?, ?, 'M1', 'Paracetamol', 'B1', 10, 4, 5, ?, ?)",
-    [campus, admissionId, itemId, batchId, at(day(3), "12:00:00"), actor.id],
+    "INSERT INTO ip_medicine_issues (campus_id, department_id, admission_id, order_id, kind, item_id, batch_id, item_code, item_name, batch_no, quantity, returned_qty, rate, issued_at, issued_by) VALUES (?, ?, ?, NULL, 'EMERGENCY', ?, ?, 'M1', 'Paracetamol', 'B1', 10, 4, 5, ?, ?)",
+    [campus, await mainDepartmentId(campus), admissionId, itemId, batchId, at(day(3), "12:00:00"), actor.id],
   );
   await db.execute("INSERT INTO ip_medicine_returns (campus_id, issue_id, quantity, reason, returned_at, returned_by) VALUES (?, ?, 4, 'Not needed', ?, ?)", [campus, issueId, at(day(2), "12:00:00"), actor.id]);
 
@@ -125,7 +125,7 @@ describe("IP part bill on MySQL", () => {
     const actor = await ipActor();
     const { admissionId, ipNo } = await stay(actor);
     const part = (await ipPartBillService.forPatient(actor, ipNo, undefined)).partBill.account;
-    const { account } = await ipBillService.forAdmission(actor, admissionId);
+    const { account } = await ipBillService.withLockedAccount(actor, admissionId, async (state) => state);
     expect(part.netPayable).toBe(account.netPayable);
     expect(part.received).toBe(account.received);
     expect(part.balance).toBe(account.balance);

@@ -208,11 +208,19 @@ export const ipAdmissionService = {
   },
 
   // Called by the discharge service inside the completion: the admission no longer stands.
-  async markDischarged(actor, conn, id, { type }) {
+  async markDischarged(actor, conn, id, { type, at = null }) {
     const admission = await load(actor, id, conn);
     if (admission.status !== "ADMITTED") throw errors.validation("This admission does not stand any more.");
-    if (!(await ipAdmissionRepository.markDischarged(admission.id, { userId: actor.id, type }, conn))) throw errors.conflict("This admission was just changed by someone else.");
+    if (!(await ipAdmissionRepository.markDischarged(admission.id, { userId: actor.id, type, at }, conn))) throw errors.conflict("This admission was just changed by someone else.");
     await audit(actor, conn, { eventType: "ADMISSION_DISCHARGED", entityId: admission.id, summary: `Admission ${admission.ipNo} discharged`, newValues: { type } });
+  },
+
+  // Called by the discharge entry service when an entry made by mistake is reversed (no discharge bill yet): the admission stands again.
+  async reopenDischarged(actor, conn, id) {
+    const admission = await load(actor, id, conn);
+    if (admission.status !== "DISCHARGED") throw errors.validation("This admission is not discharged.");
+    if (!(await ipAdmissionRepository.reopenDischarged(admission.id, { userId: actor.id }, conn))) throw errors.conflict("This admission was just changed by someone else.");
+    await audit(actor, conn, { eventType: "ADMISSION_DISCHARGE_REVERSED", entityId: admission.id, summary: `Discharge of ${admission.ipNo} reversed` });
   },
 
   // The admission form for printing. Needs the Print right as well as View.

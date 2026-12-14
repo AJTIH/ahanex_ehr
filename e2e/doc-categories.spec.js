@@ -1,7 +1,7 @@
 import { ADMIN, VIEWER } from "./support/accounts.js";
 import { expect, open, scalar, signIn, test } from "./support/test.js";
 
-const PAGE = "/doc/categories";
+const PAGE = "/settings/doc/categories";
 const STAMP = Date.now().toString(36).toUpperCase();
 const SUB = `E2E Sub ${STAMP}`;
 const RENAMED = `E2E Sub Renamed ${STAMP}`;

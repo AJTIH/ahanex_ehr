@@ -203,8 +203,7 @@ export const ipDischargeService = {
       if (discharge.status !== "APPROVED") throw errors.validation("The doctor has not approved the discharge yet.");
 
       const work = await ipDischargeRepository.openWork(admission.id, conn);
-      if (work.investigations > 0) throw errors.validation(`${work.investigations} investigation${work.investigations === 1 ? " is" : "s are"} not yet done. Do or cancel ${work.investigations === 1 ? "it" : "them"} first.`);
-      if (work.serviceOrders > 0) throw errors.validation(`${work.serviceOrders} service order${work.serviceOrders === 1 ? " is" : "s are"} still waiting. Enter or cancel ${work.serviceOrders === 1 ? "it" : "them"} first.`);
+      if (work.investigations > 0) throw errors.validation(`${work.investigations} investigation${work.investigations === 1 ? " is" : "s are"} not yet billed. Bill or cancel ${work.investigations === 1 ? "it" : "them"} first.`);
 
       const clearances = await ipDischargeRepository.listClearances(discharge.id, conn);
       const missing = missingClearances(admission.insuranceType, clearances.map((c) => c.kind));

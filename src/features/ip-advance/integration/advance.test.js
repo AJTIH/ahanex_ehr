@@ -5,7 +5,7 @@ import { ipAdvanceService } from "@/features/ip-advance/services/ipAdvanceServic
 import { ipBillService } from "@/features/ip-bill/services/ipBillService";
 import { ipDischargeService } from "@/features/ip-discharge/services/ipDischargeService";
 import { closePool, one } from "../../../../test-support/integration-db.js";
-import { admissionInput, ipActor } from "../../../../test-support/ip-fixtures.js";
+import { admissionInput, ipActor, ledgerEntry } from "../../../../test-support/ip-fixtures.js";
 
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.9" })) }));
 
@@ -91,7 +91,7 @@ describe("IP advance on MySQL", () => {
     const actor = await ipActor();
     const { id } = await admit(actor);
     const a = await ipAdvanceService.take(actor, id, form({ cash: "1000" }));
-    await ipBillService.refund(actor, id, { source: "ADVANCE", amount: "400", mode: "CASH", reason: "Excess advance returned" });
+    await ledgerEntry(actor, id, "REFUND_ADVANCE", "400.00");
 
     await expect(ipAdvanceService.cancel(actor, a.id, { reason: "Wrong patient" })).rejects.toMatchObject({ status: 409, code: "IP_ENTRY_IN_USE" });
     expect((await one("SELECT status FROM ip_advances WHERE id = ?", [a.id])).status).toBe("ACTIVE");

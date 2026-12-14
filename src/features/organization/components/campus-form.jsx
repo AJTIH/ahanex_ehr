@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { GstStateSelect } from "@/components/common/gst-state-select";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { Landmark } from "lucide-react";
@@ -29,18 +30,19 @@ export function CampusForm({ campus, readOnly = false }) {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(updateCampusSchema),
-    defaultValues: { name: campus.name, timezone: campus.timezone },
+    defaultValues: { name: campus.name, timezone: campus.timezone, gstin: campus.gstin ?? "", stateCode: campus.state_code ?? "" },
   });
 
   function onSubmit(data) {
     setSubmitError(null);
     startTransition(async () => {
       try {
-        await unwrapAction(updateCampusAction({ name: data.name, timezone: data.timezone }));
+        await unwrapAction(updateCampusAction({ name: data.name, timezone: data.timezone, gstin: data.gstin, stateCode: data.stateCode }));
         notifySaved({ entity: "campus", name: data.name, isEdit: true });
         router.refresh();
       } catch (error) {
@@ -86,6 +88,20 @@ export function CampusForm({ campus, readOnly = false }) {
             <Input id="timezone" {...register("timezone")} disabled={readOnly} placeholder="Asia/Kolkata" aria-invalid={Boolean(errors.timezone)} />
             <FieldDescription className="text-xs">An IANA name such as Asia/Kolkata. Times are stored in UTC.</FieldDescription>
             <FieldError className="text-xs" errors={[errors.timezone]} />
+          </Field>
+          <Field className="gap-1" data-invalid={Boolean(errors.gstin)}>
+            <FieldLabel htmlFor="gstin" className="text-xs">GSTIN</FieldLabel>
+            <Input id="gstin" {...register("gstin")} disabled={readOnly} className="uppercase" maxLength={15} placeholder="32AABCU9603R1ZM" autoComplete="off" aria-invalid={Boolean(errors.gstin)} />
+            <FieldDescription className="text-xs">The clinic&apos;s GST registration, 15 characters.</FieldDescription>
+            <FieldError className="text-xs" errors={[errors.gstin]} />
+          </Field>
+          <Field className="gap-1" data-invalid={Boolean(errors.stateCode)}>
+            <FieldLabel htmlFor="stateCode" className="text-xs">State</FieldLabel>
+            <Controller control={control} name="stateCode" render={({ field }) => (
+              <GstStateSelect value={field.value} onValueChange={field.onChange} disabled={readOnly} invalid={Boolean(errors.stateCode)} />
+            )} />
+            <FieldDescription className="text-xs">The clinic&apos;s state. Decides CGST + SGST or IGST on purchases.</FieldDescription>
+            <FieldError className="text-xs" errors={[errors.stateCode]} />
           </Field>
         </CardContent>
       </Card>

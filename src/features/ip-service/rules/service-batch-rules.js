@@ -25,7 +25,8 @@ export function rowTime({ entryDate = null, entryTime = null, performedDate = nu
   let at = now;
   if (date) {
     at = new Date(`${date}T${time}:00+05:30`);
-    if (Number.isNaN(at.getTime())) return { error: "Enter a valid date and time." };
+    // A date such as 30 February is read by JavaScript as the next month: only a date that is in the calendar counts.
+    if (Number.isNaN(at.getTime()) || new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date) return { error: "Enter a valid date and time." };
   }
   if (at.getTime() > now.getTime() + GRACE_MS) return { error: "The time cannot be in the future." };
   if (at.getTime() < new Date(admittedAt).getTime()) return { error: "The time cannot be before the admission." };

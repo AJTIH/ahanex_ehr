@@ -3,6 +3,7 @@ import { hasPermission, requirePermission } from "@/lib/auth/authorization";
 import { getRequestContext } from "@/lib/auth/request-context";
 import { errors } from "@/lib/errors";
 import { auditService } from "@/services/auditService";
+import { todayInClinic } from "@/features/consultation-fee/rules/fee-rules";
 import * as ipInpatientRepository from "@/features/ip-inpatient/repositories/ipInpatientRepository";
 import { inpatientFilterSchema } from "@/features/ip-inpatient/validations/ip-inpatient-validation";
 
@@ -17,12 +18,19 @@ const FILE_LINKS = {
   investigations: "IP.INVEST.ACCESS",
   medicines: "IP.MEDICINE.ACCESS",
   rent: "IP.ROOMRENT.ACCESS",
-  bill: "IP.BILL.ACCESS",
-  discharge: "IP.DISCHARGE.ACCESS",
+  discharge: "IP.DISCHARGESUM.ACCESS",
   details: "IP.ADMISSION.ACCESS",
 };
 
 export const ipInpatientService = {
+  // The Nursing Station dashboard: the day's figures and the patients of each station. Counts only, no patient data.
+  async overview(actor) {
+    await requirePermission(actor, "IP.INPATIENT.VIEW");
+    const campusId = actor.activeCampusId;
+    const [figures, { stations, withoutStation }] = await Promise.all([ipInpatientRepository.dayFigures(campusId, todayInClinic()), ipInpatientRepository.stationCounts(campusId)]);
+    return { figures, stations, withoutStation };
+  },
+
   // One page of the Inpatient list. Bad filter values are ignored. Reading the list is not audited (names and numbers only, like the bed board).
   async list(actor, rawFilters = {}) {
     await requirePermission(actor, "IP.INPATIENT.VIEW");

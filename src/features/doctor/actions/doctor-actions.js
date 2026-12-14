@@ -7,7 +7,7 @@ import { doctorService } from "@/features/doctor/services/doctorService";
 export async function createDoctorAction(data) {
   return runAction(async (actor) => {
     const result = await doctorService.create(actor, data);
-    revalidatePath("/clinic/masters/doctors");
+    revalidatePath("/settings/clinic/doctors");
     return result;
   });
 }
@@ -15,7 +15,7 @@ export async function createDoctorAction(data) {
 export async function updateDoctorAction(id, data) {
   return runAction(async (actor) => {
     await doctorService.update(actor, id, data);
-    revalidatePath("/clinic/masters/doctors");
+    revalidatePath("/settings/clinic/doctors");
     return { ok: true };
   });
 }
@@ -24,7 +24,7 @@ export async function updateDoctorAction(id, data) {
 export async function uploadDoctorPhotoAction(id, formData) {
   return runAction(async (actor) => {
     await doctorService.setPhoto(actor, id, formData.get("photo"));
-    revalidatePath("/clinic/masters/doctors");
+    revalidatePath("/settings/clinic/doctors");
     return { ok: true };
   });
 }
@@ -32,7 +32,7 @@ export async function uploadDoctorPhotoAction(id, formData) {
 export async function removeDoctorPhotoAction(id) {
   return runAction(async (actor) => {
     await doctorService.removePhoto(actor, id);
-    revalidatePath("/clinic/masters/doctors");
+    revalidatePath("/settings/clinic/doctors");
     return { ok: true };
   });
 }

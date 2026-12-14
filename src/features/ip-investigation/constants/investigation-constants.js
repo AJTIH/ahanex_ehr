@@ -8,7 +8,7 @@ export const FLAGS = [
   { value: "ABNORMAL", label: "Abnormal" },
   { value: "CRITICAL", label: "Critical" },
 ];
-export const STATUS_LABELS = { ORDERED: "Ordered", COLLECTED: "Collected / done", RESULTED: "Result entered", APPROVED: "Approved", CANCELLED: "Cancelled" };
+export const STATUS_LABELS = { ORDERED: "Ordered", COLLECTED: "Billed", RESULTED: "Result entered", APPROVED: "Approved", CANCELLED: "Cancelled" };
 export const LABELS = {
   priority: Object.fromEntries(PRIORITIES.map((p) => [p.value, p.label])),
   flag: Object.fromEntries(FLAGS.map((f) => [f.value, f.label])),
@@ -16,4 +16,4 @@ export const LABELS = {
 };
 // The statuses in which the test is charged to the admission.
 export const CHARGED_STATUSES = ["COLLECTED", "RESULTED", "APPROVED"];
-export const paths = { home: "/ip/investigations", admission: (id) => `/ip/admissions/${id}/investigations` };
+export const paths = { home: "/ip/investigations" };

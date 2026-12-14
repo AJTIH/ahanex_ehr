@@ -22,11 +22,7 @@ vi.mock("@/features/ip-bill/repositories/ipBillRepository", () => ({
   insertBillLine: vi.fn(),
   listBills: vi.fn(),
   getBill: vi.fn(),
-  listAuths: vi.fn(),
-  insertAuth: vi.fn(),
-  getAuthForUpdate: vi.fn(),
-  updateAuth: vi.fn(),
-  listStandingAccounts: vi.fn(),
+  returnedAmount: vi.fn(),
 }));
 
 const repo = await import("@/features/ip-bill/repositories/ipBillRepository");
@@ -47,83 +43,11 @@ beforeEach(() => {
   repo.insertEntry.mockResolvedValue(11);
 });
 
-authorizationCases({ name: "ipBillService.receive", right: "IP.BILL.ADD", call: (a) => ipBillService.receive(a, 70, { type: "ADVANCE", amount: "100", mode: "CASH" }), untouched: () => expect(repo.insertEntry).not.toHaveBeenCalled() });
-authorizationCases({ name: "ipBillService.refund", right: "IP.BILL.REFUND.ADD", call: (a) => { repo.listEntries.mockResolvedValue([entry(2, "DEPOSIT", "300.00")]); return ipBillService.refund(a, 70, { source: "DEPOSIT", amount: "10", mode: "CASH", reason: "Left" }); }, untouched: () => expect(repo.insertEntry).not.toHaveBeenCalled() });
-authorizationCases({ name: "ipBillService.discount", right: "IP.BILL.DISCOUNT.ADD", call: (a) => ipBillService.discount(a, 70, { amount: "10", reason: "Staff" }), untouched: () => expect(repo.insertEntry).not.toHaveBeenCalled() });
-authorizationCases({ name: "ipBillService.cancelEntry", right: "IP.BILL.CANCEL.ADD", call: (a) => { repo.getEntryForUpdate.mockResolvedValue({ id: 1, admissionId: 70, entryType: "ADVANCE", amount: "50.00", status: "ACTIVE" }); repo.cancelEntry.mockResolvedValue(true); return ipBillService.cancelEntry(a, 70, 1, { reason: "Wrong" }); }, untouched: () => expect(repo.cancelEntry).not.toHaveBeenCalled() });
-authorizationCases({ name: "ipBillService.generateInterim", right: "IP.BILL.ADD", call: (a) => ipBillService.generateInterim(a, 70), untouched: () => expect(repo.insertBill).not.toHaveBeenCalled() });
 
 describe("campus", () => {
   it("an admission of another campus is not found", async () => {
     repo.getAdmissionForBill.mockResolvedValue({ id: 70, campusId: 2, ipNo: "X", status: "ADMITTED" });
-    await expect(ipBillService.receive(cashier, 70, { type: "ADVANCE", amount: "100", mode: "CASH" })).rejects.toMatchObject({ code: "ADMISSION_NOT_FOUND" });
-  });
-});
-
-describe("receive", () => {
-  it("locks the admission, numbers the receipt, saves and audits in one transaction", async () => {
-    const r = await ipBillService.receive(cashier, 70, { type: "ADVANCE", amount: "500", mode: "CASH" });
-    expect(r).toEqual({ id: 11, documentNo: "PAYMENT-1" });
-    expect(repo.lockAdmission).toHaveBeenCalledWith(70, TX);
-    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ entryType: "ADVANCE", amount: "500.00", documentNo: "PAYMENT-1", createdBy: cashier.id }), TX);
-    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_MONEY_RECEIVED" }), TX);
-  });
-  it("a payment cannot be more than the outstanding", async () => {
-    await expect(ipBillService.receive(cashier, 70, { type: "PAYMENT", amount: "1000.01", mode: "CASH" })).rejects.toMatchObject({ code: "IP_PAYMENT_TOO_MUCH" });
-    expect(repo.insertEntry).not.toHaveBeenCalled();
-  });
-});
-
-describe("refund", () => {
-  it("cannot give back more than the credit, nor more than the deposit held", async () => {
-    repo.listEntries.mockResolvedValue([entry(1, "ADVANCE", "1200.00"), entry(2, "DEPOSIT", "300.00")]);
-    await expect(ipBillService.refund(cashier, 70, { source: "ADVANCE", amount: "200.01", mode: "CASH", reason: "Excess" })).rejects.toMatchObject({ code: "IP_REFUND_TOO_MUCH" });
-    await expect(ipBillService.refund(cashier, 70, { source: "DEPOSIT", amount: "300.01", mode: "CASH", reason: "Leaving" })).rejects.toMatchObject({ code: "IP_REFUND_TOO_MUCH" });
-    await ipBillService.refund(cashier, 70, { source: "DEPOSIT", amount: "300", mode: "CASH", reason: "Leaving" });
-    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ entryType: "REFUND_DEPOSIT", documentNo: "REFUND-1" }), TX);
-  });
-});
-
-describe("adjustDeposit and discount", () => {
-  it("adjusts only what is held and owed", async () => {
-    repo.listEntries.mockResolvedValue([entry(1, "DEPOSIT", "400.00")]);
-    await expect(ipBillService.adjustDeposit(cashier, 70, { amount: "400.01" })).rejects.toMatchObject({ code: "IP_DEPOSIT_SHORT" });
-    await ipBillService.adjustDeposit(cashier, 70, { amount: "400" });
-    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ entryType: "DEPOSIT_ADJUST", amount: "400.00" }), TX);
-  });
-  it("a discount cannot pass what is still owed", async () => {
-    repo.listEntries.mockResolvedValue([entry(1, "ADVANCE", "900.00")]);
-    await expect(ipBillService.discount(cashier, 70, { amount: "100.01", reason: "Staff" })).rejects.toMatchObject({ code: "IP_DISCOUNT_TOO_MUCH" });
-    await ipBillService.discount(cashier, 70, { amount: "100", reason: "Staff" });
-    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ entryType: "DISCOUNT", reason: "Staff" }), TX);
-  });
-});
-
-describe("cancelEntry", () => {
-  it("cancels with the reason; refuses a deposit already adjusted, and one of another admission", async () => {
-    repo.listEntries.mockResolvedValue([entry(1, "DEPOSIT", "400.00"), entry(2, "DEPOSIT_ADJUST", "400.00"), entry(3, "ADVANCE", "50.00")]);
-    repo.getEntryForUpdate.mockResolvedValue({ id: 3, admissionId: 70, entryType: "ADVANCE", amount: "50.00", status: "ACTIVE" });
-    repo.cancelEntry.mockResolvedValue(true);
-    await ipBillService.cancelEntry(cashier, 70, 3, { reason: "Wrong amount" });
-    expect(repo.cancelEntry).toHaveBeenCalledWith(3, { userId: cashier.id, reason: "Wrong amount" }, TX);
-    repo.getEntryForUpdate.mockResolvedValue({ id: 1, admissionId: 70, entryType: "DEPOSIT", amount: "400.00", status: "ACTIVE" });
-    await expect(ipBillService.cancelEntry(cashier, 70, 1, { reason: "Wrong" })).rejects.toMatchObject({ code: "IP_ENTRY_IN_USE" });
-    repo.getEntryForUpdate.mockResolvedValue({ id: 9, admissionId: 71, entryType: "ADVANCE", amount: "5.00", status: "ACTIVE" });
-    await expect(ipBillService.cancelEntry(cashier, 70, 9, { reason: "Wrong" })).rejects.toMatchObject({ code: "IP_ENTRY_NOT_FOUND" });
-  });
-});
-
-describe("interim bill", () => {
-  it("saves the statement with a line for each category", async () => {
-    repo.insertBill.mockResolvedValue(5);
-    const r = await ipBillService.generateInterim(cashier, 70);
-    expect(r).toEqual({ id: 5, billNo: "IP_BILL-1" });
-    expect(repo.insertBillLine).toHaveBeenCalledTimes(1);
-    expect(repo.insertBill).toHaveBeenCalledWith(expect.objectContaining({ netPayable: "1000.00", balance: "1000.00" }), TX);
-  });
-  it("refuses when nothing is charged", async () => {
-    repo.listCategories.mockResolvedValue([]);
-    await expect(ipBillService.generateInterim(cashier, 70)).rejects.toMatchObject({ code: "IP_NOTHING_TO_BILL" });
+    await expect(ipBillService.summary(cashier, 70)).rejects.toMatchObject({ code: "ADMISSION_NOT_FOUND" });
   });
 });
 
@@ -153,11 +77,28 @@ describe("final bill", () => {
     await expect(ipBillService.finalBillInTransaction(cashier, TX, 70)).rejects.toMatchObject({ code: "IP_BILL_MISMATCH", status: 409 });
     expect(repo.insertBill).not.toHaveBeenCalled();
   });
+});
 
-  it("leaves interim bills grouped as before, without gross or discount on the lines", async () => {
-    await ipBillService.generateInterim(cashier, 70);
-    expect(partRepo.listSources).not.toHaveBeenCalled();
-    expect(repo.insertBillLine).toHaveBeenNthCalledWith(1, { billId: 6, lineNo: 1, category: "Room rent", description: "Room rent", amount: "1000.00" }, TX);
+describe("money rules (for the discharge billing)", () => {
+  const inState = (fn) => ipBillService.withLockedAccount(cashier, 70, fn);
+  it("a payment cannot be more than the outstanding, and is numbered and audited when it fits", async () => {
+    await expect(inState((s) => ipBillService.receivePaymentIn(cashier, s, { amount: "1000.01", mode: "CASH", reference: null }))).rejects.toMatchObject({ code: "IP_PAYMENT_TOO_MUCH" });
+    expect(repo.insertEntry).not.toHaveBeenCalled();
+    const r = await inState((s) => ipBillService.receivePaymentIn(cashier, s, { amount: "500.00", mode: "CASH", reference: null }));
+    expect(r).toEqual({ id: 11, documentNo: "PAYMENT-1" });
+    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_MONEY_RECEIVED" }), TX);
+  });
+  it("adjusts only what is held and owed", async () => {
+    repo.listEntries.mockResolvedValue([entry(1, "DEPOSIT", "400.00")]);
+    await expect(inState((s) => ipBillService.adjustDepositIn(cashier, s, { amount: "400.01" }))).rejects.toMatchObject({ code: "IP_DEPOSIT_SHORT" });
+    await inState((s) => ipBillService.adjustDepositIn(cashier, s, { amount: "400.00" }));
+    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ entryType: "DEPOSIT_ADJUST", amount: "400.00" }), TX);
+  });
+  it("a discount cannot pass what is still owed", async () => {
+    repo.listEntries.mockResolvedValue([entry(1, "ADVANCE", "900.00")]);
+    await expect(inState((s) => ipBillService.discountIn(cashier, s, { amount: "100.01", reason: "Staff" }))).rejects.toMatchObject({ code: "IP_DISCOUNT_TOO_MUCH" });
+    await inState((s) => ipBillService.discountIn(cashier, s, { amount: "100.00", reason: "Staff" }));
+    expect(repo.insertEntry).toHaveBeenCalledWith(expect.objectContaining({ entryType: "DISCOUNT", reason: "Staff" }), TX);
   });
 });
 
@@ -197,5 +138,15 @@ describe("advance entries (for the IP advance feature)", () => {
     const entries = [entry(31, "ADVANCE", "1000.00"), entry(40, "REFUND_ADVANCE", "1000.00")];
     await expect(ipBillService.cancelAdvanceEntries(cashier, TX, admission, { advanceId: 21, reason: "Wrong patient", categories: cats, entries })).rejects.toMatchObject({ code: "IP_ENTRY_IN_USE" });
     expect(repo.cancelEntry).not.toHaveBeenCalled();
+  });
+});
+
+authorizationCases({ name: "ipBillService.summary", right: "IP.BILL.VIEW", call: (a) => ipBillService.summary(a, 70), untouched: () => expect(repo.listCategories).not.toHaveBeenCalled() });
+
+describe("summary", () => {
+  it("adds the returns back into gross so that gross - return - discount + tax is the net", async () => {
+    repo.returnedAmount.mockResolvedValue("200.00");
+    repo.listEntries.mockResolvedValue([entry(1, "DISCOUNT", "50.00"), entry(2, "ADVANCE", "400.00"), entry(3, "REFUND_ADVANCE", "100.00"), entry(4, "PAYMENT", "150.00")]);
+    await expect(ipBillService.summary(cashier, 70)).resolves.toEqual({ gross: "1200.00", tax: "0.00", returned: "200.00", discount: "50.00", net: "950.00", advance: "300.00", payable: "500.00" });
   });
 });

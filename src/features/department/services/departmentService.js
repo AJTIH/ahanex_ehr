@@ -27,7 +27,8 @@ function snapshot(department) {
     name: department.name,
     description: department.description ?? null,
     costCentre: department.cost_centre ?? null,
-    isStockable: Boolean(Number(department.is_stockable)),
+    isStore: Boolean(Number(department.is_store)),
+    isPharmacy: Boolean(Number(department.is_pharmacy)),
     parentDepartmentId: department.parent_department_id == null ? null : Number(department.parent_department_id),
     headUserId: department.head_user_id == null ? null : Number(department.head_user_id),
     isActive: Boolean(Number(department.is_active)),
@@ -125,7 +126,7 @@ export const departmentService = {
           entityType: "departments",
           entityId: id,
           summary: `Department ${code} created`,
-          newValues: { organizationId: data.organizationId, code, name: data.name, isStockable: Boolean(data.isStockable), parentDepartmentId: data.parentDepartmentId ?? null, headUserId: data.headUserId ?? null },
+          newValues: { organizationId: data.organizationId, code, name: data.name, isStore: Boolean(data.isStore), isPharmacy: Boolean(data.isPharmacy), parentDepartmentId: data.parentDepartmentId ?? null, headUserId: data.headUserId ?? null },
         });
         return { id, code };
       });
@@ -150,9 +151,17 @@ export const departmentService = {
       if (!hasPermission(actor, "USER.VIEW")) throw errors.forbidden("You cannot change the department head without the right to view users.");
       await assertHead(data.headUserId);
     }
-    // A department that holds stock cannot stop being stockable or be deactivated: move or write the stock off first.
-    if (before.isStockable && (!data.isStockable || (before.isActive && !data.isActive)) && (await stockService.departmentHoldsStock(id))) {
-      throw errors.conflict("This department still holds stock. Move or write it off before switching off Stockable or deactivating it.");
+    // A department that holds stock cannot stop being a store or be deactivated: move or write the stock off first.
+    if (before.isStore && (!data.isStore || (before.isActive && !data.isActive)) && (await stockService.departmentHoldsStock(id))) {
+      throw errors.conflict("This department still holds stock. Move or write it off before switching off Store or deactivating it.");
+    }
+    // A department named in the store map keeps its Store / Pharmacy switches until it is taken out of the map.
+    if (((before.isStore && !data.isStore) || (before.isPharmacy && !data.isPharmacy)) && (await departmentRepository.isInStoreMap(id))) {
+      throw errors.conflict("This department is in the store map. Remove it from the store map before switching off Store or Pharmacy.");
+    }
+    // ... and stays active while it is in the map: an inactive mapped store would still receive stock that Move cannot take out again.
+    if (before.isActive && !data.isActive && (await departmentRepository.isInStoreMap(id))) {
+      throw errors.conflict("This department is in the store map. Remove it from the store map before deactivating it.");
     }
     if (before.isActive && !data.isActive) {
       const children = await departmentRepository.countActiveChildren(id);
@@ -167,7 +176,7 @@ export const departmentService = {
 
     await withTransaction(async (conn) => {
       await departmentRepository.updateDepartment(id, { ...data, updatedBy: actor.id }, conn);
-      const after = { ...snapshot(department), ...data, isStockable: Boolean(data.isStockable), description: data.description ?? null, costCentre: data.costCentre ?? null, parentDepartmentId: data.parentDepartmentId ?? null, headUserId: data.headUserId ?? null };
+      const after = { ...snapshot(department), ...data, isStore: Boolean(data.isStore), isPharmacy: Boolean(data.isPharmacy), description: data.description ?? null, costCentre: data.costCentre ?? null, parentDepartmentId: data.parentDepartmentId ?? null, headUserId: data.headUserId ?? null };
       await audit(actor, conn, {
         eventType: "UPDATE",
         entityType: "departments",

@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BackButton } from "@/components/common/back-button";
+import { BackToSettingsButton } from "@/components/common/back-to-settings-button";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { settingService } from "@/features/consultation-setting/services/settingService";
 import { hhmm } from "../rules/schedule-rules";
@@ -15,7 +15,7 @@ import { SettingsForm } from "../components/settings-form";
 
 export const metadata = { title: "Consultation settings — Ahanex" };
 
-const PATH = "/clinic/masters/consultation";
+const PATH = "/settings/clinic/consultation";
 const TABS = [
   { value: "sessions", label: "Sessions" },
   { value: "schedule", label: "Doctor schedules" },
@@ -55,7 +55,7 @@ export default async function ConsultationPage({ searchParams }) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex items-start gap-2">
-        <BackButton href="/clinic" label="Back to Clinic" />
+        <BackToSettingsButton />
         <div className="flex flex-col gap-0.5">
           <h1 className="font-heading text-2xl font-bold tracking-tight">Consultation settings</h1>
           <p className="text-sm text-muted-foreground">When doctors sit, how patients are booked (token or time slot) and the booking rules.</p>

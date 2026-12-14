@@ -48,7 +48,7 @@ export const administerSchema = z
 // An as-needed (SOS) dose given now or earlier.
 export const asNeededSchema = z.object({ givenDose: optionalText(50), remarks: optionalText(250) });
 
-// Issue: for an order (orderId) or an emergency issue of an item (itemId, with the reason in remarks).
+// Issue: a medicine billed directly to the admission (itemId), or for an order (orderId).
 export const issueSchema = z
   .object({
     admissionId: id("Choose the admission."),
@@ -56,10 +56,11 @@ export const issueSchema = z
     itemId: optionalId,
     quantity,
     remarks: optionalText(250),
+    // The store to issue from (blank = the IP medicines default store of the store map).
+    departmentId: optionalId,
   })
   .superRefine((d, ctx) => {
-    if (d.orderId === null && d.itemId === null) ctx.addIssue({ code: "custom", path: ["itemId"], message: "Choose the order, or the medicine for an emergency issue." });
-    if (d.orderId === null && !d.remarks) ctx.addIssue({ code: "custom", path: ["remarks"], message: "Give the reason for the emergency issue." });
+    if (d.orderId === null && d.itemId === null) ctx.addIssue({ code: "custom", path: ["itemId"], message: "Choose the medicine." });
   });
 
 export const returnSchema = z.object({ quantity, reason });

@@ -24,11 +24,20 @@ export const MOVE_KINDS = {
 };
 export const MOVE_KIND_VALUES = Object.keys(MOVE_KINDS);
 
-export const MOVEMENT_LABELS = { RECEIPT: "Received", ISSUE: "Issued", ADJUST_IN: "Adjusted up", ADJUST_OUT: "Adjusted down", SALE: "Sold", SALE_RETURN: "Sale returned", IP_ISSUE: "Issued to a patient (IP)", IP_RETURN: "Returned from a patient (IP)" };
+export const MOVEMENT_LABELS = { RECEIPT: "Received", ISSUE: "Issued", ADJUST_IN: "Adjusted up", ADJUST_OUT: "Adjusted down", SALE: "Sold", SALE_RETURN: "Sale returned", IP_ISSUE: "Issued to a patient (IP)", IP_RETURN: "Returned from a patient (IP)", TRANSFER_IN: "Transferred in", TRANSFER_OUT: "Transferred out", PURCHASE_RETURN: "Returned to supplier" };
+
+// The modules that draw stock from a store. The store map pins each one to the department(s) it uses; `needsPharmacy` limits the
+// choice to departments marked as a pharmacy.
+export const STORE_MODULES = {
+  PHARMACY: { label: "Pharmacy", needsPharmacy: true },
+  IP_MEDICINES: { label: "IP medicines", needsPharmacy: false },
+  PURCHASE: { label: "Purchase", needsPharmacy: false },
+};
+export const STORE_MODULE_CODES = Object.keys(STORE_MODULES);
 
 export const paths = {
-  items: "/clinic/masters/items",
-  suppliers: "/clinic/masters/suppliers",
+  items: "/settings/inventory/items",
+  suppliers: "/settings/inventory/suppliers",
   stock: "/clinic/inventory/stock",
   receipts: "/clinic/inventory/receipts",
   ledger: "/clinic/inventory/ledger",

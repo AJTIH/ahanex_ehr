@@ -60,7 +60,7 @@ describe("DocMasterForm — create", () => {
     await user.type(screen.getByLabelText("Name"), "New stream");
     await user.click(screen.getByRole("checkbox", { name: STREAM_FLAG }));
     await user.click(screen.getByRole("button", { name: "Create stream" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/doc/masters/streams"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/settings/doc/streams"));
     expect(createDocMasterAction).toHaveBeenCalledWith("streams", { code: "NEW", name: "New stream", flag: true });
     expect(updateDocMasterAction).not.toHaveBeenCalled();
     expect(notifySaved).toHaveBeenCalledWith({ entity: "stream", name: "New stream", isEdit: false });
@@ -74,7 +74,7 @@ describe("DocMasterForm — create", () => {
     await user.type(screen.getByLabelText("Code"), "OCC2");
     await user.type(screen.getByLabelText("Name"), "Occasional two");
     await user.click(screen.getByRole("button", { name: "Create group" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/doc/masters/groups"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/settings/doc/groups"));
     expect(createDocMasterAction).toHaveBeenCalledWith("groups", { code: "OCC2", name: "Occasional two", flag: false });
   });
 
@@ -100,7 +100,7 @@ describe("DocMasterForm — create", () => {
     await user.type(screen.getByLabelText("Code"), "qmt2");
     await user.type(screen.getByLabelText("Name"), "Second trust");
     await user.click(screen.getByRole("button", { name: "Create trust or company" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/doc/masters/legal-entities"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/settings/doc/legal-entities"));
     expect(createDocMasterAction).toHaveBeenCalledWith("legal-entities", { code: "QMT2", name: "Second trust", flag: false });
     expect(notifySaved).toHaveBeenCalledWith({ entity: "trust or company", name: "Second trust", isEdit: false });
   });
@@ -154,7 +154,7 @@ describe("DocMasterForm — edit", () => {
     await waitFor(() => expect(updateDocMasterAction).toHaveBeenCalledWith("streams", 40, { code: "ACADEMIC", name: "Academic", flag: true, isActive: false }));
     expect(createDocMasterAction).not.toHaveBeenCalled();
     expect(notifySaved).toHaveBeenCalledWith({ entity: "stream", name: "Academic", isEdit: true });
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/doc/masters/streams"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/settings/doc/streams"));
   });
 
   it("reads an inactive record with the flag off, and can change the code, the name and the flag", async () => {

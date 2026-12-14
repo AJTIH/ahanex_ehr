@@ -8,6 +8,8 @@ import { CLINIC_MASTERS } from "@/features/clinic-master/constants/clinic-master
 import * as clinicMasterRepository from "@/features/clinic-master/repositories/clinicMasterRepository";
 import * as masterRepository from "@/features/inventory/repositories/masterRepository";
 import { createItemSchema, updateItemSchema } from "@/features/inventory/validations/inventory-validation";
+import { gstRateService } from "@/features/gst-rate/services/gstRateService";
+import { sameGstRate } from "@/features/gst-rate/rules/gst-rate-rules";
 
 // The one owner of the items table (the item categories are a CLINIC_MASTERS list). Order inside every write: permission -> validate ->
 // business rules -> one transaction (write + audit). Nothing is deleted: "delete" deactivates.
@@ -33,7 +35,35 @@ async function assertCategory(actor, categoryId, keepId = null) {
   if (!Number(row.is_active) && Number(categoryId) !== Number(keepId)) throw errors.validation("Choose an item category that is in use.");
 }
 
-const snapshot = (i) => ({ code: i.code, name: i.name, categoryId: i.categoryId, unit: i.unit, reorderLevel: i.reorderLevel, trackExpiry: i.trackExpiry, isActive: i.isActive });
+// The default GST rate must be an active rate of the GST rates master in force today; an existing item may keep the one it has even after
+// that rate was retired (keepRate).
+async function assertDefaultGstRate(actor, rate, keepRate = null) {
+  if (rate === null || rate === undefined) return;
+  if (keepRate !== null && sameGstRate(rate, keepRate)) return;
+  await gstRateService.assertUsable(null, actor.activeCampusId, rate); // no transaction yet: read with the pool
+}
+
+// The preferred supplier must be a supplier of this campus, in use (an existing item may keep one that was deactivated later).
+async function assertPreferredSupplier(actor, supplierId, keepId = null) {
+  if (supplierId === null || supplierId === undefined) return;
+  const supplier = await masterRepository.getSupplier(supplierId);
+  if (!supplier || supplier.campusId !== Number(actor.activeCampusId)) throw errors.validation("Choose a preferred supplier that exists.");
+  if (!supplier.isActive && Number(supplierId) !== Number(keepId)) throw errors.validation("Choose a preferred supplier that is in use.");
+}
+
+const snapshot = (i) => ({
+  code: i.code,
+  name: i.name,
+  categoryId: i.categoryId,
+  unit: i.unit,
+  reorderLevel: i.reorderLevel,
+  trackExpiry: i.trackExpiry,
+  hsnCode: i.hsnCode,
+  defaultGstRate: i.defaultGstRate,
+  reorderQuantity: i.reorderQuantity,
+  preferredSupplierId: i.preferredSupplierId,
+  isActive: i.isActive,
+});
 
 export const itemService = {
   async list(actor) {
@@ -53,10 +83,25 @@ export const itemService = {
     return rows.filter((c) => Number(c.is_active) || Number(c.id) === Number(includeCategoryId)).map((c) => ({ id: Number(c.id), name: c.name }));
   },
 
+  // The GST rates in force and the suppliers in use, for the item form's dropdowns. An existing item's own (retired) rate and
+  // (deactivated) supplier are kept in the lists so the form can show them.
+  async purchaseOptions(actor, { includeRate = null, includeSupplierId = null } = {}) {
+    await requirePermission(actor, "INV.ITEM.VIEW");
+    const [rates, suppliers] = await Promise.all([gstRateService.optionsFor(actor.activeCampusId), masterRepository.listSuppliers(actor.activeCampusId)]);
+    const gstRates = rates.map((r) => r.rate);
+    if (includeRate !== null && !gstRates.some((r) => sameGstRate(r, includeRate))) gstRates.push(String(includeRate));
+    return {
+      gstRates,
+      suppliers: suppliers.filter((s) => s.isActive || s.id === Number(includeSupplierId)).map((s) => ({ id: s.id, name: s.name })),
+    };
+  },
+
   async create(actor, input) {
     await requirePermission(actor, "INV.ITEM.ADD");
     const data = createItemSchema.parse(input);
     await assertCategory(actor, data.categoryId);
+    await assertDefaultGstRate(actor, data.defaultGstRate);
+    await assertPreferredSupplier(actor, data.preferredSupplierId);
     if (await masterRepository.findItemByCode(actor.activeCampusId, data.code)) throw errors.conflict("An item with this code already exists.");
     if (await masterRepository.findItemByName(actor.activeCampusId, data.name)) throw errors.conflict("An item with this name already exists.");
     try {
@@ -76,6 +121,8 @@ export const itemService = {
     const data = updateItemSchema.parse(input);
     const before = await load(actor, id);
     await assertCategory(actor, data.categoryId, before.categoryId);
+    await assertDefaultGstRate(actor, data.defaultGstRate, before.defaultGstRate);
+    await assertPreferredSupplier(actor, data.preferredSupplierId, before.preferredSupplierId);
     if (data.code !== before.code) {
       const other = await masterRepository.findItemByCode(actor.activeCampusId, data.code);
       if (other && other !== before.id) throw errors.conflict("An item with this code already exists.");

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BackButton } from "@/components/common/back-button";
+import { BackToSettingsButton } from "@/components/common/back-to-settings-button";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { procedureService } from "@/features/procedure/services/procedureService";
 import { proceduresPath } from "../constants/procedure-constants";
@@ -27,7 +27,7 @@ export default async function ProceduresPage() {
     <div className="flex flex-col gap-5">
       <header className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
-          <BackButton href="/clinic" label="Back to Clinic" />
+          <BackToSettingsButton />
           <div className="flex flex-col gap-0.5">
             <h1 className="font-heading text-2xl font-bold tracking-tight">Procedures</h1>
             <p className="text-sm text-muted-foreground">

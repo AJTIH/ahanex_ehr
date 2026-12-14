@@ -11,26 +11,26 @@ const refresh = (admissionId = null) => {
   if (admissionId) revalidatePath(`/ip/admissions/${admissionId}/services`);
 };
 
-export async function orderServiceAction(data) {
-  return runAction(async (actor) => {
-    const result = await ipServiceService.order(actor, data);
-    refresh(data?.admissionId);
-    return result;
-  });
-}
-
-export async function cancelServiceOrderAction(admissionId, orderId, data) {
-  return runAction(async (actor) => {
-    const result = await ipServiceService.cancelOrder(actor, orderId, data);
-    refresh(admissionId);
-    return result;
-  });
-}
-
 export async function enterServiceBatchAction(admissionId, data) {
   return runAction(async (actor) => {
     const result = await ipServiceService.enterBatch(actor, admissionId, data);
     refresh(admissionId);
+    return result;
+  });
+}
+
+export async function loadServiceEntryAction(batchId) {
+  return runAction((actor) => ipServiceService.entryForEdit(actor, batchId));
+}
+
+export async function searchServiceAdmissionsAction(text) {
+  return runAction((actor) => ipServiceService.searchAdmissions(actor, text));
+}
+
+export async function cancelServiceBatchAction(batchId, data) {
+  return runAction(async (actor) => {
+    const result = await ipServiceService.cancelBatch(actor, batchId, data);
+    refresh(result.admissionId);
     return result;
   });
 }
@@ -55,14 +55,6 @@ export async function discountServiceEntryAction(admissionId, entryId, data) {
   return runAction(async (actor) => {
     const result = await ipServiceService.discount(actor, entryId, data);
     refresh(admissionId);
-    return result;
-  });
-}
-
-export async function updateServicePolicyAction(data) {
-  return runAction(async (actor) => {
-    const result = await ipServiceService.updateSettings(actor, data);
-    refresh();
     return result;
   });
 }

@@ -52,17 +52,17 @@ describe("DocMastersTable", () => {
 
   it("labels the row link Edit or View by permission, and points at the list's own edit page", () => {
     const { unmount } = render(<DocMastersTable masterKey="streams" items={ITEMS} canManage />);
-    expect(screen.getByRole("link", { name: "Edit Omega" }).getAttribute("href")).toBe("/doc/masters/streams/2/edit");
+    expect(screen.getByRole("link", { name: "Edit Omega" }).getAttribute("href")).toBe("/settings/doc/streams/2/edit");
     expect(screen.queryByRole("link", { name: "View Omega" })).toBeNull();
     unmount();
 
     const viewer = render(<DocMastersTable masterKey="streams" items={ITEMS} canManage={false} />);
-    expect(screen.getByRole("link", { name: "View Omega" }).getAttribute("href")).toBe("/doc/masters/streams/2/edit");
+    expect(screen.getByRole("link", { name: "View Omega" }).getAttribute("href")).toBe("/settings/doc/streams/2/edit");
     expect(screen.queryByRole("link", { name: /^Edit / })).toBeNull();
     viewer.unmount();
 
     render(<DocMastersTable masterKey="legal-entities" items={ITEMS} canManage />);
-    expect(screen.getByRole("link", { name: "Edit Alpha" }).getAttribute("href")).toBe("/doc/masters/legal-entities/1/edit");
+    expect(screen.getByRole("link", { name: "Edit Alpha" }).getAttribute("href")).toBe("/settings/doc/legal-entities/1/edit");
   });
 
   it("has All / Active / Inactive tabs with counts and filters by them", async () => {

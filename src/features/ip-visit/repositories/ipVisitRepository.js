@@ -29,7 +29,7 @@ export async function listVisitLines(campusId, admissionId, conn = db) {
        JOIN users u ON u.id = e.created_by
        LEFT JOIN procedures p ON p.id = e.procedure_id
        LEFT JOIN ip_visit_categories v ON v.procedure_category_id = p.category_id AND v.campus_id = ? AND v.is_active = 1
-      WHERE e.admission_id = ? AND (e.procedure_id IS NULL OR v.id IS NOT NULL)
+      WHERE e.admission_id = ? AND ((e.procedure_id IS NULL AND e.surgery_id IS NULL) OR v.id IS NOT NULL)
       ORDER BY e.performed_at DESC, e.id DESC LIMIT ${LIST_LIMIT}`,
     [campusId, admissionId],
   );

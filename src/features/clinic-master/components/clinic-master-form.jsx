@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent } from "@/components/ui/card";
@@ -46,6 +47,7 @@ export function ClinicMasterForm({ masterKey, record, departments = [], speciali
       code: record?.code ?? "",
       name: record?.name ?? "",
       flag: record ? Boolean(Number(record.flag)) : false,
+      choice: record?.choice ?? master.choice?.default ?? "",
       departmentId: record?.department_id ? String(record.department_id) : "",
       specialityId: record?.speciality_id ? String(record.speciality_id) : "",
       amount: record?.amount == null ? "" : String(Number(record.amount)),
@@ -71,6 +73,7 @@ export function ClinicMasterForm({ masterKey, record, departments = [], speciali
           code: data.code,
           name: data.name,
           flag: data.flag,
+          choice: data.choice,
           departmentId: data.departmentId ? Number(data.departmentId) : null,
           specialityId: data.specialityId ? Number(data.specialityId) : null,
           amount: data.amount ?? "",
@@ -192,6 +195,26 @@ export function ClinicMasterForm({ masterKey, record, departments = [], speciali
                     <FieldLabel htmlFor="flag" className="text-xs font-normal">{master.flag.label}</FieldLabel>
                   </Field>
                   <FieldDescription className="text-xs">{master.flag.help}</FieldDescription>
+                </Field>
+              )}
+            />
+          )}
+          {master.choice && (
+            <Controller
+              control={control}
+              name="choice"
+              render={({ field }) => (
+                <Field className="gap-1.5 sm:col-span-2" data-disabled={readOnly}>
+                  <FieldLabel className="text-xs">{master.choice.label}</FieldLabel>
+                  <RadioGroup value={field.value} onValueChange={field.onChange} disabled={readOnly} className="flex flex-wrap gap-x-6 gap-y-2">
+                    {master.choice.options.map((o) => (
+                      <Field key={o.value} orientation="horizontal" className="w-auto" data-disabled={readOnly}>
+                        <RadioGroupItem id={`choice-${o.value}`} value={o.value} />
+                        <FieldLabel htmlFor={`choice-${o.value}`} className="text-xs font-normal">{o.label}</FieldLabel>
+                      </Field>
+                    ))}
+                  </RadioGroup>
+                  <FieldDescription className="text-xs">{master.choice.help}</FieldDescription>
                 </Field>
               )}
             />

@@ -2,6 +2,7 @@ import { forbidden, notFound } from "next/navigation";
 import { holdsAnywhere, requireUser } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
 import { consultationService } from "@/features/consultation/services/consultationService";
+import { paths as pharmacyPaths } from "@/features/pharmacy/constants/pharmacy-constants";
 import { PrescriptionSheet } from "../components/prescription-sheet";
 
 export const metadata = { title: "Prescription — Ahanex" };
@@ -31,6 +32,6 @@ export default async function CounterPrescriptionPage({ params, searchParams }) 
       </div>
     );
   }
-  const back = from === "pharmacy" ? { href: "/clinic/pharmacy/sales", label: "Back to pharmacy sales" } : { href: "/clinic/billing", label: "Back to procedure billing" };
+  const back = from === "pharmacy" ? { href: pharmacyPaths.sales, label: "Back to pharmacy sales" } : { href: "/clinic/billing", label: "Back to procedure billing" };
   return <PrescriptionSheet doc={doc} campusName={campusNameOf(actor)} backHref={back.href} backLabel={back.label} />;
 }

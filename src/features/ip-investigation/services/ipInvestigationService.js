@@ -6,8 +6,11 @@ import { AppError, errors } from "@/lib/errors";
 import { auditService } from "@/services/auditService";
 import * as doctorRepository from "@/features/doctor/repositories/doctorRepository";
 import * as procedureRepository from "@/features/procedure/repositories/procedureRepository";
+import * as ipServiceRepository from "@/features/ip-service/repositories/ipServiceRepository";
 import * as ipInvestigationRepository from "@/features/ip-investigation/repositories/ipInvestigationRepository";
-import { cancelSchema, collectSchema, orderSchema, resultSchema, reviewSchema } from "@/features/ip-investigation/validations/investigation-validation";
+import { CHARGED_STATUSES } from "@/features/ip-investigation/constants/investigation-constants";
+import { billSchema, cancelSchema, collectSchema, orderSchema, resultSchema, reviewSchema } from "@/features/ip-investigation/validations/investigation-validation";
+import { chargeable } from "@/features/ip-discharge-entry/services/chargeable";
 
 // The one owner of IP investigation orders: ordered by a doctor, the sample taken or the test done (the moment it is charged, at the Procedure master's rate of
 // that day), the result entered, the report approved, and the approved report reviewed by the doctor. Each step has its own right and moves the order one
@@ -55,7 +58,7 @@ export const ipInvestigationService = {
     await requirePermission(actor, "IP.INVEST.VIEW");
     const admission = await loadAdmission(actor, admissionId);
     const orders = await ipInvestigationRepository.listForAdmission(admission.id);
-    const standing = admission.status === "ADMITTED";
+    const standing = (await chargeable(admission));
     const rights = {
       order: standing && hasPermission(actor, "IP.INVEST.ORDER.ADD"),
       collect: hasPermission(actor, "IP.INVEST.COLLECT.ADD"),
@@ -66,6 +69,56 @@ export const ipInvestigationService = {
     };
     const tests = rights.order ? await this.tests(actor) : null;
     return { admission: { id: admission.id, ipNo: admission.ipNo, status: admission.status }, orders, rights, tests };
+  },
+
+  // The investigation billing screen of one admission: the tests billed (and any still waiting to be billed), the total, and the test picker.
+  async billing(actor, admissionId) {
+    await requirePermission(actor, "IP.INVEST.VIEW");
+    const admission = await loadAdmission(actor, admissionId);
+    const orders = await ipInvestigationRepository.listForAdmission(admission.id);
+    const standing = (await chargeable(admission));
+    const rights = {
+      add: standing && hasPermission(actor, "IP.INVEST.ORDER.ADD") && hasPermission(actor, "IP.INVEST.COLLECT.ADD"),
+      collect: standing && hasPermission(actor, "IP.INVEST.COLLECT.ADD"),
+      cancel: hasPermission(actor, "IP.INVEST.CANCEL.ADD"),
+    };
+    const total = orders.filter((o) => CHARGED_STATUSES.includes(o.status)).reduce((t, o) => t + Math.round(Number(o.rate) * 100), 0);
+    return { admission: { id: admission.id, ipNo: admission.ipNo, status: admission.status }, orders, total: (total / 100).toFixed(2), rights, tests: rights.add ? await this.tests(actor) : null };
+  },
+
+  // The same screen opened by the patient number (IP no or UHID).
+  async billingByNumber(actor, rawNumber) {
+    await requirePermission(actor, "IP.INVEST.VIEW");
+    const number = String(rawNumber ?? "").trim().toUpperCase().slice(0, 30);
+    const match = number ? await ipServiceRepository.findStandingByNumber(actor.activeCampusId, number) : null;
+    if (!match) return { found: false };
+    const [data, card] = await Promise.all([ipInvestigationService.billing(actor, match.id), ipServiceRepository.getAdmissionCard(match.id)]);
+    return { found: true, data, card };
+  },
+
+  // Direct billing: each test chosen is saved and charged at once, at the Procedure master's rate of today.
+  async bill(actor, input) {
+    await requirePermission(actor, "IP.INVEST.ORDER.ADD");
+    await requirePermission(actor, "IP.INVEST.COLLECT.ADD");
+    const data = billSchema.parse(input);
+    const admission = await loadAdmission(actor, data.admissionId);
+    if (!(await chargeable(admission))) throw errors.validation("A test can only be billed to an admission that stands.");
+    const ids = [...new Set(data.procedureIds)];
+    const doctorId = await doctorRepository.findByUserId(actor.id);
+    return withTransaction(async (conn) => {
+      const procedures = await procedureRepository.getProceduresForBill(actor.activeCampusId, ids, conn);
+      if (procedures.length !== ids.length) throw errors.validation("One of the tests was not found.");
+      const bad = procedures.find((p) => !p.isActive || !p.groupIsInvestigation);
+      if (bad) throw errors.validation(`${bad.name} is not an investigation in use.`);
+      const created = [];
+      for (const p of procedures) {
+        const id = await ipInvestigationRepository.insertOrder({ campusId: actor.activeCampusId, admissionId: admission.id, procedureId: p.id, procedureCode: p.code, procedureName: p.name, groupName: p.groupName, priority: "ROUTINE", clinicalNotes: null, doctorId: doctorId ?? null, orderedBy: actor.id }, conn);
+        if (!(await ipInvestigationRepository.markCollected(id, { userId: actor.id, sampleNote: null, rate: p.rate }, conn))) throw conflict();
+        created.push(id);
+        await audit(actor, conn, { eventType: "IP_INVESTIGATION_BILLED", entityId: id, summary: `${p.code} billed to ${admission.ipNo}`, newValues: { admissionId: admission.id, procedureId: p.id, rate: p.rate } });
+      }
+      return { ids: created };
+    });
   },
 
   // The tests: active procedures of the groups ticked "Investigation group".
@@ -79,7 +132,7 @@ export const ipInvestigationService = {
     await requirePermission(actor, "IP.INVEST.ORDER.ADD");
     const data = orderSchema.parse(input);
     const admission = await loadAdmission(actor, data.admissionId);
-    if (admission.status !== "ADMITTED") throw errors.validation("A test can only be ordered for an admission that stands.");
+    if (!(await chargeable(admission))) throw errors.validation("A test can only be ordered for an admission that stands.");
     const ids = [...new Set(data.procedureIds)];
     const doctorId = await doctorRepository.findByUserId(actor.id);
     return withTransaction(async (conn) => {

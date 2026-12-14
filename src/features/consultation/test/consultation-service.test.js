@@ -346,9 +346,9 @@ describe("investigation requests", () => {
     expect(repo.replaceProcedures).toHaveBeenCalledWith(30, "PROCEDURE", [], TX);
   });
 
-  it("refuses a procedure in the investigation list, and an investigation in the procedure list", async () => {
+  it("accepts any procedure in the Investigation and Diagnosis list, and refuses an investigation in the old procedure list", async () => {
     procedures.getProceduresForBill.mockResolvedValue([{ id: 4, code: "PHYSIO", name: "Physiotherapy", isActive: true, groupIsInvestigation: false }]);
-    await expect(consultationService.saveDraft(doctor, 30, form({ investigations: [{ procedureId: "4", schedule: "ONCE", sessions: "" }] }))).rejects.toThrow(/not an investigation/);
+    await expect(consultationService.saveDraft(doctor, 30, form({ investigations: [{ procedureId: "4", schedule: "ONCE", sessions: "" }] }))).resolves.toBeDefined();
     procedures.getProceduresForBill.mockResolvedValue([{ id: 8, code: "CBC", name: "CBC", isActive: true, groupIsInvestigation: true }]);
     await expect(consultationService.saveDraft(doctor, 30, form({ procedures: [{ procedureId: "8", schedule: "ONCE", sessions: "" }] }))).rejects.toThrow(/is an investigation/);
   });

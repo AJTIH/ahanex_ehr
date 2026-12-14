@@ -76,3 +76,11 @@ export async function discountChargeAction(admissionId, chargeId, data) {
     return result;
   });
 }
+
+export async function editRentRateAction(admissionId, chargeId, data) {
+  return runAction(async (actor) => {
+    const result = await roomRentService.editRate(actor, chargeId, data);
+    refresh(admissionId);
+    return result;
+  });
+}

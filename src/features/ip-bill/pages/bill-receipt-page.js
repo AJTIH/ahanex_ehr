@@ -4,7 +4,7 @@ import { holdsAnywhere, requireUser } from "@/lib/auth";
 import { campusNameOf } from "@/lib/print/campus-name";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import { ipBillService } from "@/features/ip-bill/services/ipBillService";
-import { ENTRY_TYPES, LEDGER_MODES, paths } from "../constants/ip-bill-constants";
+import { ENTRY_TYPES, LEDGER_MODES } from "../constants/ip-bill-constants";
 
 export const metadata = { title: "Receipt — Ahanex" };
 
@@ -26,7 +26,7 @@ export default async function BillReceiptPage({ params }) {
   const { admission: a, entry: e } = r;
   const out = ENTRY_TYPES[e.entryType].kind === "out";
   return (
-    <PrintSheet campusName={campusNameOf(actor)} title={out ? "Refund slip" : "Receipt"} number={e.documentNo} dateText={when(e.createdAt)} backHref={paths.admission(a.id)} backLabel="Back to the account" status={e.status === "CANCELLED" ? "Cancelled" : null}>
+    <PrintSheet campusName={campusNameOf(actor)} title={out ? "Refund slip" : "Receipt"} number={e.documentNo} dateText={when(e.createdAt)} backHref={`/ip/discharge-billing?patient=${encodeURIComponent(a.ipNo)}`} backLabel="Back to discharge billing" status={e.status === "CANCELLED" ? "Cancelled" : null}>
       <PrintFacts
         facts={[
           ["Patient", a.patientName],

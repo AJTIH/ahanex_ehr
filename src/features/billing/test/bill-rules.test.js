@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceOf, computeBill, discountPaise, fromPaise, lineAmount, paymentStatus, rateInRange, sumAmounts, toPaise } from "../rules/bill-rules.js";
+import { balanceOf, computeBill, discountPaise, fromPaise, isFullyReturned, lineAmount, paymentStatus, rateInRange, sumAmounts, toPaise } from "../rules/bill-rules.js";
 
 describe("bill money rules", () => {
   it("works in whole paise, never in floating point", () => {
@@ -74,5 +74,20 @@ describe("balances and status", () => {
     expect(paymentStatus({ status: "ACTIVE", totalAmount: "500.00", paidAmount: "500.00" })).toBe("PAID");
     expect(paymentStatus({ status: "ACTIVE", totalAmount: "0.00", paidAmount: "0.00" })).toBe("NO_CHARGE");
     expect(paymentStatus({ status: "CANCELLED", totalAmount: "500.00", paidAmount: "500.00" })).toBe("CANCELLED");
+  });
+});
+
+describe("isFullyReturned", () => {
+  const sale = { status: "ACTIVE", hasReturns: true, totalAmount: "118.00", returnsCredited: "118.00" };
+  it("is true when the returns credited the whole sale", () => {
+    expect(isFullyReturned(sale)).toBe(true);
+    expect(isFullyReturned({ ...sale, returnsCredited: "120.00" })).toBe(true);
+  });
+  it("is false for a part return, no returns, a cancelled sale or a bill without returns data", () => {
+    expect(isFullyReturned({ ...sale, returnsCredited: "117.99" })).toBe(false);
+    expect(isFullyReturned({ ...sale, hasReturns: false })).toBe(false);
+    expect(isFullyReturned({ ...sale, status: "CANCELLED" })).toBe(false);
+    expect(isFullyReturned({ status: "ACTIVE", totalAmount: "0.00" })).toBe(false);
+    expect(isFullyReturned({ status: "ACTIVE", hasReturns: false, totalAmount: "100.00" })).toBe(false);
   });
 });

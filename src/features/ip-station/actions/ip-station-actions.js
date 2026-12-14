@@ -8,7 +8,7 @@ import { ipStationService } from "@/features/ip-station/services/ipStationServic
 
 const refresh = () => {
   revalidatePath("/settings/ip/stations");
-  revalidatePath("/ip/inpatients");
+  revalidatePath("/nursing/inpatients");
 };
 
 export async function createStationAction(data) {

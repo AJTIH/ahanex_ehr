@@ -16,9 +16,9 @@ const count = async (sql, params) => Number((await one(sql, params)).n);
 // A procedure category of the test campus to use as a charge head (in its own group).
 async function createHead(name) {
   const campus = await campusId();
-  const code = unique("G").slice(0, 10).toUpperCase();
+  const code = unique("G").slice(-10);
   const [g] = await db.execute("INSERT INTO procedure_groups (campus_id, code, name) VALUES (?, ?, ?)", [campus, code, unique("Group")]);
-  const [c] = await db.execute("INSERT INTO procedure_categories (campus_id, group_id, code, name) VALUES (?, ?, ?, ?)", [campus, g.insertId, unique("C").slice(0, 10).toUpperCase(), name]);
+  const [c] = await db.execute("INSERT INTO procedure_categories (campus_id, group_id, code, name) VALUES (?, ?, ?, ?)", [campus, g.insertId, unique("C").slice(-10), name]);
   return Number(c.insertId);
 }
 

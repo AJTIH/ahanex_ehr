@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { SearchableSelect } from "@/components/common/searchable-select";
 import { createStationAction, updateStationAction } from "../actions/ip-station-actions";
 
-// Add or edit one nursing station (`station` null = add). `departments`: [{ id, name, isStockable }]; `freeRooms`: rooms with no station yet [{ id, label }].
+// Add or edit one nursing station (`station` null = add). `departments`: [{ id, name, isStore }]; `freeRooms`: rooms with no station yet [{ id, label }].
 // When editing, the station's own rooms are offered too (already ticked).
 export function StationDialog({ station, departments, freeRooms, onClose }) {
   const router = useRouter();
@@ -87,9 +87,9 @@ export function StationDialog({ station, departments, freeRooms, onClose }) {
               value={departmentId}
               onValueChange={setDepartmentId}
               placeholder="Search the departments"
-              options={departments.map((d) => ({ value: String(d.id), label: d.isStockable ? `${d.name} (stockable)` : d.name }))}
+              options={departments.map((d) => ({ value: String(d.id), label: d.isStore ? `${d.name} (store)` : d.name }))}
             />
-            <FieldDescription className="text-xs">A child department can be chosen. A stockable department keeps its own stock.</FieldDescription>
+            <FieldDescription className="text-xs">A child department can be chosen. A store keeps its own stock.</FieldDescription>
           </Field>
           <Field className="gap-1">
             <FieldLabel htmlFor="stationRoomFilter" className="text-xs">Rooms ({roomIds.size} chosen)</FieldLabel>

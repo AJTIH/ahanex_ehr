@@ -389,3 +389,55 @@ Design: `design-hr-payroll-by-department.md` (built 2026-11-26; unit and integra
 - **IP discharge: clinical approval and the clearances are separate; the discharge needs both.** Nursing, pharmacy and billing clearances are always required, insurance when the admission is not cash, belongings never. A billing clearance needs a final bill that matches the account and nothing open on it (no balance, no credit, no deposit held), or the override right with a reason. A patient who left (death, LAMA, absconded) can be discharged with clearances open only with the override right and a reason. *Question: who may override, and should the clearances be the same for every discharge type (a death, a day-care case)?*
 - **IP discharge: the summary is locked after the doctor's approval** (cancel and start again to change it); it holds the doctor's text plus the investigation results and services from the record. No e-signature, no discharge-medication link to the pharmacy, no death certificate or MLC handling. *Question: summary sections per discharge type, a signature, and a copy given to the patient?*
 - **IP discharge: the final bill is the account at that moment** (room rent finished up to now); payments after discharge are still taken on the account page. Pending doses of a discharged patient simply stop showing (their lists are of admitted patients).
+
+**Purchase & Pharmacy, Slice 1 - stores, store map, GST masters (built 2026-12-12).** From `doc/plan/design-purchase-pharmacy-modules.md`; the clinic to confirm.
+
+- **GST slabs.** The GST rates master holds the rates in use (rate %, effective from / to) instead of a fixed list, because the slabs were revised in Sept 2025. *Question (accountant): which rates apply to the clinic's medicines and consumables today (believed mostly 0 / 5 / 18)?* Built as: migration 0148 seeds 0, 5, 12, 18 and 28 as active and the clinic adds or retires rates (accountant to confirm today's slabs); a batch keeps the rate of its goods receipt.
+- **Drug schedule (H, H1, narcotics).** Not captured on the item or the sale in this slice. *Question: must the schedule be recorded on the item, and must a scheduled sale record the prescriber / prescription?* Built as: not captured.
+- **Main store.** Every campus gets a department coded MAIN ("Main store") that holds what was the central stock; the pharmacy, IP medicines and purchase draw from it by default (Store map). *Question: confirm, or name the stores the clinic really has?* Built as: MAIN by default.
+
+**Purchase & Pharmacy, Slice 2 - Purchase module (built 2026-12-13).** From `doc/plan/plan-purchase-slice2-purchase.md`; the clinic to confirm.
+
+- **Purchase approval limits.** No approval flow is built. *Question: who may issue a PO above an amount?* Built as: anyone with the PO add right may issue.
+- **Free quantity valuation.** *Question: is free quantity valued, and should the batch cost be the weighted cost including free goods?* Built as: free quantity adds stock, is not billed, and the batch cost is the billed rate.
+- **Over-receipt and re-opening.** *Question: an over-receipt tolerance, and may a closed PO be re-opened?* Built as: over-receipt is refused and a closed PO stays closed.
+- **Supplier payments.** *Question: do the supplier credit period / due date and supplier payments belong to Purchase?* Built as: no payment or accounts payable.
+- **PO print layout.** Uses the shared print layout until the business supplies a format.
+- **Reorder shortfall is not re-checked when the PO is created.** Two forms can draft the same shortfall. *Question: should the second be blocked?*
+- **Reorder on-hand counts expired batches.** *Question: should expired stock be left out of the on-hand figure?*
+- **Reorder list is capped at 500 rows.** The screen says when it is cut.
+- **PO view has no "Receive" shortcut** (follow-up); receive from Goods receipts, which can pick the PO.
+- **Same item and batch twice in one goods receipt is refused,** even across two PO lines. *Question: is receiving one batch against two PO lines needed?*
+
+**Purchase & Pharmacy, Slice 3 - purchase return and stock transfer (built 2026-12-13).** From `doc/plan/plan-purchase-slice3-return-transfer.md`; the clinic to confirm.
+
+- **Transfer acknowledgement and store limits.** *Question: does a transfer need the receiving store to acknowledge it, and should users be limited to the stores they work in?* Built as: single-step, immediate, no acknowledgement; any holder of PUR.TRANSFER.ADD may transfer between any two stores of the campus.
+- **Return from another store.** *Question: may returned stock leave a store other than the one the goods were received into?* Built as: not possible; a return always comes from the receipt's store.
+- **Free goods on return.** *Question: how are free units valued on return?* Built as: free units are returned first at no credit (a simplification). Credit is computed cumulatively per receipt line over all returns so partial returns add up exactly to the line.
+- **Supplier's credit note.** *Question: must the supplier's own credit note value be captured and reconciled against the debit note?* Built as: only its number is kept (optional).
+- **Debit note print layout.** Uses the shared print layout until the business supplies a format.
+- **Return date rule.** A return date cannot be in the future and cannot be before the receipt date. *Question: confirm?*
+- **Transfer date rule.** A transfer date cannot be in the future (the screens block future dates). *Question: confirm, or allow back-dated entry rules?*
+- **Reason.** Required on a return, optional on a transfer. *Question: confirm?*
+- **Expired stock.** Expired stock can be returned to the supplier but cannot be transferred. *Question: confirm?*
+- **Return picker window.** The return screen lists receipts of the last 12 months (200 rows); an older receipt is reached by its link. *Question: is a longer window needed?*
+
+**Purchase & Pharmacy, Slice 4 - Pharmacy module and sale return (built 2026-12-13).** From `doc/plan/plan-pharmacy-slice4-module-and-sale-return.md`; the clinic to confirm.
+
+- **Prescription not reopened.** *Question: may a return reopen "still to dispense" on the prescription?* Built as: no, the prescription is untouched.
+- **Credit note series.** *Question: its own series or the shared REFUND series?* Built as: own series SALE_CREDIT_NOTE, prefix CN; RF stays for cancels and patient refunds.
+- **Returns block cancel and edit.** *Question: should a sale with a partial return still be cancellable or editable?* Built as: refused ("Return the rest instead").
+- **Sidebar without Stock and Reports links.** *Question: should the Pharmacy sidebar carry Stock and Reports?* Built as: only Sales and Sale returns (those links sit in Clinic / Inventory and would switch the sidebar).
+- **Return window and condition.** *Question: how old may a sale be to return, and do expired or damaged goods go to a quarantine / write-off instead of the batch?* Built as: no window (the picker lists 12 months, 200 rows); returned goods go back to the batch as saleable stock (an expired batch stays unsellable).
+- **Credit note print layout.** Uses the shared print layout until the business supplies a format.
+- **Rupee rounding.** The credit note face value is rounded to the rupee (signed round-off up to 0.50); money (refund due, refund now, balance) uses the exact credit. *Question: confirm?*
+- **Refund now cap.** Refund now is capped at the refund due after this return (paid net of exact credit, less refunded); the rest stays due. *Question: confirm?*
+- **Payments after a return.** Payments are allowed only up to the balance net of returns. *Question: confirm?*
+- **Return date rules.** Not in the future and not before the sale date; a reason of at least 3 characters is required. *Question: confirm?*
+- **Sales before GST (pre-0145) credit no tax.** *Question: confirm?*
+- **IGST is not representable on pharmacy sales.** The sale stores CGST + SGST only, so a return reverses CGST + SGST. *Question: is an inter-state pharmacy sale possible?*
+- **Old discounted sales cannot be returned.** A pharmacy sale made before GST (migration 0145) with a whole-sale discount has lines whose taxable amounts were backfilled before the discount, so they add up to more than the sale total. Built as: such a sale is refused for return (`SALE_NOT_RETURNABLE`; cancel it instead), shown disabled in the picker. *Question: how many are there (runbook step 6b counts them), and should a scaled credit be built for them?*
+- **Open follow-ups.** "Return items" still shows on a fully returned sale; the sale's own Total is unchanged (the balance is net); the outstanding and sales reports use the exact credit while report rows use the line-net basis (+-0.01 across several partial returns of one line).
+
+## Doc masters in Settings and the Doc unlock code (2026-12-14)
+The Doc masters (categories, trusts and companies, streams, groups) moved to Settings → Doc settings. The Doc module asks for a one-time unlock code before it opens (`DocUnlockGate`); the masters no longer sit behind it, because they are lookup data and their services never checked the unlock. Decision needed: should the master screens still require the Doc unlock? Default until answered: no.

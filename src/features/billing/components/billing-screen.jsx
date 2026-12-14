@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Pencil, Plus, Receipt, Trash2, X } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -17,32 +17,47 @@ import { SavingOverlay } from "@/components/common/saving-overlay";
 import { SearchableSelect } from "@/components/common/searchable-select";
 import { normalizeAmount } from "@/features/consultation-fee/rules/fee-rules";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
-import { createBillAction } from "../actions/bill-actions";
+import { createBillAction, getBillForEditAction, patientAddressForBillAction } from "../actions/bill-actions";
 import { computeBill, rateInRange, toPaise } from "../rules/bill-rules";
 import { BillPaymentDialog } from "./bill-payment-dialog";
-import { DiscountTypeSelect, NONE, Totals, describeDiscount, readDiscount } from "./discount-parts";
+import { BillDiscountFields, DiscountTypeSelect, NONE, Totals, describeDiscount, readDiscount } from "./discount-parts";
 import { PatientLookup } from "./patient-lookup";
+import { BillsViewer } from "./bills-viewer";
 import { PendingRequests } from "./pending-requests";
 
+
+
+
+
 const ALL = "all";
-
-
-
 
 // The procedure billing desk. The bill is built here (nothing is saved until "Save bill"): the lines can be added, edited in the
 // row and removed freely. The server checks every rate and discount again and works out the amounts when the bill is saved.
 //   options: { groups, categories, procedures, canDiscount, canTakePayments } from billService.formOptions
-export function BillingScreen({ options }) {
+export function BillingScreen({ options, viewer = null }) {
   const online = useOnlineStatus();
   const router = useRouter();
   const [mode, setMode] = useState("patient"); // "patient" = by UHID, "direct" = no UHID
   const [patient, setPatient] = useState(null);
-  const [walkIn, setWalkIn] = useState({ name: "", mobile: "" });
+  const [walkIn, setWalkIn] = useState({ name: "", mobile: "", age: "", sex: "", address: "" });
   const [lines, setLines] = useState([]); // { procedureId, quantity, rate, discount, discountReason }
   const [billDiscount, setBillDiscount] = useState({ type: NONE, value: "", reason: "" });
   const [payOpen, setPayOpen] = useState(false);
+  const [editing, setEditing] = useState(null); // { id, billNo } of the bill being edited (saving replaces it)
   const [pending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState(null);
+
+  const [patientAddress, setPatientAddress] = useState(null); // { id, text } of the selected patient
+  useEffect(() => {
+    if (!patient) return;
+    let cancelled = false;
+    unwrapAction(patientAddressForBillAction(patient.id))
+      .then((text) => !cancelled && setPatientAddress({ id: patient.id, text }))
+      .catch(() => !cancelled && setPatientAddress({ id: patient.id, text: null }));
+    return () => {
+      cancelled = true;
+    };
+  }, [patient]);
 
   const byId = useMemo(() => {
     const group = new Map(options.groups.map((g) => [g.id, g.name]));
@@ -52,12 +67,12 @@ export function BillingScreen({ options }) {
 
   const billDiscountRead = readDiscount(billDiscount.type, billDiscount.value, billDiscount.reason);
   const worked = computeBill(lines, billDiscountRead.discount);
-  const hasParty = mode === "patient" ? Boolean(patient) : walkIn.name.trim().length > 0;
+  const hasParty = mode === "patient" ? Boolean(patient) : walkIn.name.trim().length > 0 && /^\d{10,15}$/.test(walkIn.mobile);
   const needsPayment = Boolean(options.canTakePayments && toPaise(worked.total) > 0);
   const blocker = !hasParty
     ? mode === "patient"
       ? "Find the patient first."
-      : "Enter the patient name."
+      : "Enter the patient name and a mobile number (10 to 15 digits)."
     : billDiscountRead.error && billDiscount.type !== NONE
       ? `Bill discount: ${billDiscountRead.error}`
       : (worked.problems[0] ?? null);
@@ -91,9 +106,32 @@ export function BillingScreen({ options }) {
   }
   const usedIds = new Set(lines.flatMap((l) => l.requestIds ?? []));
 
+  // Pencil on a saved bill: its patient, lines and discounts come back onto the screen; saving cancels it and issues a new bill.
+  async function editBill(row) {
+    try {
+      const b = await unwrapAction(getBillForEditAction(row.id));
+      if (b.patient) {
+        setMode("patient");
+        setPatient(b.patient);
+        setWalkIn({ name: "", mobile: "", age: "", sex: "", address: "" });
+      } else {
+        setMode("direct");
+        setPatient(null);
+        setWalkIn(b.walkIn);
+      }
+      setLines(b.lines);
+      setBillDiscount(b.billDiscount ? { type: b.billDiscount.type, value: b.billDiscount.value, reason: b.billDiscount.reason } : { type: NONE, value: "", reason: "" });
+      setEditing({ id: b.id, billNo: b.billNo });
+      setSubmitError(null);
+    } catch (error) {
+      notifyError("Couldn't open the bill to edit", error?.message ?? "Try again.");
+    }
+  }
+
   function resetAll() {
+    setEditing(null);
     setPatient(null);
-    setWalkIn({ name: "", mobile: "" });
+    setWalkIn({ name: "", mobile: "", age: "", sex: "", address: "" });
     setLines([]);
     setBillDiscount({ type: NONE, value: "", reason: "" });
     setSubmitError(null);
@@ -105,13 +143,17 @@ export function BillingScreen({ options }) {
         patientId: mode === "patient" ? patient?.id : null,
         walkInName: mode === "direct" ? walkIn.name : null,
         walkInMobile: mode === "direct" ? walkIn.mobile : null,
+        walkInAge: mode === "direct" ? walkIn.age : null,
+        walkInSex: mode === "direct" ? walkIn.sex : null,
+        walkInAddress: mode === "direct" ? walkIn.address : null,
         lines: lines.map((l) => ({ procedureId: l.procedureId, quantity: l.quantity, rate: l.rate, discount: l.discount, discountReason: l.discountReason, requestIds: l.requestIds ?? [] })),
         discount: billDiscountRead.discount,
         discountReason: billDiscountRead.discount ? billDiscountRead.reason : null,
         payments,
+        replacesBillId: editing?.id ?? null,
       }),
     );
-    notifySaved({ entity: "bill", name: `${result.billNo} · ${formatRupees(result.totalAmount)}${toPaise(result.balance) > 0 ? ` · balance ${formatRupees(result.balance)}` : ""}`, isEdit: false });
+    notifySaved({ entity: "bill", name: `${result.billNo} · ${formatRupees(result.totalAmount)}${toPaise(result.balance) > 0 ? ` · balance ${formatRupees(result.balance)}` : ""}${result.replaced ? ` · replaces ${result.replaced.billNo} (credit note ${result.replaced.creditNoteNo})` : ""}`, isEdit: Boolean(result.replaced) });
     resetAll();
     router.refresh(); // today's bills list
   }
@@ -134,55 +176,59 @@ export function BillingScreen({ options }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 text-xs md:[&_input]:text-xs [&_td]:text-xs [&_th]:text-xs">
       <SavingOverlay show={pending} />
 
-      <PendingRequests pending={options.pending ?? []} usedIds={usedIds} onUse={usePending} canPrint={Boolean(options.canPrint)} />
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="font-heading text-2xl font-bold tracking-tight">Procedure billing</h1>
+        <div className="flex items-center gap-2">
+          {viewer && <BillsViewer today={viewer.today} rights={viewer.rights} onEdit={options.canEditBills ? editBill : undefined} />}
+          <PendingRequests pending={options.pending ?? []} usedIds={usedIds} onUse={usePending} canPrint={Boolean(options.canPrint)} />
+        </div>
+      </header>
 
-      <Card size="sm">
-        <CardHeader className="border-b">
-          <CardTitle>Patient</CardTitle>
-          <CardDescription>Bill a registered patient by UHID, or bill directly when the person has no UHID.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <Tabs
-            value={mode}
-            onValueChange={(value) => {
-              setMode(value);
-              setSubmitError(null);
-            }}
-          >
-            <TabsList>
-              <TabsTrigger value="patient">With patient number</TabsTrigger>
-              <TabsTrigger value="direct">Direct billing</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          {mode === "patient" ? (
-            <PatientLookup selected={patient} onSelect={setPatient} onClear={() => setPatient(null)} />
-          ) : (
-            <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-              <Field className="gap-1">
-                <FieldLabel htmlFor="walkInName" className="text-xs after:ml-0.5 after:text-destructive after:content-['*']">
-                  Patient name
-                </FieldLabel>
-                <Input id="walkInName" value={walkIn.name} maxLength={120} autoComplete="off" onChange={(e) => setWalkIn((w) => ({ ...w, name: e.target.value }))} />
-              </Field>
-              <Field className="gap-1">
-                <FieldLabel htmlFor="walkInMobile" className="text-xs">Mobile number</FieldLabel>
-                <Input id="walkInMobile" inputMode="numeric" value={walkIn.mobile} maxLength={15} autoComplete="off" onChange={(e) => setWalkIn((w) => ({ ...w, mobile: e.target.value.replace(/\D/g, "") }))} />
-                <FieldDescription className="text-xs">Optional.</FieldDescription>
-              </Field>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      {editing && (
+        <div role="status" className="flex flex-wrap items-center gap-2 rounded-lg border border-chart-3/40 bg-chart-3/10 px-3 py-1.5">
+          <span>Editing bill <span className="font-mono">{editing.billNo}</span>. Saving cancels it (with a credit note) and issues a new bill.</span>
+          <Button type="button" variant="ghost" size="sm" className="ml-auto h-6" onClick={resetAll} disabled={pending}>Stop editing</Button>
+        </div>
+      )}
+
+      <div className="grid items-start gap-3 lg:grid-cols-[1fr_17rem]">
+      <div className="flex min-w-0 flex-col gap-3">
+
+      <div>
+        <Card size="sm">
+          <CardHeader className="border-b">
+            <CardTitle>Patient</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-wrap items-start gap-3">
+            <Tabs
+              value={mode}
+              onValueChange={(value) => {
+                setMode(value);
+                setSubmitError(null);
+              }}
+            >
+              <TabsList className="h-8">
+                <TabsTrigger value="patient">With patient number</TabsTrigger>
+                <TabsTrigger value="direct">Direct billing</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            {mode === "patient" && (
+              <div className="min-w-64 flex-1">
+                <PatientLookup selected={patient} onSelect={setPatient} onClear={() => setPatient(null)} />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
       <AddProcedure options={options} lines={lines} onAdd={(line) => setLines((current) => [...current, line])} />
 
       <Card size="sm">
         <CardHeader className="border-b">
           <CardTitle>Bill</CardTitle>
-          <CardDescription>{lines.length === 0 ? "No procedures added yet." : `${lines.length} ${lines.length === 1 ? "procedure" : "procedures"} on this bill.`}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <LinesTable
@@ -193,7 +239,7 @@ export function BillingScreen({ options }) {
             onChange={(index, next) => setLines((current) => current.map((l, i) => (i === index ? next : l)))}
             onRemove={(index) => setLines((current) => current.filter((_, i) => i !== index))}
           />
-          {lines.length > 0 && <Totals worked={worked} canDiscount={options.canDiscount} billDiscount={billDiscount} onBillDiscount={setBillDiscount} error={billDiscount.type !== NONE ? billDiscountRead.error : null} />}
+          {lines.length > 0 && <BillDiscountFields canDiscount={options.canDiscount} billDiscount={billDiscount} onBillDiscount={setBillDiscount} error={billDiscount.type !== NONE ? billDiscountRead.error : null} />}
         </CardContent>
       </Card>
 
@@ -210,7 +256,7 @@ export function BillingScreen({ options }) {
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center [&>button]:max-sm:w-full">
         <Button type="button" onClick={onSave} disabled={pending || !online || lines.length === 0 || Boolean(blocker)}>
           <Receipt />
-          {pending ? "Saving..." : needsPayment ? "Save and take payment" : "Save bill"}
+          {pending ? "Saving..." : editing ? (needsPayment ? "Save changes and take payment" : "Save changes") : needsPayment ? "Save and take payment" : "Save bill"}
         </Button>
         <Button type="button" variant="outline" onClick={resetAll} disabled={pending || (lines.length === 0 && !patient && !walkIn.name && !walkIn.mobile)}>
           Clear
@@ -228,6 +274,79 @@ export function BillingScreen({ options }) {
         allowSkip
         onSubmit={(payments) => saveBill(payments)}
       />
+      </div>
+      <aside>
+        {mode === "direct" ? (
+          <Card size="sm" className="lg:sticky lg:top-3">
+            <CardHeader className="border-b">
+              <CardTitle className="text-sm">Patient information</CardTitle>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-x-2 gap-y-2">
+              <Field className="col-span-2 gap-1">
+                <FieldLabel htmlFor="walkInName" className="text-[11px] after:ml-0.5 after:text-destructive after:content-['*']">Patient name</FieldLabel>
+                <Input id="walkInName" className="h-8" value={walkIn.name} maxLength={120} autoComplete="off" onChange={(e) => setWalkIn((w) => ({ ...w, name: e.target.value }))} />
+              </Field>
+              <Field className="col-span-2 gap-1">
+                <FieldLabel htmlFor="walkInMobile" className="text-[11px] after:ml-0.5 after:text-destructive after:content-['*']">Mobile number</FieldLabel>
+                <Input id="walkInMobile" className="h-8" inputMode="numeric" value={walkIn.mobile} maxLength={15} autoComplete="off" onChange={(e) => setWalkIn((w) => ({ ...w, mobile: e.target.value.replace(/\D/g, "") }))} />
+              </Field>
+              <Field className="gap-1">
+                <FieldLabel htmlFor="walkInAge" className="text-[11px]">Age (years)</FieldLabel>
+                <Input id="walkInAge" className="h-8" inputMode="numeric" value={walkIn.age} maxLength={3} autoComplete="off" onChange={(e) => setWalkIn((w) => ({ ...w, age: e.target.value.replace(/\D/g, "") }))} />
+              </Field>
+              <Field className="gap-1">
+                <FieldLabel htmlFor="walkInSex" className="text-[11px]">Sex</FieldLabel>
+                <Select value={walkIn.sex} onValueChange={(value) => setWalkIn((w) => ({ ...w, sex: value }))}>
+                  <SelectTrigger id="walkInSex" className="w-full">
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="MALE">Male</SelectItem>
+                    <SelectItem value="FEMALE">Female</SelectItem>
+                    <SelectItem value="OTHER">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field className="col-span-2 gap-1">
+                <FieldLabel htmlFor="walkInAddress" className="text-[11px]">Address</FieldLabel>
+                <Input id="walkInAddress" className="h-8" value={walkIn.address} maxLength={255} autoComplete="off" onChange={(e) => setWalkIn((w) => ({ ...w, address: e.target.value }))} />
+              </Field>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card size="sm" className="lg:sticky lg:top-3">
+            <CardHeader className="border-b">
+              <CardTitle className="text-sm">Patient information</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {patient ? (
+                <dl className="grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-1 text-xs">
+                  <dt className="text-[11px] text-muted-foreground">UHID</dt>
+                  <dd className="font-mono">{patient.uhid}</dd>
+                  <dt className="text-[11px] text-muted-foreground">Name</dt>
+                  <dd className="font-medium">{patient.fullName}</dd>
+                  <dt className="text-[11px] text-muted-foreground">Mobile</dt>
+                  <dd>{patient.mobileNo || "—"}</dd>
+                  <dt className="text-[11px] text-muted-foreground">Gender</dt>
+                  <dd>{patient.gender ? patient.gender[0] + patient.gender.slice(1).toLowerCase() : "—"}</dd>
+                  <dt className="text-[11px] text-muted-foreground">Category</dt>
+                  <dd>{patient.categoryName || "—"}</dd>
+                  <dt className="text-[11px] text-muted-foreground">Address</dt>
+                  <dd className="break-words">{patientAddress?.id === patient.id ? (patientAddress.text ?? "—") : "Loading..."}</dd>
+                </dl>
+              ) : (
+                <p className="text-xs text-muted-foreground">Find a patient to see the details here.</p>
+              )}
+            </CardContent>
+          </Card>
+        )}
+        {lines.length > 0 && (
+          <div className="mt-3">
+            <Totals worked={worked} />
+          </div>
+        )}
+      </aside>
+      </div>
     </div>
   );
 }
@@ -246,12 +365,13 @@ function AddProcedure({ options, lines, onAdd }) {
   const [dReason, setDReason] = useState("");
   const [error, setError] = useState(null);
 
-  const categories = useMemo(() => options.categories.filter((c) => groupId === ALL || String(c.groupId) === groupId), [options.categories, groupId]);
+  const procedure = options.procedures.find((p) => String(p.id) === procedureId) ?? null;
+  const shownGroupId = procedure ? String(procedure.groupId) : groupId;
+  const categories = useMemo(() => options.categories.filter((c) => shownGroupId === ALL || String(c.groupId) === shownGroupId), [options.categories, shownGroupId]);
   const procedures = useMemo(
     () => options.procedures.filter((p) => (groupId === ALL || String(p.groupId) === groupId) && (categoryId === ALL || String(p.categoryId) === categoryId)),
     [options.procedures, groupId, categoryId],
   );
-  const procedure = options.procedures.find((p) => String(p.id) === procedureId) ?? null;
 
   function chooseProcedure(value) {
     setProcedureId(value);
@@ -287,14 +407,13 @@ function AddProcedure({ options, lines, onAdd }) {
     <Card size="sm">
       <CardHeader className="border-b">
         <CardTitle>Add procedure</CardTitle>
-        <CardDescription>Narrow by group and category if the list is long, choose the procedure, then add it to the bill.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Field className="gap-1">
-            <FieldLabel htmlFor="billGroup" className="text-xs">Group</FieldLabel>
+        <div className="flex flex-wrap items-end gap-x-3 gap-y-3">
+          <Field className="w-36 gap-1">
+            <FieldLabel htmlFor="billGroup" className="text-[11px]">Group</FieldLabel>
             <Select
-              value={groupId}
+              value={procedure ? String(procedure.groupId) : groupId}
               onValueChange={(value) => {
                 setGroupId(value);
                 setCategoryId(ALL);
@@ -315,10 +434,10 @@ function AddProcedure({ options, lines, onAdd }) {
               </SelectContent>
             </Select>
           </Field>
-          <Field className="gap-1">
-            <FieldLabel htmlFor="billCategory" className="text-xs">Category</FieldLabel>
+          <Field className="w-36 gap-1">
+            <FieldLabel htmlFor="billCategory" className="text-[11px]">Category</FieldLabel>
             <Select
-              value={categoryId}
+              value={procedure ? String(procedure.categoryId) : categoryId}
               onValueChange={(value) => {
                 setCategoryId(value);
                 setProcedureId("");
@@ -338,8 +457,8 @@ function AddProcedure({ options, lines, onAdd }) {
               </SelectContent>
             </Select>
           </Field>
-          <Field className="gap-1 sm:col-span-2">
-            <FieldLabel htmlFor="billProcedure" className="text-xs">Procedure</FieldLabel>
+          <Field className="w-64 gap-1">
+            <FieldLabel htmlFor="billProcedure" className="text-[11px]">Procedure</FieldLabel>
             <SearchableSelect
               id="billProcedure"
               value={procedureId}
@@ -348,47 +467,38 @@ function AddProcedure({ options, lines, onAdd }) {
               placeholder="Type to search procedures"
             />
           </Field>
-        </div>
-        <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Field className="gap-1">
-            <FieldLabel htmlFor="billQuantity" className="text-xs">Quantity</FieldLabel>
+          <Field className="w-16 gap-1">
+            <FieldLabel htmlFor="billQuantity" className="text-[11px]">Qty</FieldLabel>
             <Input id="billQuantity" inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} maxLength={2} />
           </Field>
-          <Field className="gap-1">
-            <FieldLabel htmlFor="billRate" className="text-xs">Rate (₹)</FieldLabel>
+          <Field className="w-24 gap-1">
+            <FieldLabel htmlFor="billRate" className="text-[11px]">Rate (₹)</FieldLabel>
             <Input id="billRate" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} disabled={!procedure} autoComplete="off" />
-            {procedure && (
-              <FieldDescription className="text-xs">
-                Between {formatRupees(procedure.minAmount)} and {formatRupees(procedure.maxAmount)}.
-              </FieldDescription>
-            )}
           </Field>
           {options.canDiscount && (
             <>
-              <Field className="gap-1">
-                <FieldLabel htmlFor="billLineDiscountType" className="text-xs">Line discount</FieldLabel>
+              <Field className="w-28 gap-1">
+                <FieldLabel htmlFor="billLineDiscountType" className="text-[11px]">Discount</FieldLabel>
                 <DiscountTypeSelect id="billLineDiscountType" value={dType} onValueChange={setDType} className="w-full" />
               </Field>
               {dType !== NONE && (
                 <>
-                  <Field className="gap-1">
-                    <FieldLabel htmlFor="billLineDiscountValue" className="text-xs">{dType === "PERCENT" ? "Discount (%)" : "Discount (₹)"}</FieldLabel>
+                  <Field className="w-24 gap-1">
+                    <FieldLabel htmlFor="billLineDiscountValue" className="text-[11px]">{dType === "PERCENT" ? "Discount (%)" : "Discount (₹)"}</FieldLabel>
                     <Input id="billLineDiscountValue" inputMode="decimal" value={dValue} onChange={(e) => setDValue(e.target.value)} autoComplete="off" />
                   </Field>
-                  <Field className="gap-1 sm:col-span-2">
-                    <FieldLabel htmlFor="billLineDiscountReason" className="text-xs after:ml-0.5 after:text-destructive after:content-['*']">Reason for the discount</FieldLabel>
+                  <Field className="w-48 gap-1">
+                    <FieldLabel htmlFor="billLineDiscountReason" className="text-[11px] after:ml-0.5 after:text-destructive after:content-['*']">Reason</FieldLabel>
                     <Input id="billLineDiscountReason" value={dReason} maxLength={150} onChange={(e) => setDReason(e.target.value)} autoComplete="off" />
                   </Field>
                 </>
               )}
             </>
           )}
-          <div className="flex items-end">
-            <Button type="button" onClick={add} className="max-sm:w-full">
-              <Plus />
-              Add procedure
-            </Button>
-          </div>
+          <Button type="button" onClick={add} className="max-sm:w-full">
+            <Plus />
+            Add
+          </Button>
         </div>
         {error && (
           <p role="alert" className="text-sm text-destructive">

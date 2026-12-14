@@ -8,7 +8,9 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 // Type the patient number (IP no or UHID) and the service entry opens on this same screen (?patient=). `initial` is the number now in the address bar.
-export function ServiceLookup({ initial = "" }) {
+// `inline` sits it inside another form (a form cannot hold a form): just the box, and Enter opens the patient.
+export function ServiceLookup({ initial = "", children = null, inline = false, label = "Open" }) {
+  const Wrapper = inline ? "div" : "form";
   const router = useRouter();
   const pathname = usePathname();
   const [value, setValue] = useState(initial);
@@ -19,13 +21,26 @@ export function ServiceLookup({ initial = "" }) {
   }
 
   return (
-    <form
+    <Wrapper
       role="search"
       className="flex flex-wrap items-end gap-2"
-      onSubmit={(event) => {
-        event.preventDefault();
-        go(value);
-      }}
+      onSubmit={
+        inline
+          ? undefined
+          : (event) => {
+              event.preventDefault();
+              go(value);
+            }
+      }
+      onKeyDown={
+        inline
+          ? (event) => {
+              if (event.key !== "Enter" || event.target.tagName !== "INPUT") return;
+              event.preventDefault();
+              go(value);
+            }
+          : undefined
+      }
     >
       <Field className="max-w-sm gap-1">
         <FieldLabel htmlFor="servicePatientNumber" className="text-xs">Patient number (IP no or UHID)</FieldLabel>
@@ -34,8 +49,9 @@ export function ServiceLookup({ initial = "" }) {
           <Input id="servicePatientNumber" autoFocus autoComplete="off" maxLength={30} className="pl-8 font-mono" value={value} onChange={(e) => setValue(e.target.value)} placeholder="IP000001" />
         </div>
       </Field>
-      <Button type="submit">Open</Button>
-      {initial && (
+      {!inline && <Button type="submit">{label}</Button>}
+      {children}
+      {!inline && initial && (
         <Button
           type="button"
           variant="ghost"
@@ -44,9 +60,9 @@ export function ServiceLookup({ initial = "" }) {
             go("");
           }}
         >
-          <X /> Clear
+          <X /> Back to the list
         </Button>
       )}
-    </form>
+    </Wrapper>
   );
 }

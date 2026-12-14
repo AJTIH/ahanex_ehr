@@ -2,20 +2,23 @@ import "server-only";
 import { hasPermission, requirePermission } from "@/lib/auth/authorization";
 import { getRequestContext } from "@/lib/auth/request-context";
 import { withTransaction } from "@/lib/db/transaction";
-import { AppError, errors } from "@/lib/errors";
+import { AppError, asStockBusy, errors } from "@/lib/errors";
 import { auditService } from "@/services/auditService";
 import { todayInClinic } from "@/features/consultation-fee/rules/fee-rules";
-import { fromPaise } from "@/features/billing/rules/bill-rules";
+import { fromPaise, toPaise } from "@/features/billing/rules/bill-rules";
 import * as doctorRepository from "@/features/doctor/repositories/doctorRepository";
 import * as masterRepository from "@/features/inventory/repositories/masterRepository";
 import * as stockRepository from "@/features/inventory/repositories/stockRepository";
 import { expiryState } from "@/features/inventory/rules/stock-rules";
 import { stockService } from "@/features/inventory/services/stockService";
+import { storeMapService } from "@/features/store-map/services/storeMapService";
 import * as clinicMasterRepository from "@/features/clinic-master/repositories/clinicMasterRepository";
 import { CLINIC_MASTERS } from "@/features/clinic-master/constants/clinic-masters";
+import * as ipServiceRepository from "@/features/ip-service/repositories/ipServiceRepository";
 import * as ipMedicineRepository from "@/features/ip-medicine/repositories/ipMedicineRepository";
 import { allocateFefo, endDateOf, estimateQuantity, issueCharge, scheduleDoses } from "@/features/ip-medicine/rules/medicine-rules";
 import { administerSchema, asNeededSchema, issueSchema, orderSchema, returnSchema, stopSchema } from "@/features/ip-medicine/validations/medicine-validation";
+import { chargeable } from "@/features/ip-discharge-entry/services/chargeable";
 
 // The one owner of IP medicine orders, the medication chart (doses), the medicines issued to the patient and what is returned. Ordering, issuing and giving are
 // three separate transactions with three separate rights. Stock moves only through stockService, with a ledger row, in the issue's own transaction. Nothing is
@@ -54,16 +57,40 @@ export const ipMedicineService = {
     await requirePermission(actor, "IP.MEDICINE.VIEW");
     const admission = await loadAdmission(actor, admissionId);
     const [orders, doses, issues] = await Promise.all([ipMedicineRepository.listOrders(admission.id), ipMedicineRepository.listDoses(admission.id), ipMedicineRepository.listIssues(admission.id)]);
-    const standing = admission.status === "ADMITTED";
+    const standing = await chargeable(admission);
     const rights = {
       order: standing && hasPermission(actor, "IP.MEDORDER.ADD"),
-      give: standing && hasPermission(actor, "IP.MAR.ADD"),
+      give: admission.status === "ADMITTED" && hasPermission(actor, "IP.MAR.ADD"),
       issue: standing && hasPermission(actor, "IP.MEDISSUE.ADD"),
       returnIssue: hasPermission(actor, "IP.MEDISSUE.ADD"),
     };
     const chargePaise = issues.reduce((t, i) => t + issueCharge(i), 0);
     const pickers = rights.order || rights.issue ? await this.pickers(actor) : null;
     return { admission: { id: admission.id, ipNo: admission.ipNo, status: admission.status }, orders, doses, issues, charge: fromPaise(chargePaise), rights, pickers, today: todayInClinic() };
+  },
+
+  // The pharmacy bill of one admission: what was issued, what came back, and the difference that is charged.
+  async pharmacyBill(actor, admissionId) {
+    await requirePermission(actor, "IP.MEDICINE.VIEW");
+    const admission = await loadAdmission(actor, admissionId);
+    const [issues, returns] = await Promise.all([ipMedicineRepository.listIssues(admission.id), ipMedicineRepository.listReturns(admission.id)]);
+    const may = hasPermission(actor, "IP.MEDISSUE.ADD");
+    const rights = { add: may && (await chargeable(admission)), returnIssue: may };
+    const items = rights.add ? (await this.pickers(actor)).items : [];
+    const sum = (rows) => rows.reduce((t, r) => t + toPaise(r.rate) * r.quantity, 0);
+    const billed = sum(issues);
+    const returned = sum(returns);
+    return { admission: { id: admission.id, ipNo: admission.ipNo, status: admission.status }, rights, items, issues, returns, totals: { billed: fromPaise(billed), returned: fromPaise(returned), net: fromPaise(billed - returned) } };
+  },
+
+  // The pharmacy bill opened by the patient number (IP no or UHID).
+  async pharmacyBillByNumber(actor, rawNumber) {
+    await requirePermission(actor, "IP.MEDICINE.VIEW");
+    const number = String(rawNumber ?? "").trim().toUpperCase().slice(0, 30);
+    const match = number ? await ipServiceRepository.findStandingByNumber(actor.activeCampusId, number) : null;
+    if (!match) return { found: false };
+    const [data, card] = await Promise.all([ipMedicineService.pharmacyBill(actor, match.id), ipServiceRepository.getAdmissionCard(match.id)]);
+    return { found: true, data, card };
   },
 
   // The medicines (active items) and the frequencies of the Frequencies master with their units a day, for the forms.
@@ -80,7 +107,7 @@ export const ipMedicineService = {
     await requirePermission(actor, "IP.MEDORDER.ADD");
     const data = orderSchema.parse(input);
     const admission = await loadAdmission(actor, data.admissionId);
-    if (admission.status !== "ADMITTED") throw errors.validation("A medicine can only be ordered for an admission that stands.");
+    if (!(await chargeable(admission))) throw errors.validation("A medicine can only be ordered for an admission that stands.");
     if (data.startDate < todayInClinic()) throw errors.validation("The start date cannot be in the past.");
     const item = await masterRepository.getItem(data.itemId);
     if (!item || item.campusId !== Number(actor.activeCampusId)) throw errors.validation("That medicine was not found.");
@@ -159,9 +186,11 @@ export const ipMedicineService = {
     await requirePermission(actor, "IP.MEDISSUE.ADD");
     const data = issueSchema.parse(input);
     const admission = await loadAdmission(actor, data.admissionId);
-    if (admission.status !== "ADMITTED") throw errors.validation("Medicine can only be issued to an admission that stands.");
+    if (!(await chargeable(admission))) throw errors.validation("Medicine can only be issued to an admission that stands.");
 
     return withTransaction(async (conn) => {
+      // The store the medicine is issued from (the requested one when it is mapped to IP medicines, else the default); none mapped = 409, nothing written.
+      const departmentId = await storeMapService.resolveDepartment(conn, actor, "IP_MEDICINES", data.departmentId);
       let itemId = data.itemId;
       let order = null;
       if (data.orderId !== null) {
@@ -178,20 +207,22 @@ export const ipMedicineService = {
       if (!item || item.campusId !== Number(actor.activeCampusId) || !item.isActive) throw errors.validation("That medicine was not found or is no longer in use.");
 
       const today = todayInClinic();
-      const stocked = (await stockRepository.listStockedBatches(actor.activeCampusId, conn)).filter((b) => b.itemId === item.id && expiryState(b.expiryDate, today) !== "EXPIRED");
+      const stocked = (await stockRepository.listStockedBatches(actor.activeCampusId, { departmentId }, conn)).filter((b) => b.itemId === item.id && expiryState(b.expiryDate, today) !== "EXPIRED");
       const { allocations, shortage } = allocateFefo(stocked, data.quantity);
       if (shortage > 0) throw errors.validation(`${item.name}: only ${data.quantity - shortage} ${item.unit} is in stock.`);
-      const locked = await stockService.lockBatches(conn, actor, allocations.map((a) => a.batchId));
+      const locked = await stockService.lockBatches(conn, actor, allocations.map((a) => a.batchId), departmentId);
 
       const issueIds = [];
       for (const a of allocations) {
         const batch = locked.get(a.batchId);
-        const id = await ipMedicineRepository.insertIssue({ campusId: actor.activeCampusId, admissionId: admission.id, orderId: order?.id ?? null, kind: order ? "ORDER" : "EMERGENCY", itemId: item.id, batchId: batch.id, itemCode: item.code, itemName: item.name, batchNo: batch.batchNo, expiryDate: batch.expiryDate, quantity: a.quantity, rate: batch.mrp, remarks: data.remarks, issuedBy: actor.id }, conn);
+        const id = await ipMedicineRepository.insertIssue({ campusId: actor.activeCampusId, departmentId, admissionId: admission.id, orderId: order?.id ?? null, kind: order ? "ORDER" : "EMERGENCY", itemId: item.id, batchId: batch.id, itemCode: item.code, itemName: item.name, batchNo: batch.batchNo, expiryDate: batch.expiryDate, quantity: a.quantity, rate: batch.mrp, remarks: data.remarks, issuedBy: actor.id }, conn);
         await stockService.issueToAdmission(conn, actor, { batch, quantity: a.quantity, issueId: id, ipNo: admission.ipNo });
         issueIds.push(id);
       }
-      await audit(actor, conn, { eventType: order ? "IP_MEDICINE_ISSUED" : "IP_MEDICINE_ISSUED_EMERGENCY", entityType: "ip_medicine_issues", entityId: issueIds[0], summary: `${item.code} × ${data.quantity} issued to ${admission.ipNo}`, newValues: { admissionId: admission.id, orderId: order?.id ?? null, itemId: item.id, quantity: data.quantity, batches: allocations.length } });
+      await audit(actor, conn, { eventType: "IP_MEDICINE_ISSUED", entityType: "ip_medicine_issues", entityId: issueIds[0], summary: `${item.code} × ${data.quantity} issued to ${admission.ipNo}`, newValues: { admissionId: admission.id, orderId: order?.id ?? null, itemId: item.id, quantity: data.quantity, batches: allocations.length } });
       return { issueIds, quantity: data.quantity };
+    }).catch((error) => {
+      throw asStockBusy(error);
     });
   },
 
@@ -206,7 +237,7 @@ export const ipMedicineService = {
       if (data.quantity > left) throw errors.validation(`Only ${left} of this issue can be returned.`);
       const admission = await loadAdmission(actor, issue.admissionId);
       await ipMedicineRepository.insertReturn({ campusId: actor.activeCampusId, issueId: issue.id, quantity: data.quantity, reason: data.reason, returnedBy: actor.id }, conn);
-      await stockService.returnFromAdmission(conn, actor, { batchId: issue.batchId, quantity: data.quantity, issueId: issue.id, ipNo: admission.ipNo });
+      await stockService.returnFromAdmission(conn, actor, { batchId: issue.batchId, departmentId: issue.departmentId, quantity: data.quantity, issueId: issue.id, ipNo: admission.ipNo });
       await audit(actor, conn, { eventType: "IP_MEDICINE_RETURNED", entityType: "ip_medicine_issues", entityId: issue.id, summary: `${issue.itemCode} × ${data.quantity} returned from ${admission.ipNo}`, newValues: { admissionId: admission.id, quantity: data.quantity, reason: data.reason } });
       return { admissionId: admission.id };
     });

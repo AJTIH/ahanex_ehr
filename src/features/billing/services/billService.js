@@ -12,7 +12,7 @@ import { todayInClinic } from "@/features/consultation-fee/rules/fee-rules";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
 import * as billRepository from "@/features/billing/repositories/billRepository";
 import { balanceOf, computeBill, fromPaise, paymentStatus, rateInRange, toPaise } from "@/features/billing/rules/bill-rules";
-import { addPaymentsSchema, cancelBillSchema, createBillSchema, refundSchema } from "@/features/billing/validations/bill-validation";
+import { addPaymentsSchema, cancelBillSchema, createBillSchema, refundSchema, searchBillsSchema } from "@/features/billing/validations/bill-validation";
 
 // The one owner of bills, bill_lines, bill_payments and bill_refunds. Order inside every write: permission -> validate -> business
 // rules -> one transaction (numbers + rows + audit). The server works out every amount itself; what the screen sends is only checked.
@@ -55,6 +55,21 @@ async function loadLocked(actor, billId, conn) {
   return bill;
 }
 
+// Cancels a standing bill with a credit note (the REFUND series) inside the caller's transaction; used by cancel() and by the edit of a bill.
+async function markBillCancelled(actor, conn, bill, reason) {
+  const { formatted: creditNoteNo } = await numberingService.issue(conn, { campusId: actor.activeCampusId, documentType: SERIES.CREDIT_NOTE });
+  const done = await billRepository.markCancelled({ id: bill.id, userId: actor.id, reason, creditNoteNo }, conn);
+  if (!done) throw errors.conflict("This bill was just cancelled by someone else.");
+  await audit(actor, conn, {
+    eventType: "BILL_CANCELLED",
+    entityType: "bills",
+    entityId: bill.id,
+    summary: `Bill ${bill.billNo} cancelled, credit note ${creditNoteNo}`,
+    newValues: { billId: bill.id, creditNoteNo, reason, creditNoteAmount: bill.totalAmount, paid: bill.paidAmount },
+  });
+  return creditNoteNo;
+}
+
 export const billService = {
   // What the billing screen needs: the procedures that can be billed today (active, with group, category, rate, min and max) and what
   // this user may do on a bill (discount, take payment), so the screen shows only what the server will accept.
@@ -82,6 +97,7 @@ export const billService = {
       })),
       pending: hasPermission(actor, "BILL.PENDING.VIEW") ? await consultationService.pendingProcedureRequests(actor) : [],
       canPrint: hasPermission(actor, "BILL.PRINT"),
+      canEditBills: hasPermission(actor, "BILL.CANCEL.ADD") && hasPermission(actor, "BILL.VIEW"),
       canDiscount: hasPermission(actor, "BILL.DISCOUNT.ADD"),
       canTakePayments: hasPermission(actor, "BILL.PAYMENT.ADD"),
     };
@@ -116,6 +132,49 @@ export const billService = {
     }));
   },
 
+  // A bill loaded back into the billing screen to be edited: only a standing bill with no payment on it, by a user who may also cancel it.
+  // Line discounts come back as rupee amounts (the type typed on the day is not kept), with their reasons.
+  async getForEdit(actor, id) {
+    await requirePermission(actor, "BILL.ADD");
+    await requirePermission(actor, "BILL.CANCEL.ADD");
+    const bill = await this.get(actor, id);
+    if (bill.status !== "ACTIVE") throw errors.validation("A cancelled bill cannot be edited.");
+    if (toPaise(bill.paidAmount) > 0) throw errors.validation("A bill with payments cannot be edited. Cancel it with a refund, then make a new bill.");
+    const requests = await consultationService.requestsBilledOnBill(actor, id);
+    return {
+      id: bill.id,
+      billNo: bill.billNo,
+      patient: bill.patient ? { id: bill.patient.id, uhid: bill.patient.uhid, fullName: bill.patient.name, mobileNo: bill.patient.mobile ?? "" } : null,
+      walkIn: bill.patient ? null : { name: bill.walkInName ?? "", mobile: bill.walkInMobile ?? "", age: bill.walkInAge == null ? "" : String(bill.walkInAge), sex: bill.walkInSex ?? "", address: bill.walkInAddress ?? "" },
+      lines: bill.lines.map((l) => ({
+        procedureId: l.procedureId,
+        quantity: l.quantity,
+        rate: l.rate,
+        discount: toPaise(l.discountAmount) > 0 ? { type: "AMOUNT", value: l.discountAmount } : null,
+        discountReason: toPaise(l.discountAmount) > 0 ? l.discountReason : null,
+        requestIds: requests.filter((r) => r.billLineId === l.lineId).map((r) => r.id),
+      })),
+      billDiscount: toPaise(bill.billDiscountAmount) > 0 ? { type: "AMOUNT", value: bill.billDiscountAmount, reason: bill.billDiscountReason ?? "" } : null,
+    };
+  },
+
+  // Saved bills of a date range with search and a status filter, one page at a time (the range is at most 92 days).
+  async search(actor, input) {
+    await requirePermission(actor, "BILL.VIEW");
+    const f = searchBillsSchema.parse(input ?? {});
+    const result = await billRepository.searchBills({ campusId: actor.activeCampusId, ...f });
+    return {
+      ...result,
+      page: f.page,
+      rows: result.rows.map((b) => ({
+        ...b,
+        paymentStatus: paymentStatus(b),
+        balance: b.status === "CANCELLED" ? "0.00" : balanceOf(b.totalAmount, b.paidAmount),
+        refundDue: b.status === "CANCELLED" ? balanceOf(b.paidAmount, b.refundedAmount) : "0.00",
+      })),
+    };
+  },
+
   async create(actor, input) {
     await requirePermission(actor, "BILL.ADD");
     const data = createBillSchema.parse(input);
@@ -132,6 +191,16 @@ export const billService = {
 
     try {
       return await withTransaction(async (conn) => {
+        // An edited bill: the old one is cancelled first (its credit note, its consultation requests are freed) and the new one takes its place.
+        let replaced = null;
+        if (data.replacesBillId) {
+          await requirePermission(actor, "BILL.CANCEL.ADD");
+          const old = await loadLocked(actor, data.replacesBillId, conn);
+          if (old.status !== "ACTIVE") throw errors.validation("This bill is already cancelled.");
+          if (toPaise(old.paidAmount) > 0) throw errors.validation("A bill with payments cannot be edited. Cancel it with a refund, then make a new bill.");
+          const creditNoteNo = await markBillCancelled(actor, conn, old, `Edited: replaced by a new bill`);
+          replaced = { billNo: old.billNo, creditNoteNo };
+        }
         // The procedures are read inside the transaction, so a rate changed a moment ago is what is checked here.
         const found = await procedureRepository.getProceduresForBill(actor.activeCampusId, data.lines.map((l) => l.procedureId), conn);
         const byId = new Map(found.map((p) => [p.id, p]));
@@ -156,6 +225,9 @@ export const billService = {
             patientId: data.patientId,
             walkInName: data.walkInName,
             walkInMobile: data.walkInMobile,
+            walkInAge: data.walkInAge,
+            walkInSex: data.walkInSex,
+            walkInAddress: data.walkInAddress,
             billDate: todayInClinic(),
             grossAmount: worked.gross,
             lineDiscountTotal: worked.lineDiscountTotal,
@@ -199,6 +271,7 @@ export const billService = {
             billNo,
             patientId: data.patientId,
             direct: data.patientId === null,
+            replacesBillNo: replaced?.billNo ?? null,
             lineCount: data.lines.length,
             requestCount: data.lines.reduce((t, l) => t + l.requestIds.length, 0),
             grossAmount: worked.gross,
@@ -218,7 +291,7 @@ export const billService = {
         }
         const payments = await takePayments(conn, actor, { id: billId, billNo }, data.payments);
         const paid = fromPaise(paidPaise(data.payments));
-        return { id: billId, billNo, totalAmount: worked.total, paidAmount: paid, balance: balanceOf(worked.total, paid), payments };
+        return { id: billId, billNo, totalAmount: worked.total, paidAmount: paid, balance: balanceOf(worked.total, paid), payments, replaced };
       });
     } catch (error) {
       if (isDuplicateEntryError(error)) throw errors.conflict("The bill could not be saved because a number is already used. Try again.");
@@ -254,16 +327,7 @@ export const billService = {
       let refund = null;
       if (data.refund && paid > 0) await requirePermission(actor, "BILL.REFUND.ADD");
 
-      const { formatted: creditNoteNo } = await numberingService.issue(conn, { campusId: actor.activeCampusId, documentType: SERIES.CREDIT_NOTE });
-      const done = await billRepository.markCancelled({ id: bill.id, userId: actor.id, reason: data.reason, creditNoteNo }, conn);
-      if (!done) throw errors.conflict("This bill was just cancelled by someone else.");
-      await audit(actor, conn, {
-        eventType: "BILL_CANCELLED",
-        entityType: "bills",
-        entityId: bill.id,
-        summary: `Bill ${bill.billNo} cancelled, credit note ${creditNoteNo}`,
-        newValues: { billId: bill.id, creditNoteNo, reason: data.reason, creditNoteAmount: bill.totalAmount, paid: bill.paidAmount },
-      });
+      const creditNoteNo = await markBillCancelled(actor, conn, bill, data.reason);
 
       if (data.refund && paid > 0) {
         const amount = fromPaise(paid);

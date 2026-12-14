@@ -88,7 +88,7 @@ export const organizationService = {
     await requireCampusWide(actor, "CAMPUS_PROFILE.EDIT");
     const campus = await organizationRepository.getCampus(actor.activeCampusId);
     if (!campus) throw campusNotFound();
-    const before = { name: campus.name, timezone: campus.timezone };
+    const before = { name: campus.name, timezone: campus.timezone, gstin: campus.gstin ?? null, stateCode: campus.state_code ?? null };
 
     await withTransaction(async (conn) => {
       await organizationRepository.updateCampus(campus.id, { ...data, updatedBy: actor.id }, conn);
@@ -98,7 +98,7 @@ export const organizationService = {
         entityId: Number(campus.id),
         summary: `Campus ${campus.code} updated`,
         oldValues: before,
-        newValues: { name: data.name, timezone: data.timezone },
+        newValues: { name: data.name, timezone: data.timezone, gstin: data.gstin, stateCode: data.stateCode },
       });
     });
   },

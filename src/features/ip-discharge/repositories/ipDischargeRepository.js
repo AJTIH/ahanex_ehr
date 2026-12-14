@@ -91,11 +91,10 @@ export async function insertClearance(d, conn = db) {
 }
 
 // ---- what is read from the other parts ----
-// Work that is still open and would be left behind: tests not yet done, services ordered and not entered.
+// Work that is still open and would be left behind: tests ordered and not yet billed (a billed test counts as done; results are not recorded in IP).
 export async function openWork(admissionId, conn = db) {
-  const [[inv]] = await conn.execute("SELECT COUNT(*) AS n FROM ip_investigation_orders WHERE admission_id = ? AND status IN ('ORDERED', 'COLLECTED')", [admissionId]);
-  const [[svc]] = await conn.execute("SELECT COUNT(*) AS n FROM ip_service_orders WHERE admission_id = ? AND status = 'ORDERED'", [admissionId]);
-  return { investigations: Number(inv.n), serviceOrders: Number(svc.n) };
+  const [[inv]] = await conn.execute("SELECT COUNT(*) AS n FROM ip_investigation_orders WHERE admission_id = ? AND status = 'ORDERED'", [admissionId]);
+  return { investigations: Number(inv.n) };
 }
 
 // The medicines ordered and still active, as the lines of a discharge medication list.

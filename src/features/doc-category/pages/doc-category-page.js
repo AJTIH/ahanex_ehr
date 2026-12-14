@@ -1,5 +1,5 @@
 import { forbidden } from "next/navigation";
-import { BackButton } from "@/components/common/back-button";
+import { BackToSettingsButton } from "@/components/common/back-to-settings-button";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
 import { docCategoryService } from "@/features/doc-category/services/docCategoryService";
 import { DocCategoryBrowser } from "../components/doc-category-browser";
@@ -23,7 +23,7 @@ export default async function DocCategoryPage() {
     <div className="flex flex-col gap-5">
       <header className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-2">
-          <BackButton href="/doc" label="Back to Doc" />
+          <BackToSettingsButton />
           <div className="flex flex-col gap-0.5">
             <h1 className="font-heading text-2xl font-bold tracking-tight">Document categories</h1>
             <p className="text-sm text-muted-foreground">

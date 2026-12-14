@@ -1,15 +1,17 @@
 import "server-only";
 import { db } from "@/lib/db/mysql";
 
-// SQL only: stock batches, the ledger, adjustments and purchase receipts. The ledger, adjustments, receipts and receipt lines are
-// insert-only; a batch's quantity changes only together with a ledger row (the service does both in one transaction).
+// SQL only: stock batches (identity: item, number, expiry, cost, MRP, GST), the stock each store (department) holds of a batch, the ledger and
+// adjustments. The ledger and adjustments are insert-only. A store's quantity of a batch (department_stock) changes only together with a ledger
+// row naming that store (the service does both in one transaction). Purchase receipts live in purchase/repositories/goodsReceiptRepository.js.
+// stock_batches.qty_on_hand is retired (0147) and is neither read nor written here.
 const BATCH_LIMIT = 3000;
 const LEDGER_LIMIT = 500;
-const RECEIPT_LIMIT = 100;
 
 const isoDate = (v) => (v == null ? null : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10));
 const isoTime = (v) => (v instanceof Date ? v.toISOString() : String(v));
 
+// A batch's identity (no quantity: the quantity is per store, in department_stock).
 const mapBatch = (r) => ({
   id: Number(r.id),
   campusId: Number(r.campus_id),
@@ -21,16 +23,26 @@ const mapBatch = (r) => ({
   expiryDate: isoDate(r.expiry_date),
   unitCost: String(r.unit_cost),
   mrp: String(r.mrp),
-  qtyOnHand: Number(r.qty_on_hand),
+  gstRate: String(r.gst_rate ?? "0.00"),
 });
 
-const BATCH_SELECT = `SELECT b.id, b.campus_id, b.item_id, i.code AS item_code, i.name AS item_name, i.unit, b.batch_no, b.expiry_date, b.unit_cost, b.mrp, b.qty_on_hand
-       FROM stock_batches b JOIN items i ON i.id = b.item_id`;
+const BATCH_COLUMNS = "b.id, b.campus_id, b.item_id, i.code AS item_code, i.name AS item_name, i.unit, b.batch_no, b.expiry_date, b.unit_cost, b.mrp, b.gst_rate";
+const BATCH_SELECT = `SELECT ${BATCH_COLUMNS} FROM stock_batches b JOIN items i ON i.id = b.item_id`;
 
-// Batches with stock on hand (the stock screen). Bounded.
-export async function listStockedBatches(campusId, conn = db) {
-  const [rows] = await conn.execute(`${BATCH_SELECT} WHERE b.campus_id = ? AND b.qty_on_hand > 0 ORDER BY i.name, b.expiry_date, b.batch_no LIMIT ${BATCH_LIMIT}`, [campusId]);
-  return rows.map(mapBatch);
+// The stock held, one row per store and batch with a quantity above 0, for every store of the campus or one (`departmentId`). Bounded.
+// Each row is the batch (id = the batch's id, also as batchId) with departmentId, departmentName and qtyOnHand (that store's quantity).
+export async function listStockedBatches(campusId, { departmentId = null } = {}, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT ${BATCH_COLUMNS}, ds.department_id, d.name AS department_name, ds.qty_on_hand
+       FROM department_stock ds
+       JOIN stock_batches b ON b.id = ds.batch_id
+       JOIN items i ON i.id = b.item_id
+       JOIN departments d ON d.id = ds.department_id
+      WHERE ds.campus_id = ? AND ds.qty_on_hand > 0 ${departmentId ? "AND ds.department_id = ?" : ""}
+      ORDER BY i.name, b.expiry_date, b.batch_no, d.name LIMIT ${BATCH_LIMIT}`,
+    departmentId ? [campusId, departmentId] : [campusId],
+  );
+  return rows.map((r) => ({ ...mapBatch(r), batchId: Number(r.id), departmentId: Number(r.department_id), departmentName: r.department_name, qtyOnHand: Number(r.qty_on_hand) }));
 }
 
 // A batch of an item by its number, locked for the rest of the transaction (a receipt adds to it).
@@ -39,34 +51,48 @@ export async function getBatchByNoForUpdate(campusId, itemId, batchNo, conn = db
   return rows[0] ? mapBatch(rows[0]) : null;
 }
 
-// A batch by id, locked (an issue or an adjustment takes from it).
+// A batch by id, locked (a sale, an issue or an adjustment takes from it).
 export async function getBatchForUpdate(id, conn = db) {
   const [rows] = await conn.execute(`${BATCH_SELECT} WHERE b.id = ? LIMIT 1 FOR UPDATE`, [id]);
   return rows[0] ? mapBatch(rows[0]) : null;
 }
 
 export async function insertBatch(d, conn = db) {
-  const [result] = await conn.execute("INSERT INTO stock_batches (campus_id, item_id, batch_no, expiry_date, unit_cost, mrp, qty_on_hand) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+  const [result] = await conn.execute("INSERT INTO stock_batches (campus_id, item_id, batch_no, expiry_date, unit_cost, mrp, gst_rate) VALUES (?, ?, ?, ?, ?, ?, ?)", [
     d.campusId,
     d.itemId,
     d.batchNo,
     d.expiryDate,
     d.unitCost,
     d.mrp,
-    d.qtyOnHand,
+    d.gstRate ?? "0.00",
   ]);
   return result.insertId;
 }
 
-export async function setBatchQuantity(id, qtyOnHand, conn = db) {
-  await conn.execute("UPDATE stock_batches SET qty_on_hand = ? WHERE id = ?", [qtyOnHand, id]);
+// A store's quantity of a batch, locked for the rest of the transaction. The row is created at 0 when the store has never held the batch
+// (so there is always a row to lock), then read with FOR UPDATE.
+export async function getStockForUpdate({ campusId, departmentId, batchId }, conn) {
+  await conn.execute(
+    `INSERT INTO department_stock (campus_id, department_id, batch_id, qty_on_hand) VALUES (?, ?, ?, 0)
+     ON DUPLICATE KEY UPDATE qty_on_hand = qty_on_hand`,
+    [campusId, departmentId, batchId],
+  );
+  const [rows] = await conn.execute("SELECT qty_on_hand FROM department_stock WHERE campus_id = ? AND department_id = ? AND batch_id = ? FOR UPDATE", [campusId, departmentId, batchId]);
+  return Number(rows[0].qty_on_hand);
 }
 
+// Sets a store's quantity of a batch (the row was locked by getStockForUpdate). Always together with an insertLedger row.
+export async function setStockQuantity({ campusId, departmentId, batchId, quantity }, conn) {
+  await conn.execute("UPDATE department_stock SET qty_on_hand = ? WHERE campus_id = ? AND department_id = ? AND batch_id = ?", [quantity, campusId, departmentId, batchId]);
+}
+
+// One movement of one store's stock of a batch. balanceAfter is that store's quantity after the movement.
 export async function insertLedger(d, conn = db) {
   const [result] = await conn.execute(
-    `INSERT INTO stock_ledger (campus_id, item_id, batch_id, movement_type, quantity, balance_after, source_type, source_id, reason, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.campusId, d.itemId, d.batchId, d.movementType, d.quantity, d.balanceAfter, d.sourceType, d.sourceId, d.reason, d.createdBy],
+    `INSERT INTO stock_ledger (campus_id, department_id, item_id, batch_id, movement_type, quantity, balance_after, source_type, source_id, reason, created_by)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [d.campusId, d.departmentId, d.itemId, d.batchId, d.movementType, d.quantity, d.balanceAfter, d.sourceType, d.sourceId, d.reason, d.createdBy],
   );
   return result.insertId;
 }
@@ -84,99 +110,57 @@ export async function insertAdjustment(d, conn = db) {
   return result.insertId;
 }
 
-// ---- department stock (a stockable department keeps its own stock, by batch) ----
+// ---- stores (departments with is_store = 1) ----
 
-// The active stockable departments of the campus: [{ id, code, name, organizationName }].
+// The active stores of the campus: [{ id, code, name, organizationName }].
 export async function listStockableDepartments(campusId, conn = db) {
   const [rows] = await conn.execute(
     `SELECT d.id, d.code, d.name, o.name AS organization_name
        FROM departments d JOIN organizations o ON o.id = d.organization_id
-      WHERE o.campus_id = ? AND d.is_stockable = 1 AND d.is_active = 1 ORDER BY d.name LIMIT 200`,
+      WHERE o.campus_id = ? AND d.is_store = 1 AND d.is_active = 1 ORDER BY d.name LIMIT 200`,
     [campusId],
   );
   return rows.map((r) => ({ id: Number(r.id), code: r.code, name: r.name, organizationName: r.organization_name }));
 }
 
-// One stockable, active department of the campus (or null).
+// One active store of the campus (or null).
 export async function getStockableDepartment(campusId, id, conn = db) {
   const [rows] = await conn.execute(
     `SELECT d.id, d.code, d.name FROM departments d JOIN organizations o ON o.id = d.organization_id
-      WHERE d.id = ? AND o.campus_id = ? AND d.is_stockable = 1 AND d.is_active = 1 LIMIT 1`,
+      WHERE d.id = ? AND o.campus_id = ? AND d.is_store = 1 AND d.is_active = 1 LIMIT 1`,
     [id, campusId],
   );
   return rows[0] ? { id: Number(rows[0].id), code: rows[0].code, name: rows[0].name } : null;
 }
 
-// Adds to a department's quantity of a batch (creating the row when new) and returns the new quantity. Locked for the rest of the transaction.
-export async function addDepartmentStock({ campusId, departmentId, batchId, quantity }, conn = db) {
-  await conn.execute(
-    `INSERT INTO department_stock (campus_id, department_id, batch_id, qty_on_hand) VALUES (?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE qty_on_hand = qty_on_hand + VALUES(qty_on_hand)`,
-    [campusId, departmentId, batchId, quantity],
-  );
-  const [rows] = await conn.execute("SELECT qty_on_hand FROM department_stock WHERE department_id = ? AND batch_id = ? FOR UPDATE", [departmentId, batchId]);
-  return Number(rows[0].qty_on_hand);
-}
-
-export async function insertDepartmentLedger(d, conn = db) {
-  const [result] = await conn.execute(
-    `INSERT INTO department_stock_ledger (campus_id, department_id, item_id, batch_id, movement_type, quantity, balance_after, source_type, source_id, reason, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.campusId, d.departmentId, d.itemId, d.batchId, d.movementType, d.quantity, d.balanceAfter, d.sourceType, d.sourceId, d.reason, d.createdBy],
-  );
-  return result.insertId;
-}
-
-// The batches a department holds (quantity above 0), for one department or all stockable ones. Bounded.
-export async function listDepartmentStock(campusId, departmentId = null, conn = db) {
-  const [rows] = await conn.execute(
-    `SELECT ds.department_id, d.name AS department_name, ds.batch_id, ds.qty_on_hand, b.batch_no, b.expiry_date, b.unit_cost, b.mrp,
-            i.id AS item_id, i.code AS item_code, i.name AS item_name, i.unit
-       FROM department_stock ds
-       JOIN departments d ON d.id = ds.department_id
-       JOIN stock_batches b ON b.id = ds.batch_id
-       JOIN items i ON i.id = b.item_id
-      WHERE ds.campus_id = ? AND ds.qty_on_hand > 0 ${departmentId ? "AND ds.department_id = ?" : ""}
-      ORDER BY d.name, i.name, b.expiry_date, b.batch_no LIMIT ${BATCH_LIMIT}`,
-    departmentId ? [campusId, departmentId] : [campusId],
-  );
-  return rows.map((r) => ({
-    departmentId: Number(r.department_id),
-    departmentName: r.department_name,
-    batchId: Number(r.batch_id),
-    qtyOnHand: Number(r.qty_on_hand),
-    batchNo: r.batch_no,
-    expiryDate: r.expiry_date == null ? null : r.expiry_date instanceof Date ? r.expiry_date.toISOString().slice(0, 10) : String(r.expiry_date).slice(0, 10),
-    unitCost: String(r.unit_cost),
-    mrp: String(r.mrp),
-    itemId: Number(r.item_id),
-    itemCode: r.item_code,
-    itemName: r.item_name,
-    unit: r.unit,
-  }));
-}
-
-// Does a department hold any stock? (a stockable department that does cannot be switched off or deactivated)
+// Does a department hold any stock? (a store that does cannot be switched off or deactivated)
 export async function departmentHoldsStock(departmentId, conn = db) {
   const [rows] = await conn.execute("SELECT 1 FROM department_stock WHERE department_id = ? AND qty_on_hand > 0 LIMIT 1", [departmentId]);
   return rows.length > 0;
 }
 
-// The ledger, newest first, for a date range (and an item when given). Bounded by date and by LIMIT.
-export async function listLedger(campusId, { itemId = null, from, to }, conn = db) {
+// The ledger, newest first, for a date range (and an item and/or a store when given). Bounded by date and by LIMIT. Ordered by time, then id:
+// 0147 copied the old department ledger rows in with new ids, so the id alone is not the order of events.
+export async function listLedger(campusId, { itemId = null, departmentId = null, from, to }, conn = db) {
+  const params = [campusId, from, to];
+  if (itemId) params.push(itemId);
+  if (departmentId) params.push(departmentId);
   const [rows] = await conn.execute(
-    `SELECT l.id, l.item_id, i.code AS item_code, i.name AS item_name, i.unit, b.batch_no, l.movement_type, l.quantity, l.balance_after,
+    `SELECT l.id, l.department_id, d.name AS department_name, l.item_id, i.code AS item_code, i.name AS item_name, i.unit, b.batch_no, l.movement_type, l.quantity, l.balance_after,
             l.source_type, l.source_id, l.reason, l.created_at, u.display_name AS created_by_name
        FROM stock_ledger l
        JOIN items i ON i.id = l.item_id
        JOIN stock_batches b ON b.id = l.batch_id
+       JOIN departments d ON d.id = l.department_id
        LEFT JOIN users u ON u.id = l.created_by
-      WHERE l.campus_id = ? AND l.created_at >= ? AND l.created_at < DATE_ADD(?, INTERVAL 1 DAY) ${itemId ? "AND l.item_id = ?" : ""}
-      ORDER BY l.id DESC LIMIT ${LEDGER_LIMIT}`,
-    itemId ? [campusId, from, to, itemId] : [campusId, from, to],
+      WHERE l.campus_id = ? AND l.created_at >= ? AND l.created_at < DATE_ADD(?, INTERVAL 1 DAY) ${itemId ? "AND l.item_id = ?" : ""} ${departmentId ? "AND l.department_id = ?" : ""}
+      ORDER BY l.created_at DESC, l.id DESC LIMIT ${LEDGER_LIMIT}`,
+    params,
   );
   return rows.map((r) => ({
     id: Number(r.id),
+    departmentId: Number(r.department_id),
+    departmentName: r.department_name,
     itemId: Number(r.item_id),
     itemCode: r.item_code,
     itemName: r.item_name,
@@ -190,45 +174,5 @@ export async function listLedger(campusId, { itemId = null, from, to }, conn = d
     reason: r.reason ?? null,
     createdAt: isoTime(r.created_at),
     createdByName: r.created_by_name ?? null,
-  }));
-}
-
-// ---- purchase receipts ----
-export async function insertReceipt(d, conn = db) {
-  const [result] = await conn.execute(
-    `INSERT INTO purchase_receipts (campus_id, receipt_no, supplier_id, supplier_invoice_no, invoice_date, receipt_date, total_amount, notes, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.campusId, d.receiptNo, d.supplierId, d.supplierInvoiceNo, d.invoiceDate, d.receiptDate, d.totalAmount, d.notes, d.createdBy],
-  );
-  return result.insertId;
-}
-
-export async function insertReceiptLine(d, conn = db) {
-  await conn.execute(
-    `INSERT INTO purchase_receipt_lines (receipt_id, line_no, item_id, batch_id, quantity, unit_cost, mrp, expiry_date, line_amount) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [d.receiptId, d.lineNo, d.itemId, d.batchId, d.quantity, d.unitCost, d.mrp, d.expiryDate, d.lineAmount],
-  );
-}
-
-// Receipts of a date range, newest first, with the supplier and the number of lines. Bounded.
-export async function listReceipts(campusId, { from, to }, conn = db) {
-  const [rows] = await conn.execute(
-    `SELECT r.id, r.receipt_no, r.supplier_invoice_no, r.invoice_date, r.receipt_date, r.total_amount, r.created_at, s.name AS supplier_name,
-            (SELECT COUNT(*) FROM purchase_receipt_lines l WHERE l.receipt_id = r.id) AS line_count
-       FROM purchase_receipts r JOIN suppliers s ON s.id = r.supplier_id
-      WHERE r.campus_id = ? AND r.receipt_date BETWEEN ? AND ?
-      ORDER BY r.id DESC LIMIT ${RECEIPT_LIMIT}`,
-    [campusId, from, to],
-  );
-  return rows.map((r) => ({
-    id: Number(r.id),
-    receiptNo: r.receipt_no,
-    supplierName: r.supplier_name,
-    supplierInvoiceNo: r.supplier_invoice_no,
-    invoiceDate: isoDate(r.invoice_date),
-    receiptDate: isoDate(r.receipt_date),
-    totalAmount: String(r.total_amount),
-    lineCount: Number(r.line_count),
-    createdAt: isoTime(r.created_at),
   }));
 }

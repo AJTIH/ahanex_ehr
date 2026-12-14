@@ -92,7 +92,8 @@ export function AdmissionForm({ options, admission = null }) {
     handleSubmit,
     control,
     setValue,
-    formState: { errors },
+    getValues,
+    formState: { errors, isSubmitted },
   } = useForm({
     resolver: zodResolver(isEdit ? updateAdmissionSchema : createAdmissionSchema),
     defaultValues: isEdit
@@ -220,164 +221,182 @@ export function AdmissionForm({ options, admission = null }) {
     <form onSubmit={handleSubmit(onSubmit, (invalid) => setSubmitError(Object.values(invalid).map((e) => e?.message).find(Boolean) ?? "Some details are missing or wrong. Check the fields marked in red."))} className="flex flex-col gap-3" noValidate>
       <SavingOverlay show={pending} />
 
-      <Card size="sm">
-        <CardHeader className="border-b">
-          <div className="flex items-center gap-3">
-            <Avatar className="size-10">
-              <AvatarFallback className="bg-primary/10 text-primary">
-                <BedDouble className="size-5" />
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex min-w-0 flex-col">
-              <CardTitle>{isEdit ? admission.ipNo : "New admission"}</CardTitle>
-              <CardDescription>{isEdit ? `${admission.patient.fullName} · ${admission.patient.uhid}` : "The IP number is issued when the admission is saved."}</CardDescription>
+      {/* Wide screens: doctors and department on the right. Narrow screens: the cards stack in filling order. */}
+      <div className="grid gap-3 xl:grid-cols-3 xl:grid-rows-[auto_1fr] xl:items-start">
+        <Card size="sm" className="xl:col-span-2">
+          <CardHeader className="border-b">
+            <div className="flex items-center gap-3">
+              <Avatar className="size-10">
+                <AvatarFallback className="bg-primary/10 text-primary">
+                  <BedDouble className="size-5" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex min-w-0 flex-col">
+                <CardTitle>{isEdit ? admission.ipNo : "New admission"}</CardTitle>
+                <CardDescription>{isEdit ? `${admission.patient.fullName} · ${admission.patient.uhid}` : "The IP number is issued when the admission is saved."}</CardDescription>
+              </div>
             </div>
-          </div>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          {!isEdit && (
-            <>
-              <PatientLookup selected={patient} onSelect={choosePatient} onClear={clearPatient} searchAction={findPatientsForAdmissionAction} nested noneHint="Register the patient first." />
-              {patient && details?.patientId === patient.id && (
-                <dl className="grid gap-x-4 gap-y-1 rounded-md border px-3 py-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                  {[
-                    ["Mobile", [details.mobileNo, details.altMobileNo].filter(Boolean).join(" / ")],
-                    ["Gender", details.gender],
-                    ["Date of birth", details.dateOfBirth],
-                    ["Category", details.categoryName],
-                  ].map(([k, v]) => (
-                    <div key={k} className="flex flex-col">
-                      <dt className="text-xs text-muted-foreground">{k}</dt>
-                      <dd>{v || "—"}</dd>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {!isEdit && (
+              <>
+                <PatientLookup selected={patient} onSelect={choosePatient} onClear={clearPatient} searchAction={findPatientsForAdmissionAction} nested noneHint="Register the patient first." />
+                {patient && details?.patientId === patient.id && (
+                  <dl className="grid gap-x-4 gap-y-1 rounded-md border px-3 py-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                    {[
+                      ["Mobile", [details.mobileNo, details.altMobileNo].filter(Boolean).join(" / ")],
+                      ["Gender", details.gender],
+                      ["Date of birth", details.dateOfBirth],
+                      ["Category", details.categoryName],
+                    ].map(([k, v]) => (
+                      <div key={k} className="flex flex-col">
+                        <dt className="text-xs text-muted-foreground">{k}</dt>
+                        <dd>{v || "—"}</dd>
+                      </div>
+                    ))}
+                    <div className="flex flex-col sm:col-span-2 lg:col-span-4">
+                      <dt className="text-xs text-muted-foreground">Address</dt>
+                      <dd>{details.address || "—"}</dd>
                     </div>
-                  ))}
-                  <div className="flex flex-col sm:col-span-2 lg:col-span-4">
-                    <dt className="text-xs text-muted-foreground">Address</dt>
-                    <dd>{details.address || "—"}</dd>
-                  </div>
-                </dl>
-              )}
-              {activeRequest && (
-                <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
-                  From the consultation of {activeRequest.visitNo} ({activeRequest.doctorName}): {activeRequest.priority === "URGENT" ? "urgent, " : ""}
-                  {activeRequest.remarks ? `remarks: ${activeRequest.remarks}` : "no remarks"}.
-                </p>
-              )}
-            </>
-          )}
-          {!isEdit && (
-            <div className="grid gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
-              {field("admittedDate", "Admission date", { type: "date", max: today }, true)}
-              {field("admittedTime", "Admission time", { type: "time" }, true)}
-              <Pick control={control} name="admissionType" label="Type of admission" options={ADMISSION_TYPES} errors={errors} />
-              <Pick control={control} name="admissionSource" label="Admission source" options={ADMISSION_SOURCES} errors={errors} />
-              <Pick control={control} name="insuranceType" label="Payment mode" options={INSURANCE_TYPES} errors={errors} />
-              <Pick control={control} name="admissionReason" label="Reason for admission" options={reasonOptions} errors={errors} />
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card size="sm">
-        <CardHeader className="border-b">
-          <CardTitle>Doctors and department</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-          {!isEdit && (
-            <Controller
-              control={control}
-              name="departmentId"
-              render={({ field: f }) => (
-                <Field className="gap-1" data-invalid={Boolean(errors.departmentId)}>
-                  <FieldLabel htmlFor="departmentId" className={`text-xs ${REQUIRED}`}>Admitting department</FieldLabel>
-                  <SearchableSelect
-                    id="departmentId"
-                    value={selectedSpeciality ? String(selectedSpeciality.id) : ""}
-                    onValueChange={(v) => {
-                      const s = specialityList.find((x) => String(x.id) === v);
-                      setPickedSpeciality(s ? s.id : null);
-                      f.onChange(s ? String(s.departmentId) : "");
-                      setValue("admittingDoctorId", "", { shouldValidate: false });
-                    }}
-                    options={specialityList.map((s) => ({ value: String(s.id), label: s.name }))}
-                    placeholder="Search the specialities"
-                  />
-                  <FieldError className="text-xs" errors={[errors.departmentId]} />
-                </Field>
-              )}
-            />
-          )}
-          {!isEdit && (
-            <Controller
-              control={control}
-              name="admittingDoctorId"
-              render={({ field: f }) => (
-                <Field className="gap-1" data-invalid={Boolean(errors.admittingDoctorId)}>
-                  <FieldLabel htmlFor="admittingDoctorId" className={`text-xs ${REQUIRED}`}>Admitting doctor</FieldLabel>
-                  <SearchableSelect id="admittingDoctorId" value={f.value} onValueChange={f.onChange} options={admittingDoctorOptions} placeholder={selectedSpeciality ? "Search the doctors" : "Choose the department first"} />
-                  <FieldError className="text-xs" errors={[errors.admittingDoctorId]} />
-                </Field>
-              )}
-            />
-          )}
-          <Controller
-            control={control}
-            name="referringDoctorName"
-            render={({ field: f }) => (
-              <Field className="gap-1" data-invalid={Boolean(errors.referringDoctorName)}>
-                <FieldLabel htmlFor="referringDoctorName" className="text-xs">Referring doctor</FieldLabel>
-                <SearchableSelect id="referringDoctorName" value={f.value ? f.value : NONE} onValueChange={(v) => f.onChange(v === NONE ? "" : v)} noneLabel="Not referred" options={referringOptions} placeholder="Search the doctors" />
-                <FieldError className="text-xs" errors={[errors.referringDoctorName]} />
-              </Field>
+                  </dl>
+                )}
+                {activeRequest && (
+                  <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                    From the consultation of {activeRequest.visitNo} ({activeRequest.doctorName}): {activeRequest.priority === "URGENT" ? "urgent, " : ""}
+                    {activeRequest.remarks ? `remarks: ${activeRequest.remarks}` : "no remarks"}.
+                  </p>
+                )}
+              </>
             )}
-          />
-          {isEdit && <Pick control={control} name="admissionReason" label="Reason for admission" options={reasonOptions} errors={errors} />}
-          {!isEdit && (
+            {!isEdit && (
+              <div className="grid gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                {/* One box for date and time; the form still holds them as admittedDate and admittedTime. */}
+                <Field className="gap-1" data-invalid={Boolean(errors.admittedDate || errors.admittedTime)}>
+                  <FieldLabel htmlFor="admittedAt" className={`text-xs ${REQUIRED}`}>Admission date and time</FieldLabel>
+                  <Input
+                    id="admittedAt"
+                    type="datetime-local"
+                    max={`${today}T23:59`}
+                    defaultValue={`${getValues("admittedDate")}T${getValues("admittedTime")}`}
+                    onChange={(e) => {
+                      const [date = "", time = ""] = e.target.value.split("T");
+                      setValue("admittedDate", date, { shouldValidate: isSubmitted });
+                      setValue("admittedTime", time.slice(0, 5), { shouldValidate: isSubmitted });
+                    }}
+                    aria-invalid={Boolean(errors.admittedDate || errors.admittedTime)}
+                  />
+                  <FieldError className="text-xs" errors={[errors.admittedDate ?? errors.admittedTime]} />
+                </Field>
+                <Pick control={control} name="admissionType" label="Type of admission" options={ADMISSION_TYPES} errors={errors} />
+                <Pick control={control} name="admissionSource" label="Admission source" options={ADMISSION_SOURCES} errors={errors} />
+                <Pick control={control} name="insuranceType" label="Payment mode" options={INSURANCE_TYPES} errors={errors} />
+                <Pick control={control} name="admissionReason" label="Reason for admission" options={reasonOptions} errors={errors} />
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card size="sm" className="xl:col-start-3 xl:row-span-2 xl:row-start-1">
+          <CardHeader className="border-b">
+            <CardTitle>Doctors and department</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-x-3 gap-y-3 sm:grid-cols-2 xl:grid-cols-1">
+            {!isEdit && (
+              <Controller
+                control={control}
+                name="departmentId"
+                render={({ field: f }) => (
+                  <Field className="gap-1" data-invalid={Boolean(errors.departmentId)}>
+                    <FieldLabel htmlFor="departmentId" className={`text-xs ${REQUIRED}`}>Admitting department</FieldLabel>
+                    <SearchableSelect
+                      id="departmentId"
+                      value={selectedSpeciality ? String(selectedSpeciality.id) : ""}
+                      onValueChange={(v) => {
+                        const s = specialityList.find((x) => String(x.id) === v);
+                        setPickedSpeciality(s ? s.id : null);
+                        f.onChange(s ? String(s.departmentId) : "");
+                        setValue("admittingDoctorId", "", { shouldValidate: false });
+                      }}
+                      options={specialityList.map((s) => ({ value: String(s.id), label: s.name }))}
+                      placeholder="Search the specialities"
+                    />
+                    <FieldError className="text-xs" errors={[errors.departmentId]} />
+                  </Field>
+                )}
+              />
+            )}
+            {!isEdit && (
+              <Controller
+                control={control}
+                name="admittingDoctorId"
+                render={({ field: f }) => (
+                  <Field className="gap-1" data-invalid={Boolean(errors.admittingDoctorId)}>
+                    <FieldLabel htmlFor="admittingDoctorId" className={`text-xs ${REQUIRED}`}>Admitting doctor</FieldLabel>
+                    <SearchableSelect id="admittingDoctorId" value={f.value} onValueChange={f.onChange} options={admittingDoctorOptions} placeholder={selectedSpeciality ? "Search the doctors" : "Choose the department first"} />
+                    <FieldError className="text-xs" errors={[errors.admittingDoctorId]} />
+                  </Field>
+                )}
+              />
+            )}
             <Controller
               control={control}
-              name="bedId"
-              render={({ field: f }) => {
-                const bed = (options?.beds ?? []).find((b) => String(b.id) === String(f.value));
-                return (
-                  <Field className="gap-1 sm:col-span-2 lg:col-span-3" data-invalid={Boolean(errors.bedId)}>
-                    <FieldLabel htmlFor="bedId" className={`text-xs ${REQUIRED}`}>Bed</FieldLabel>
-                    <Button id="bedId" type="button" variant="outline" className="w-full justify-start font-normal" aria-invalid={Boolean(errors.bedId)} onClick={() => setBedOpen(true)}>
-                      <BedDouble />
-                      {bed ? `${bed.buildingName} / ${bed.floorName} / ${bed.roomName} · bed ${bed.bedNo} · ${bed.categoryLabel}` : "Choose a bed"}
-                    </Button>
-                    <FieldDescription className="text-xs">Opens the beds by room. The vacant beds are shown first.</FieldDescription>
-                    <FieldError className="text-xs" errors={[errors.bedId]} />
-                    <BedPickerDialog
-                      open={bedOpen}
-                      onOpenChange={setBedOpen}
-                      beds={options?.beds ?? []}
-                      selectedId={bed?.id}
-                      onSelect={(b) => {
-                        f.onChange(String(b.id));
-                        setBedOpen(false);
-                      }}
-                    />
-                  </Field>
-                );
-              }}
+              name="referringDoctorName"
+              render={({ field: f }) => (
+                <Field className="gap-1" data-invalid={Boolean(errors.referringDoctorName)}>
+                  <FieldLabel htmlFor="referringDoctorName" className="text-xs">Referring doctor</FieldLabel>
+                  <SearchableSelect id="referringDoctorName" value={f.value ? f.value : NONE} onValueChange={(v) => f.onChange(v === NONE ? "" : v)} noneLabel="Not referred" options={referringOptions} placeholder="Search the doctors" />
+                  <FieldError className="text-xs" errors={[errors.referringDoctorName]} />
+                </Field>
+              )}
             />
-          )}
-        </CardContent>
-      </Card>
+            {isEdit && <Pick control={control} name="admissionReason" label="Reason for admission" options={reasonOptions} errors={errors} />}
+            {!isEdit && (
+              <Controller
+                control={control}
+                name="bedId"
+                render={({ field: f }) => {
+                  const bed = (options?.beds ?? []).find((b) => String(b.id) === String(f.value));
+                  return (
+                    <Field className="gap-1 sm:col-span-2 xl:col-span-1" data-invalid={Boolean(errors.bedId)}>
+                      <FieldLabel htmlFor="bedId" className={`text-xs ${REQUIRED}`}>Bed</FieldLabel>
+                      <Button id="bedId" type="button" variant="outline" className="h-auto min-h-9 w-full justify-start text-left font-normal whitespace-normal" aria-invalid={Boolean(errors.bedId)} onClick={() => setBedOpen(true)}>
+                        <BedDouble />
+                        {bed ? `${bed.buildingName} / ${bed.floorName} / ${bed.roomName} · bed ${bed.bedNo} · ${bed.categoryLabel}` : "Choose a bed"}
+                      </Button>
+                      <FieldDescription className="text-xs">Opens the beds by room. The vacant beds are shown first.</FieldDescription>
+                      <FieldError className="text-xs" errors={[errors.bedId]} />
+                      <BedPickerDialog
+                        open={bedOpen}
+                        onOpenChange={setBedOpen}
+                        beds={options?.beds ?? []}
+                        selectedId={bed?.id}
+                        onSelect={(b) => {
+                          f.onChange(String(b.id));
+                          setBedOpen(false);
+                        }}
+                      />
+                    </Field>
+                  );
+                }}
+              />
+            )}
+          </CardContent>
+        </Card>
 
-      <Card size="sm">
-        <CardHeader className="border-b">
-          <CardTitle>{isEdit ? "Bystander and payment" : "Bystander"}</CardTitle>
-          <CardDescription>The primary contact person for this admission (optional).</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
-          {field("bystanderName", "Bystander name", { maxLength: 120 })}
-          <Pick control={control} name="bystanderRelationshipId" label="Relationship" options={relationships} errors={errors} required={false} none="Not stated" />
-          {field("bystanderMobile", "Bystander mobile", { inputMode: "numeric", maxLength: 15 })}
-          <div className="sm:col-span-2">{field("bystanderAddress", "Bystander address", { maxLength: 250 })}</div>
-          {isEdit && <Pick control={control} name="insuranceType" label="Payment mode" options={INSURANCE_TYPES} errors={errors} />}
-        </CardContent>
-      </Card>
+        <Card size="sm" className="xl:col-span-2">
+          <CardHeader className="border-b">
+            <CardTitle>{isEdit ? "Bystander and payment" : "Bystander"}</CardTitle>
+            <CardDescription>The primary contact person for this admission (optional).</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            {field("bystanderName", "Bystander name", { maxLength: 120 })}
+            <Pick control={control} name="bystanderRelationshipId" label="Relationship" options={relationships} errors={errors} required={false} none="Not stated" />
+            {field("bystanderMobile", "Bystander mobile", { inputMode: "numeric", maxLength: 15 })}
+            <div className="sm:col-span-2">{field("bystanderAddress", "Bystander address", { maxLength: 250 })}</div>
+            {isEdit && <Pick control={control} name="insuranceType" label="Payment mode" options={INSURANCE_TYPES} errors={errors} />}
+          </CardContent>
+        </Card>
+      </div>
 
       {submitError && (
         <p role="alert" className="text-sm text-destructive">

@@ -1,3 +1,3 @@
-export const categoriesPath = "/clinic/masters/procedure-categories";
-export const proceduresPath = "/clinic/masters/procedures";
-export const groupsPath = "/clinic/masters/procedure-groups";
+export const categoriesPath = "/settings/clinic/procedure-categories";
+export const proceduresPath = "/settings/clinic/procedures";
+export const groupsPath = "/settings/clinic/procedure-groups";

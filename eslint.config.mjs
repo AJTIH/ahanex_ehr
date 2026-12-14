@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     ".next-e2e/**",
     "playwright-report/**",
     "test-results/**",
+    // Subagent scratch workspaces (review snapshots hold tens of thousands of copied files).
+    ".superpowers/**",
   ]),
 ]);
 

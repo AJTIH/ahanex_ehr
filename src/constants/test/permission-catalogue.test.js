@@ -86,7 +86,8 @@ describe("PERMISSIONS (the one list the seed and the role editor share)", () => 
     const items = modules.flatMap((m) => m.groups.flatMap((g) => g.items)).filter((item) => item.access && item.access !== HEAD_ACCESS);
     expect(items.length).toBeGreaterThan(0);
     for (const item of items) {
-      expect(item.access, item.title).toMatch(/\.ACCESS$/);
+      // A "New ..." entry of a transaction desk (purchase order, goods receipt, return, transfer) shows only to those who may add.
+      expect(item.access, item.title).toMatch(/\.(ACCESS|ADD)$/);
       expect(codes.has(item.access), item.title).toBe(true);
     }
   });

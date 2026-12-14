@@ -28,6 +28,9 @@ const amount = z.preprocess(
     .nullable(),
 );
 
-export const createClinicMasterSchema = z.object({ code, name, flag: z.boolean(), departmentId, specialityId, amount });
+// `choice` is the value of a master with a one-of-many choice (Procedure groups: type); the service checks it against the master's options and ignores it elsewhere.
+const choice = z.string().trim().max(30).optional();
 
-export const updateClinicMasterSchema = z.object({ code, name, flag: z.boolean(), departmentId, specialityId, amount, isActive: z.boolean() });
+export const createClinicMasterSchema = z.object({ code, name, flag: z.boolean(), choice, departmentId, specialityId, amount });
+
+export const updateClinicMasterSchema = z.object({ code, name, flag: z.boolean(), choice, departmentId, specialityId, amount, isActive: z.boolean() });

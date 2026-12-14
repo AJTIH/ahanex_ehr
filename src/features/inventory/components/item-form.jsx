@@ -12,16 +12,51 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MasterInfoDialog } from "@/components/common/master-info-dialog";
 import { SavingOverlay } from "@/components/common/saving-overlay";
 import { SelectField, TextField } from "@/features/procedure/components/procedure-form-parts";
 import { createItemAction, updateItemAction } from "../actions/inventory-actions";
 import { UNITS, paths } from "../constants/inventory-constants";
 import { createItemSchema, updateItemSchema } from "../validations/inventory-validation";
+import { gstRateLabel } from "@/features/gst-rate/rules/gst-rate-rules";
 
-// categories: [{ id, name }]. item: the existing row when editing. readOnly: the user may see but not change it.
-export function ItemForm({ categories, item, readOnly = false }) {
+const NONE = "none";
+
+// An optional shadcn Select bound to a form field: the "Not set" row stores "" (the schema turns it into null).
+function OptionalSelectField({ id, label, control, errors, items, disabled, hint }) {
+  return (
+    <Controller
+      control={control}
+      name={id}
+      render={({ field }) => (
+        <Field className="gap-1" data-invalid={Boolean(errors[id])} data-disabled={disabled}>
+          <FieldLabel htmlFor={id} className="text-xs">{label}</FieldLabel>
+          <Select value={field.value ? String(field.value) : NONE} onValueChange={(value) => field.onChange(value === NONE ? "" : value)} disabled={disabled}>
+            <SelectTrigger id={id} className="w-full" aria-invalid={Boolean(errors[id])}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NONE}>Not set</SelectItem>
+              {items.map((item) => (
+                <SelectItem key={item.value} value={String(item.value)}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {hint && <FieldDescription className="text-xs">{hint}</FieldDescription>}
+          <FieldError className="text-xs" errors={[errors[id]]} />
+        </Field>
+      )}
+    />
+  );
+}
+
+// categories: [{ id, name }]. gstRates: ["5.00", ...] (the rates in force, plus the item's own). suppliers: [{ id, name }].
+// item: the existing row when editing. readOnly: the user may see but not change it.
+export function ItemForm({ categories, gstRates = [], suppliers = [], item, readOnly = false }) {
   const online = useOnlineStatus();
   const router = useRouter();
   const isEdit = Boolean(item);
@@ -41,6 +76,10 @@ export function ItemForm({ categories, item, readOnly = false }) {
       unit: item?.unit ?? "",
       reorderLevel: item ? String(item.reorderLevel) : "0",
       trackExpiry: item ? item.trackExpiry : true,
+      hsnCode: item?.hsnCode ?? "",
+      defaultGstRate: item?.defaultGstRate ?? "",
+      reorderQuantity: item ? String(item.reorderQuantity) : "0",
+      preferredSupplierId: item?.preferredSupplierId ? String(item.preferredSupplierId) : "",
       isActive: item ? item.isActive : true,
     },
   });
@@ -51,7 +90,10 @@ export function ItemForm({ categories, item, readOnly = false }) {
     startTransition(async () => {
       try {
         if (isEdit) await unwrapAction(updateItemAction(item.id, data));
-        else await unwrapAction(createItemAction({ code: data.code, name: data.name, categoryId: data.categoryId, unit: data.unit, reorderLevel: data.reorderLevel, trackExpiry: data.trackExpiry }));
+        else {
+          const { code, name, categoryId, unit, reorderLevel, trackExpiry, hsnCode, defaultGstRate, reorderQuantity, preferredSupplierId } = data; // a new item is always active
+          await unwrapAction(createItemAction({ code, name, categoryId, unit, reorderLevel, trackExpiry, hsnCode, defaultGstRate, reorderQuantity, preferredSupplierId }));
+        }
         notifySaved({ entity: "item", name: data.name, isEdit });
         router.push(paths.items);
       } catch (error) {
@@ -93,6 +135,18 @@ export function ItemForm({ categories, item, readOnly = false }) {
           <SelectField id="categoryId" label="Category" control={control} errors={errors} disabled={readOnly} placeholder="Choose the category" items={categories.map((c) => ({ value: c.id, label: c.name }))} />
           <SelectField id="unit" label="Unit" control={control} errors={errors} disabled={readOnly || (isEdit && item.hasStock)} placeholder="Choose the unit" items={Object.entries(UNITS).map(([value, label]) => ({ value, label }))} hint={isEdit && item.hasStock ? "The unit cannot change once the item has stock." : undefined} />
           <TextField id="reorderLevel" label="Reorder level" register={register} errors={errors} disabled={readOnly} inputMode="numeric" hint="Low-stock alert at or below this total. 0 = no alert." />
+          <TextField id="reorderQuantity" label="Reorder quantity" register={register} errors={errors} disabled={readOnly} required={false} inputMode="numeric" hint="How much to order when stock is low. 0 = not set." />
+          <TextField id="hsnCode" label="HSN code" register={register} errors={errors} disabled={readOnly} required={false} inputMode="numeric" maxLength={8} placeholder="3004" hint="4, 6 or 8 digits." />
+          <OptionalSelectField
+            id="defaultGstRate"
+            label="Default GST rate"
+            control={control}
+            errors={errors}
+            disabled={readOnly}
+            items={gstRates.map((rate) => ({ value: rate, label: gstRateLabel(rate) }))}
+            hint="Suggested on a purchase receipt line. Rates come from the GST rates master."
+          />
+          <OptionalSelectField id="preferredSupplierId" label="Preferred supplier" control={control} errors={errors} disabled={readOnly} items={suppliers.map((s) => ({ value: s.id, label: s.name }))} />
           <Controller
             control={control}
             name="trackExpiry"

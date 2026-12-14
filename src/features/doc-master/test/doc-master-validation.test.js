@@ -86,7 +86,7 @@ describe("DOC_MASTERS (the one place that tells the three lists apart)", () => {
   });
 
   it("builds the list URL from the key", () => {
-    expect(docMasterPath(DOC_MASTERS["legal-entities"])).toBe("/doc/masters/legal-entities");
-    expect(docMasterPath(DOC_MASTERS.groups)).toBe("/doc/masters/groups");
+    expect(docMasterPath(DOC_MASTERS["legal-entities"])).toBe("/settings/doc/legal-entities");
+    expect(docMasterPath(DOC_MASTERS.groups)).toBe("/settings/doc/groups");
   });
 });

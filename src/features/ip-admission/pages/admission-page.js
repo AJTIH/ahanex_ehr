@@ -70,24 +70,9 @@ export default async function AdmissionPage({ params }) {
               </Link>
             </Button>
           )}
-          {holdsAnywhere(actor, "IP.MEDICINE.ACCESS") && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/ip/admissions/${a.id}/medicines`}>Medicines</Link>
-            </Button>
-          )}
-          {holdsAnywhere(actor, "IP.INVEST.ACCESS") && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/ip/admissions/${a.id}/investigations`}>Investigations</Link>
-            </Button>
-          )}
           {holdsAnywhere(actor, "IP.DISCHARGE.ACCESS") && (
             <Button asChild variant="outline" size="sm">
               <Link href={`/ip/admissions/${a.id}/discharge`}>Discharge</Link>
-            </Button>
-          )}
-          {holdsAnywhere(actor, "IP.BILL.ACCESS") && (
-            <Button asChild variant="outline" size="sm">
-              <Link href={`/ip/admissions/${a.id}/bill`}>IP bill</Link>
             </Button>
           )}
           {holdsAnywhere(actor, "IP.SERVICE.ACCESS") && (

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { visitSummary, visitsByDay } from "../rules/visit-rules.js";
 
-const line = (extra) => ({ id: 1, performedAt: "2026-12-07T05:00:00.000Z", doctorId: 4, doctorName: "Dr A", procedureName: "Consultation fee (revisit)", netAmount: "300.00", status: "ACTIVE", ...extra });
+const line = (extra) => ({ id: 1, performedAt: "2026-12-07T05:00:00.000Z", doctorId: 4, doctorName: "Dr A", procedureName: "IP consultation charge", netAmount: "300.00", status: "ACTIVE", ...extra });
 
 describe("visitsByDay", () => {
   it("splits 23:59 and 00:01 of the clinic's clock into two days, newest first", () => {
@@ -19,8 +19,8 @@ describe("visitSummary", () => {
       line({ id: 4, doctorId: 2, doctorName: "Dr B", netAmount: "250.00" }),
     ]);
     expect(summary).toEqual([
-      { doctorId: 4, doctorName: "Dr A", type: "Consultation fee (revisit)", count: 2, total: "0.30" },
-      { doctorId: 2, doctorName: "Dr B", type: "Consultation fee (revisit)", count: 1, total: "250.00" },
+      { doctorId: 4, doctorName: "Dr A", type: "IP consultation charge", count: 2, total: "0.30" },
+      { doctorId: 2, doctorName: "Dr B", type: "IP consultation charge", count: 1, total: "250.00" },
     ]);
   });
 });

@@ -152,6 +152,17 @@ export async function listPendingProcedureRequests(campusId, sinceDate, conn = d
   }));
 }
 
+// The consultation requests billed on the lines of one bill of this campus: [{ id, procedureId, billLineId }] (to put them back on an edited bill).
+export async function listRequestsBilledOnBill(campusId, billId, conn = db) {
+  const [rows] = await conn.execute(
+    `SELECT cp.id, cp.procedure_id, cp.bill_line_id
+       FROM consultation_procedures cp JOIN bill_lines bl ON bl.id = cp.bill_line_id JOIN consultations c ON c.id = cp.consultation_id
+      WHERE bl.bill_id = ? AND c.campus_id = ? LIMIT 200`,
+    [billId, campusId],
+  );
+  return rows.map((x) => ({ id: Number(x.id), procedureId: Number(x.procedure_id), billLineId: Number(x.bill_line_id) }));
+}
+
 // Marks one request billed on a bill line. Only a request of this patient and campus, for this procedure, that is still pending; false = it is not
 // (someone billed it first, or it does not match).
 export async function claimProcedureRequest({ campusId, patientId, requestId, procedureId, billLineId }, conn = db) {

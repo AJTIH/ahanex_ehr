@@ -14,8 +14,9 @@ export default async function CreateItemPage() {
   await requirePagePermission(actor, "INV.ITEM.ACCESS"); // the menu itself
   if (!holdsAnywhere(actor, "INV.ITEM.ADD")) forbidden();
   let categories;
+  let purchase;
   try {
-    categories = await itemService.categoryOptions(actor);
+    [categories, purchase] = await Promise.all([itemService.categoryOptions(actor), itemService.purchaseOptions(actor)]);
   } catch (error) {
     if (error?.code === "FORBIDDEN") forbidden();
     throw error;
@@ -35,7 +36,7 @@ export default async function CreateItemPage() {
         </div>
       </header>
 
-      <ItemForm categories={categories} />
+      <ItemForm categories={categories} gstRates={purchase.gstRates} suppliers={purchase.suppliers} />
     </div>
   );
 }

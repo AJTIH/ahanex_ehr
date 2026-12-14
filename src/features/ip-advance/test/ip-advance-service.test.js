@@ -5,7 +5,7 @@ import { authorizationCases } from "../../../../test-support/authorization-cases
 vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.2" })) }));
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
-vi.mock("@/features/consultation-fee/rules/fee-rules", () => ({ todayInClinic: vi.fn(() => "2026-12-06") }));
+vi.mock("@/features/consultation-fee/rules/fee-rules", async (importOriginal) => ({ ...(await importOriginal()), todayInClinic: vi.fn(() => "2026-12-06") }));
 vi.mock("@/features/numbering-series/services/numberingService", () => ({ numberingService: { issue: vi.fn(async () => ({ formatted: "AD000001" })) } }));
 vi.mock("@/features/ip-bill/services/ipBillService", () => ({
   ipBillService: { withLockedAccount: vi.fn(), addAdvanceEntries: vi.fn(), cancelAdvanceEntries: vi.fn(), accountSummary: vi.fn() },

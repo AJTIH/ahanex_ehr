@@ -11,8 +11,8 @@ afterAll(closePool);
 const ids = (result) => result.rows.map((r) => r.admissionId);
 const nameOf = async (patientId) => (await one("SELECT full_name FROM patients WHERE id = ?", [patientId])).full_name;
 
-// Admits a fresh patient (in a bed when given) and returns the admission id and the patient's unique name, so a search finds only this one.
-async function admit(actor, bedId = null) {
+// Admits a fresh patient (in the bed given, else in a fresh bed: a bed is required) and returns the admission id and the patient's unique name, so a search finds only this one.
+async function admit(actor, bedId) {
   const input = await admissionInput(actor, { bedId });
   const { id } = await ipAdmissionService.admit(actor, input);
   return { id, name: await nameOf(input.patientId), doctorId: input.consultantDoctorId };
@@ -31,12 +31,10 @@ describe("Inpatient list on MySQL", () => {
     expect(ids(await ipInpatientService.list(actor, { stationId: "none", q: name }))).toEqual([]);
   });
 
-  it("lists a patient with no bed, and one in a room with no station, under 'No station'", async () => {
+  it("lists a patient in a room with no station under 'No station'", async () => {
     const actor = await ipActor();
-    const noBed = await admit(actor);
     const unstationed = await admit(actor, await createBed());
 
-    expect(ids(await ipInpatientService.list(actor, { stationId: "none", q: noBed.name }))).toEqual([noBed.id]);
     expect(ids(await ipInpatientService.list(actor, { stationId: "none", q: unstationed.name }))).toEqual([unstationed.id]);
   });
 

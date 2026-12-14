@@ -53,7 +53,6 @@ export const discountSchema = z
   })
   .refine((d) => d.type !== "PERCENT" || Number(d.value) <= 100, { message: "A percentage cannot be above 100.", path: ["value"] });
 
-export const settingsSchema = z.object({ allowDirect: z.boolean({ error: "Choose yes or no." }) });
 
 // ---- the service entry grid: several services saved together under one Service # ----
 const rateText = z
@@ -94,6 +93,8 @@ export const batchSchema = z
     requestId: z.uuid({ error: "Reload the page and try again." }),
     entryDate: pairOrNone("Enter the entry date."),
     entryTime: timeOrNone,
+    // Set when an entry is edited: that entry is cancelled (with the reason) and these rows are saved in its place.
+    replace: z.object({ batchId: z.number().int().positive(), reason }).optional(),
     rows: z.array(batchRow, { error: "Add at least one service." }).min(1, "Add at least one service.").max(30, "At most 30 services can be saved at once."),
   })
   .superRefine((d, ctx) => {

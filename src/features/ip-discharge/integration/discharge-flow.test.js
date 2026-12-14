@@ -1,9 +1,8 @@
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { ipAdmissionService } from "@/features/ip-admission/services/ipAdmissionService";
-import { ipBillService } from "@/features/ip-bill/services/ipBillService";
 import { ipDischargeService } from "@/features/ip-discharge/services/ipDischargeService";
 import { closePool, one } from "../../../../test-support/integration-db.js";
-import { admissionInput, createBed, createTariff, ipActor } from "../../../../test-support/ip-fixtures.js";
+import { admissionInput, createBed, createTariff, ipActor, ledgerEntry } from "../../../../test-support/ip-fixtures.js";
 
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.9" })) }));
 
@@ -23,7 +22,7 @@ describe("IP billing and discharge on MySQL", () => {
     const actor = await ipActor();
     await createTariff(actor, "GENERAL", "1000.00");
     const { id, bedId } = await admitInBed(actor);
-    await ipBillService.receive(actor, id, { type: "ADVANCE", amount: "5000", mode: "CASH" });
+    await ledgerEntry(actor, id, "ADVANCE", "5000.00");
 
     await ipDischargeService.initiate(actor, { admissionId: id, type: "NORMAL" });
     await expect(ipDischargeService.approve(actor, id)).rejects.toThrow(/Write the discharge summary/);
@@ -36,7 +35,7 @@ describe("IP billing and discharge on MySQL", () => {
     await ipDischargeService.makeFinalBill(actor, id);
     for (const kind of ["NURSING", "PHARMACY"]) await ipDischargeService.clear(actor, id, { kind });
     await expect(ipDischargeService.clear(actor, id, { kind: "BILLING" })).rejects.toThrow(/Billing cannot be cleared/); // advance not yet settled
-    await ipBillService.refund(actor, id, { source: "ADVANCE", amount: "4000", mode: "CASH", reason: "Excess advance returned" });
+    await ledgerEntry(actor, id, "REFUND_ADVANCE", "4000.00");
     await ipDischargeService.makeFinalBill(actor, id);
     await ipDischargeService.clear(actor, id, { kind: "BILLING" });
     await ipDischargeService.complete(actor, id, {});

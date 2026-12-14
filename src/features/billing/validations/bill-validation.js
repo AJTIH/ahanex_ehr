@@ -60,6 +60,16 @@ export const createBillSchema = z
       .nullable()
       .transform((v) => (v ? v : null))
       .refine((v) => v === null || /^\d{10,15}$/.test(v), "Enter the mobile number in digits only."),
+    walkInAge: z
+      .union([z.string(), z.number()])
+      .optional()
+      .nullable()
+      .transform((x) => (x === undefined || x === null || String(x).trim() === "" ? null : Number(x)))
+      .refine((x) => x === null || (Number.isInteger(x) && x >= 0 && x <= 130), "Enter the age in years, 0 to 130."),
+    walkInSex: z.preprocess((x) => (x === "" || x === undefined ? null : x), z.enum(["MALE", "FEMALE", "OTHER"], { error: "Choose the sex." }).nullable()),
+    walkInAddress: optionalText(255),
+    // Editing = cancelling this bill (no payments on it) and saving the new one in the same step.
+    replacesBillId: z.coerce.number().int().positive().optional().nullable().transform((x) => x ?? null),
     lines: z.array(lineSchema).min(1, "Add at least one procedure.").max(50, "A bill can have at most 50 lines."),
     discount: discountSchema,
     discountReason: optionalText(150),
@@ -67,6 +77,7 @@ export const createBillSchema = z
   })
   .superRefine((d, ctx) => {
     if (d.patientId === null && !d.walkInName) ctx.addIssue({ code: "custom", path: ["walkInName"], message: "Enter the patient name." });
+    if (d.patientId === null && !d.walkInMobile) ctx.addIssue({ code: "custom", path: ["walkInMobile"], message: "Enter the mobile number." });
     const seen = new Set();
     d.lines.forEach((line, index) => {
       if (seen.has(line.procedureId)) ctx.addIssue({ code: "custom", path: ["lines"], message: "A procedure is on the bill twice. Change its quantity instead." });
@@ -77,7 +88,7 @@ export const createBillSchema = z
   })
   // A registered patient's bill carries no typed name or mobile number; a reason without a discount is dropped.
   .transform((d) => ({
-    ...(d.patientId === null ? d : { ...d, walkInName: null, walkInMobile: null }),
+    ...(d.patientId === null ? d : { ...d, walkInName: null, walkInMobile: null, walkInAge: null, walkInSex: null, walkInAddress: null }),
     lines: d.lines.map((l) => ({ ...l, discountReason: l.discount ? l.discountReason : null })),
     discountReason: d.discount ? d.discountReason : null,
   }));
@@ -102,3 +113,21 @@ export const cancelBillSchema = z.object({
 
 // Money given back later for a cancelled bill (part or all of what is still due).
 export const refundSchema = paymentSchema;
+
+// The saved-bills search: a bill-date range (at most 92 days, from <= to), a search text, a status and a page.
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date.");
+export const searchBillsSchema = z
+  .object({
+    from: day,
+    to: day,
+    q: z.string().trim().max(60).optional().default(""),
+    status: z.enum(["ACTIVE", "CANCELLED"]).nullable().optional().default(null),
+    page: z.coerce.number().int().min(1).max(1000).optional().default(1),
+  })
+  .superRefine((d, ctx) => {
+    const a = Date.parse(`${d.from}T00:00:00Z`);
+    const b = Date.parse(`${d.to}T00:00:00Z`);
+    if (Number.isNaN(a) || Number.isNaN(b)) ctx.addIssue({ code: "custom", path: ["from"], message: "Enter a valid date." });
+    else if (b < a) ctx.addIssue({ code: "custom", path: ["to"], message: "The end date is before the start date." });
+    else if ((b - a) / 86400000 > 92) ctx.addIssue({ code: "custom", path: ["to"], message: "Search at most 92 days at a time." });
+  });

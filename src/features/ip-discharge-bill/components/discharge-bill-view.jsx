@@ -1,23 +1,30 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import Link from "next/link";
-import { ChevronDown, ChevronRight, Printer } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatRupees } from "@/features/consultation-fee/rules/format-rupees";
-import { paths as billPaths } from "@/features/ip-bill/constants/ip-bill-constants";
-import { MoneyBlock } from "@/features/ip-part-bill/components/part-bill-view";
+import { useSectionEdit } from "./edit-sections";
+import { fromPaise, toPaise } from "@/features/ip-bill/rules/bill-account-rules";
 
 const dmy = (iso) => iso.split("-").reverse().join("/");
-const when = (iso) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-// The stay by procedure category (each opens to its lines), the money block and the final bills saved so far.
+// The stay by procedure category (each opens to its lines), and the money block.
 //   data: ipDischargeBillService.byNumber() with state OPEN or CLOSED
 export function DischargeBillView({ data }) {
-  const { patient, categories, totals, account, bills, rights, state } = data;
+  const { categories, totals, account, state } = data;
   const [open, setOpen] = useState(() => new Set());
+  const edit = useSectionEdit();
+  const editable = state === "OPEN";
+  // One Edit button for each kind of line a category holds that the user may change.
+  const kindsOf = (lines) => [...new Set(lines.map((l) => l.kind))].map((k) => [k, edit.sectionFor(k)]).filter(([, key]) => key);
+  const EditButton = ({ sectionKey, label }) => (
+    <Button type="button" variant="ghost" size="icon-xs" className="text-primary" aria-label={label} title={label} onClick={() => edit.open(sectionKey)}>
+      <Pencil />
+    </Button>
+  );
   const toggle = (name) =>
     setOpen((cur) => {
       const next = new Set(cur);
@@ -25,7 +32,17 @@ export function DischargeBillView({ data }) {
       else next.add(name);
       return next;
     });
-  const money = { netCharges: account.charges, accountDiscount: account.accountDiscount, advance: account.advance, payments: account.payments, depositAdjusted: account.depositAdjusted, advanceRefunded: account.advanceRefunded, credit: account.refundable, payable: account.maxPayment };
+  const gross = toPaise(totals.gross);
+  const discount = toPaise(totals.discount) + toPaise(account.accountDiscount);
+  const summary = [
+    ["Gross amount", fromPaise(gross)],
+    ["Tax amount", "0.00"],
+    ["Return amount", "0.00"],
+    ["Discount amount", fromPaise(discount)],
+    ["Net amount", account.netPayable],
+    ["Advance collected", account.advance],
+    ["Net payable", account.maxPayment],
+  ];
 
   return (
     <>
@@ -41,12 +58,13 @@ export function DischargeBillView({ data }) {
                 <TableHead className="text-right max-md:hidden">Gross</TableHead>
                 <TableHead className="text-right max-md:hidden">Discount</TableHead>
                 <TableHead className="text-right">Net</TableHead>
+                {editable && <TableHead className="w-28" />}
               </TableRow>
             </TableHeader>
             <TableBody>
               {categories.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">Nothing is charged.</TableCell>
+                  <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">Nothing is charged.</TableCell>
                 </TableRow>
               )}
               {categories.map((c) => {
@@ -64,6 +82,13 @@ export function DischargeBillView({ data }) {
                       <TableCell className="text-right tabular-nums max-md:hidden">{formatRupees(c.gross)}</TableCell>
                       <TableCell className="text-right tabular-nums max-md:hidden">{Number(c.discount) > 0 ? formatRupees(c.discount) : "—"}</TableCell>
                       <TableCell className="text-right font-medium tabular-nums">{formatRupees(c.net)}</TableCell>
+                      {editable && (
+                        <TableCell className="text-right">
+                          {kindsOf(c.lines).map(([k, key]) => (
+                            <EditButton key={k} sectionKey={key} label={kindsOf(c.lines).length > 1 ? `Edit ${k}` : `Edit ${c.category}`} />
+                          ))}
+                        </TableCell>
+                      )}
                     </TableRow>
                     {isOpen &&
                       c.lines.map((l, i) => (
@@ -75,6 +100,9 @@ export function DischargeBillView({ data }) {
                           <TableCell className="max-md:hidden" />
                           <TableCell className="max-md:hidden" />
                           <TableCell className="text-right tabular-nums">{formatRupees(l.amount)}</TableCell>
+                          {editable && (
+                            <TableCell className="text-right">{edit.sectionFor(l.kind) && <EditButton sectionKey={edit.sectionFor(l.kind)} label="Edit or cancel this line" />}</TableCell>
+                          )}
                         </TableRow>
                       ))}
                   </Fragment>
@@ -87,51 +115,28 @@ export function DischargeBillView({ data }) {
                 <TableCell className="text-right tabular-nums max-md:hidden">{formatRupees(totals.gross)}</TableCell>
                 <TableCell className="text-right tabular-nums max-md:hidden">{formatRupees(totals.discount)}</TableCell>
                 <TableCell className="text-right font-semibold tabular-nums">{formatRupees(totals.net)}</TableCell>
+                {editable && <TableCell />}
               </TableRow>
             </TableFooter>
           </Table>
-          <MoneyBlock account={money} />
+          <section aria-label="Bill summary" className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold">Bill summary</h3>
+            <dl className="ml-auto flex w-full max-w-sm flex-col text-sm">
+              {summary.map(([label, value], i) => {
+                const last = i === summary.length - 1;
+                return (
+                  <div key={label} className={`flex items-center justify-between gap-6 py-1 ${last ? "mt-1 border-t pt-2 text-base font-bold" : i === 4 ? "border-t font-semibold" : ""}`}>
+                    <dt className={last || i === 4 ? "" : "text-muted-foreground"}>{label}</dt>
+                    <dd className="tabular-nums">{formatRupees(value)}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </section>
           {Number(account.depositHeld) > 0 && <p className="ml-auto text-sm text-muted-foreground">Security deposit held: {formatRupees(account.depositHeld)}</p>}
           {state === "OPEN" && <p className="text-xs text-muted-foreground">Room rent is finished when the bill is saved, so the rent of today may be added then.</p>}
         </CardContent>
       </Card>
-      {bills.length > 0 && (
-        <Card size="sm">
-          <CardHeader className="border-b">
-            <CardTitle>Final bills saved</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Bill no.</TableHead>
-                  <TableHead>Made on</TableHead>
-                  <TableHead className="text-right">Payable</TableHead>
-                  <TableHead className="text-right max-md:hidden">Balance</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {bills.map((b, i) => (
-                  <TableRow key={b.id}>
-                    <TableCell className="font-mono">{b.billNo}{i === 0 && bills.length > 1 && <span className="ml-2 font-sans text-xs text-muted-foreground">(newest)</span>}</TableCell>
-                    <TableCell>{when(b.generatedAt)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatRupees(b.netPayable)}</TableCell>
-                    <TableCell className="text-right tabular-nums max-md:hidden">{formatRupees(b.balance)}</TableCell>
-                    <TableCell className="text-right">
-                      {rights.print && (
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={billPaths.statement(patient.admissionId, b.id)}><Printer /> Print</Link>
-                        </Button>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
     </>
   );
 }

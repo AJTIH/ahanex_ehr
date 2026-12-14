@@ -8,10 +8,9 @@ import { AdmissionServices } from "../components/admission-services";
 
 export const metadata = { title: "Admission services — Ahanex" };
 
-// The services of one admission: orders, entries, totals. `?order=<id>` opens the "Enter service" form for that order.
-export default async function AdmissionServicesPage({ params, searchParams }) {
+// The services of one admission: the entry grid, the entries and the totals.
+export default async function AdmissionServicesPage({ params }) {
   const { id } = await params;
-  const { order } = await searchParams;
   const actor = await requireUser();
   await requirePagePermission(actor, "IP.SERVICE.ACCESS"); // this page
   let data;
@@ -37,7 +36,7 @@ export default async function AdmissionServicesPage({ params, searchParams }) {
           <p className="text-sm text-muted-foreground">Lines are never edited or deleted: a discount or a cancellation is recorded with its reason. The lines that stand are the services charged to the admission.</p>
         </div>
       </header>
-      <AdmissionServices data={data} initialOrderId={Number(order) > 0 ? Number(order) : null} />
+      <AdmissionServices data={data} />
     </div>
   );
 }

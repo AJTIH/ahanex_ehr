@@ -7,7 +7,8 @@ vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async ()
 
 afterAll(closePool);
 
-const onHand = async (batchId) => Number((await one("SELECT qty_on_hand AS q FROM stock_batches WHERE id = ?", [batchId])).q);
+// The batch's quantity across every store (the fixture stocks it in the Main store, which the IP medicines module draws from).
+const onHand = async (batchId) => Number((await one("SELECT COALESCE(SUM(qty_on_hand), 0) AS q FROM department_stock WHERE batch_id = ?", [batchId])).q);
 const orderInput = (admissionId, itemId, extra = {}) => ({ admissionId, itemId, dose: "500 mg", route: "ORAL", frequency: "1-0-1", timesPerDay: "2", unitsPerDose: "1", durationDays: "2", startDate: tomorrowInClinic(), timing: "AFTER", ...extra });
 
 describe("IP medicine on MySQL", () => {
@@ -49,11 +50,10 @@ describe("IP medicine on MySQL", () => {
     expect(view.charge).toBe("15.00"); // (4 - 1) x 5.00
   });
 
-  it("an emergency issue needs a reason and cannot take more than the stock holds", async () => {
+  it("a medicine billed directly cannot take more than the stock holds", async () => {
     const actor = await ipActor();
     const admissionId = await standingAdmission(actor);
     const { itemId, batchId } = await createStockedItem({ quantity: 3 });
-    await expect(ipMedicineService.issue(actor, { admissionId, itemId, quantity: "1" })).rejects.toThrow();
     await expect(ipMedicineService.issue(actor, { admissionId, itemId, quantity: "4", remarks: "Seizure" })).rejects.toThrow(/only 3/);
     expect(await onHand(batchId)).toBe(3);
     await ipMedicineService.issue(actor, { admissionId, itemId, quantity: "3", remarks: "Seizure" });

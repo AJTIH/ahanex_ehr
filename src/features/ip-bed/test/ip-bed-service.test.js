@@ -130,7 +130,7 @@ describe("shiftInTransaction (a move at the time the patient really moved)", () 
 describe("transfer", () => {
   beforeEach(() => {
     repo.getOpenAllocation.mockResolvedValue({ id: 5, bedId: 11, category: "GENERAL", roomTypeId: 1 });
-    repo.lockBed.mockImplementation(async (id) => (id === 11 ? bed({ id: 11, bedNo: "A1", status: "OCCUPIED" }) : bed({ id: 12, category: "ICU" })));
+    repo.lockBed.mockImplementation(async (id) => (id === 11 ? bed({ id: 11, bedNo: "A1", status: "OCCUPIED" }) : bed({ id: 12, category: "ICU", roomTypeId: 2 })));
   });
 
   it("closes the old stay with the reason, sends the old bed to cleaning and occupies the new one", async () => {

@@ -19,9 +19,11 @@ describe("Settings menu", () => {
     const urls = items.map((i) => i.url);
     expect(new Set(urls).size).toBe(urls.length);
     // Two pages are a second screen of an existing settings area and use its rights: the leave credit policy (HR.POLICY) and Leave by category (HR.LEAVETYPE).
+    // Billing policy is a second screen of the room tariff area and uses its right (IP.RENTTARIFF).
     // Any other shared Access permission fails, and each shared right is held by exactly its two URLs.
     const allowedShared = {
       "HR.POLICY.ACCESS": ["/settings/hrm/leave-policy", "/settings/hrm/policy"],
+      "IP.RENTTARIFF.ACCESS": ["/settings/ip/billing-policy", "/settings/ip/room-tariff"],
       "HR.LEAVETYPE.ACCESS": ["/settings/hrm/leave-by-category", "/settings/hrm/leave-types"],
     };
     const sharedUrlsByAccess = {};

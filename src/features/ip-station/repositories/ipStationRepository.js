@@ -14,11 +14,11 @@ const mapStation = (r) => ({
   name: r.name,
   departmentId: Number(r.department_id),
   departmentName: r.department_name,
-  isStockable: Boolean(Number(r.is_stockable)),
+  isStore: Boolean(Number(r.is_store)),
   isActive: Boolean(Number(r.is_active)),
 });
 
-const STATION_SELECT = `SELECT s.id, s.campus_id, s.code, s.name, s.department_id, s.is_active, d.name AS department_name, d.is_stockable
+const STATION_SELECT = `SELECT s.id, s.campus_id, s.code, s.name, s.department_id, s.is_active, d.name AS department_name, d.is_store
   FROM ip_nursing_stations s JOIN departments d ON d.id = s.department_id`;
 
 // Every station of the campus with its rooms (where each room is), in code order.
@@ -95,14 +95,14 @@ export async function activeRoomIdsOfCampus(campusId, roomIds, conn = db) {
   return rows.map((r) => Number(r.id));
 }
 
-// Active departments of the campus for the department choice: [{ id, name, isStockable }].
+// Active departments of the campus for the department choice: [{ id, name, isStore }].
 export async function listDepartments(campusId, conn = db) {
-  const [rows] = await conn.execute("SELECT id, name, is_stockable FROM departments WHERE campus_id = ? AND is_active = 1 ORDER BY name LIMIT 500", [campusId]);
-  return rows.map((r) => ({ id: Number(r.id), name: r.name, isStockable: Boolean(Number(r.is_stockable)) }));
+  const [rows] = await conn.execute("SELECT d.id, d.name, d.is_store FROM departments d JOIN organizations o ON o.id = d.organization_id WHERE o.campus_id = ? AND d.is_active = 1 ORDER BY d.name LIMIT 500", [campusId]);
+  return rows.map((r) => ({ id: Number(r.id), name: r.name, isStore: Boolean(Number(r.is_store)) }));
 }
 
 export async function getDepartmentOfCampus(campusId, departmentId, conn = db) {
-  const [rows] = await conn.execute("SELECT id FROM departments WHERE id = ? AND campus_id = ? AND is_active = 1 LIMIT 1", [departmentId, campusId]);
+  const [rows] = await conn.execute("SELECT d.id FROM departments d JOIN organizations o ON o.id = d.organization_id WHERE d.id = ? AND o.campus_id = ? AND d.is_active = 1 LIMIT 1", [departmentId, campusId]);
   return num(rows[0]?.id);
 }
 

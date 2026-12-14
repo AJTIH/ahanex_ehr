@@ -13,9 +13,7 @@ export async function saveDischargeBillAction(admissionId, data) {
       return await ipDischargeBillService.save(actor, admissionId, data);
     } finally {
       revalidatePath(paths.home);
-      revalidatePath("/ip/billing");
-      revalidatePath(`/ip/admissions/${admissionId}/bill`);
-      revalidatePath(`/ip/admissions/${admissionId}/discharge`);
+      revalidatePath("/ip/discharges");
     }
   });
 }

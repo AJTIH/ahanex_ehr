@@ -12,7 +12,8 @@ const MODE = { CASH: "Cash", UPI: "UPI", CARD: "Card" };
 //     campusName, title, number, date, backHref, backLabel,
 //     party: [[label, value], ...]                       who it is for
 //     lines: [{ name, detail, quantity, rate, amount, discount, net, discountReason }]     detail = a second small line (code, batch, expiry)
-//     totals: { gross, lineDiscount, billDiscount, billDiscountReason, total, paid, refunded, balance }
+//     totals: { gross, lineDiscount, billDiscount, billDiscountReason, cgst, sgst, total, paid, refunded, balance }
+//             optional (a pharmacy sale with returns): returned = credit given by sale returns, refunded = money already given back
 //     payments: [{ receiptNo, at, mode, reference, amount }]    refunds: [{ at, mode, reference, amount }]
 //     cancelled: null | { creditNoteNo, at, reason }
 //   }
@@ -58,8 +59,12 @@ export function CommercialDocument({ doc }) {
         <Row label="Subtotal" value={formatRupees(t.gross)} />
         {hasMoney(t.lineDiscount) && <Row label="Line discounts" value={`−${formatRupees(t.lineDiscount)}`} />}
         {hasMoney(t.billDiscount) && <Row label={`Discount${t.billDiscountReason ? ` (${t.billDiscountReason})` : ""}`} value={`−${formatRupees(t.billDiscount)}`} />}
+        {hasMoney(t.cgst) && <Row label="CGST" value={`+${formatRupees(t.cgst)}`} />}
+        {hasMoney(t.sgst) && <Row label="SGST" value={`+${formatRupees(t.sgst)}`} />}
         <Row label="Total" value={formatRupees(t.total)} strong />
+        {!doc.cancelled && hasMoney(t.returned) && <Row label="Returned (credit notes)" value={`−${formatRupees(t.returned)}`} />}
         <Row label="Paid" value={formatRupees(t.paid)} />
+        {!doc.cancelled && hasMoney(t.returned) && hasMoney(t.refunded) && <Row label="Refunded" value={formatRupees(t.refunded)} />}
         {!doc.cancelled && hasMoney(t.balance) && <Row label="Balance due" value={formatRupees(t.balance)} strong />}
       </dl>
 
@@ -81,6 +86,21 @@ export function CommercialDocument({ doc }) {
               ))}
             </tbody>
           </table>
+        </section>
+      )}
+
+      {!doc.cancelled && doc.refunds.length > 0 && (
+        <section className="flex flex-col gap-1">
+          <h2 className="text-sm font-semibold">Refunds given</h2>
+          <ul className="text-sm">
+            {doc.refunds.map((r, i) => (
+              <li key={i}>
+                Refunded {formatRupees(r.amount)} on {dateTime(r.at)} by {MODE[r.mode] ?? r.mode}
+                {r.reference ? ` · ${r.reference}` : ""}
+              </li>
+            ))}
+            {hasMoney(t.refundDue) && <li className="text-muted-foreground">Still due: {formatRupees(t.refundDue)}</li>}
+          </ul>
         </section>
       )}
 

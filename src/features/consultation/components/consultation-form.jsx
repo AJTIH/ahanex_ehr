@@ -1,25 +1,31 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
-import { CheckCheck, Plus, Save, Trash2 } from "lucide-react";
+import { Activity, BedDouble, CalendarClock, CheckCheck, ClipboardCheck, Copy, FlaskConical, History, Pill, Plus, Save, ShieldAlert, Stethoscope, Trash2 } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
+import { toast } from "sonner";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { SavingOverlay } from "@/components/common/saving-overlay";
 import { issuesToErrors } from "@/features/visit/components/consultation-payload";
 import { NOT_AVAILABLE_TEXT, NotAvailableTab } from "./consultation-tabs";
+import { CollapsibleSection } from "./collapsible-section";
+import { usePublishConsultationLive } from "./consultation-live";
 import { PrescriptionTable } from "./prescription-table";
 import { ProcedureRequests } from "./procedure-requests";
 import { AdmissionRequest } from "./admission-request";
-import { addAddendumAction, completeConsultationAction, saveConsultationDraftAction } from "../actions/consultation-actions";
+import { addAddendumAction, completeConsultationAction, historyEntryAction, saveConsultationDraftAction } from "../actions/consultation-actions";
+import { allergenWords, allergyMatches, liveFromForm } from "../rules/consultation-live";
 import { paths } from "../constants/consultation-constants";
 import { completeConsultationSchema, consultationSchema } from "../validations/consultation-validation";
 
@@ -71,16 +77,29 @@ export function toFormValues(c) {
 // Which section a field lives in, so a save with an error can scroll to it.
 const TAB_OF_FIELD = {
   bpSystolic: "notes", bpDiastolic: "notes", pulse: "notes", temperatureC: "notes", spo2: "notes", weightKg: "notes", heightCm: "notes",
-  chiefComplaint: "notes", clinicalNotes: "notes", diagnoses: "diagnosis", prescriptions: "prescription", procedures: "procedures", investigations: "investigations", admission: "admission", advice: "followup", followUpDate: "followup",
+  chiefComplaint: "notes", clinicalNotes: "notes", diagnoses: "diagnosis", prescriptions: "prescription", procedures: "investigations", investigations: "investigations", admission: "admission", advice: "followup", followUpDate: "followup",
 };
 const tabsWithErrors = (errors) => [...new Set(Object.keys(errors).map((k) => TAB_OF_FIELD[k]).filter(Boolean))];
+
+// A card title with its icon and, when the section holds something, a small count.
+function SectionTitle({ icon: Icon, children, status }) {
+  return (
+    <CardTitle className="flex items-center gap-2">
+      <Icon className="size-4 text-muted-foreground" aria-hidden="true" /> {children}
+      {status && <Badge variant="secondary" className="font-normal tabular-nums">{status}</Badge>}
+    </CardTitle>
+  );
+}
+
+const AUTOSAVE_MS = 60_000;
 
 const toPayload = (v) => ({ ...v, diagnoses: v.diagnoses.map((d) => d.text) });
 
 // The doctor's working screen: vitals, complaint, diagnoses, notes, prescription, advice and follow-up. "Save draft" keeps it open;
 // "Complete consultation" locks it (after a confirmation) and completes the visit. The server checks everything again.
 //   consultation: { id, ... } the saved record    items: [{ id, code, name, unit }]    visit: { id, visitNo, visitDate }
-export function ConsultationForm({ consultation, items, masters, procedureChoices, admissionDepartments = [], admissionRoomTypes = [], rights, visit, overview, history, assessment }) {
+//   drugAllergy: { words } the medicine allergy of the patient, to warn on a prescribed medicine    lastVisit: { visitId, visitDate } the last completed consultation, or null
+export function ConsultationForm({ consultation, items, masters, procedureChoices, admissionDepartments = [], admissionRoomTypes = [], rights, visit, history, assessment, drugAllergy = null, lastVisit = null }) {
   const online = useOnlineStatus();
   const router = useRouter();
   const mode = useRef("draft");
@@ -88,6 +107,10 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
   const [submitError, setSubmitError] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
+  const [autoSaved, setAutoSaved] = useState(false);
+  const [autoFailed, setAutoFailed] = useState(false);
+  const [copying, setCopying] = useState(null);
+  const publish = usePublishConsultationLive();
   // How many prescription lines / procedure requests are stored: those need the Edit right to change, lines added since need only Add.
   const [saved, setSaved] = useState({ rx: consultation.prescriptions.length, proc: consultation.procedures.length, inv: consultation.investigations.length, adm: Boolean(consultation.admission) });
 
@@ -111,6 +134,21 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
   const prescriptions = useFieldArray({ control, name: "prescriptions" });
   const procedures = useFieldArray({ control, name: "procedures" });
   const investigations = useFieldArray({ control, name: "investigations" });
+  const nameOfItem = useCallback((id) => items.find((i) => String(i.id) === String(id))?.name ?? "", [items]);
+  const watched = useWatch({ control });
+  const live = liveFromForm(watched?.diagnoses ? watched : getValues(), nameOfItem);
+  const liveJson = JSON.stringify(live);
+  useEffect(() => {
+    publish(JSON.parse(liveJson));
+  }, [liveJson, publish]);
+
+  // What is stored, as text, to tell whether anything changed since the last save (a manual one or the automatic one).
+  const lastSaved = useRef(JSON.stringify(toPayload(toFormValues(consultation))));
+  const busy = useRef(false);
+  useEffect(() => {
+    busy.current = pending || confirmOpen;
+  }, [pending, confirmOpen]);
+
   // A save that fails validation scrolls to the first section that holds an error.
   const showFirstError = (formErrors) => {
     const first = tabsWithErrors(formErrors)[0];
@@ -131,15 +169,85 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
     });
   }
 
-  const saveDraft = handleSubmit(
+  const saveDraft = () => handleSubmit(
     (values) =>
       run(async () => {
         const result = await unwrapAction(saveConsultationDraftAction(consultation.id, toPayload(values)));
+        lastSaved.current = JSON.stringify(toPayload(values));
+        setAutoSaved(false);
+        setAutoFailed(false);
         setSavedAt(new Date(result.savedAt));
         setSaved({ rx: values.prescriptions.length, proc: values.procedures.length, inv: values.investigations.length, adm: Boolean(values.admission) });
       }),
     showFirstError,
-  );
+  )();
+
+  // A minute after the last change the draft is saved by itself (only a draft that passes the draft check; the doctor sees "Autosaved at ..").
+  useEffect(() => {
+    const id = setInterval(async () => {
+      if (busy.current || (typeof navigator !== "undefined" && !navigator.onLine)) return;
+      const payload = toPayload(getValues());
+      const json = JSON.stringify(payload);
+      if (json === lastSaved.current || !consultationSchema.safeParse(payload).success) return;
+      busy.current = true;
+      try {
+        const result = await unwrapAction(saveConsultationDraftAction(consultation.id, payload));
+        lastSaved.current = json;
+        setSavedAt(new Date(result.savedAt));
+        setAutoSaved(true);
+        setAutoFailed(false);
+        setSaved({ rx: payload.prescriptions.length, proc: payload.procedures.length, inv: payload.investigations.length, adm: Boolean(payload.admission) });
+      } catch {
+        setAutoFailed(true);
+      } finally {
+        busy.current = false;
+      }
+    }, AUTOSAVE_MS);
+    return () => clearInterval(id);
+  }, [consultation.id, getValues]);
+
+  // Ctrl+S (or Cmd+S) saves the draft.
+  useEffect(() => {
+    function onKey(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (busy.current) return;
+        mode.current = "draft";
+        saveDraft();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  // "Same as last visit": adds the medicines or the requests of the patient's last completed consultation that are not on this one yet.
+  async function copyFromLast(kind) {
+    if (!lastVisit) return;
+    setCopying(kind);
+    try {
+      const { entry } = await unwrapAction(historyEntryAction(lastVisit.visitId));
+      const previous = toFormValues(entry.consultation);
+      if (kind === "rx") {
+        const have = getValues("prescriptions");
+        const fresh = previous.prescriptions.filter((p) => !have.some((h) => (p.itemId ? h.itemId === p.itemId : h.medicineName === p.medicineName)));
+        if (fresh.length) prescriptions.append(fresh);
+        toast.success(fresh.length ? `${fresh.length} medicine${fresh.length === 1 ? "" : "s"} copied from the visit of ${lastVisit.visitDate.split("-").reverse().join("/")}` : "Nothing new to copy: the medicines are already on this prescription.");
+      } else {
+        const have = getValues("investigations");
+        const fresh = [...previous.investigations, ...previous.procedures].filter((p) => !have.some((h) => h.procedureId === p.procedureId && h.schedule === p.schedule));
+        if (fresh.length) investigations.append(fresh);
+        toast.success(fresh.length ? `${fresh.length} request${fresh.length === 1 ? "" : "s"} copied from the visit of ${lastVisit.visitDate.split("-").reverse().join("/")}` : "Nothing new to copy: the requests are already here.");
+      }
+    } catch (error) {
+      notifyError("Couldn't copy from the last visit", error?.message);
+    } finally {
+      setCopying(null);
+    }
+  }
+
+  // A prescribed medicine whose name has a word of the patient's medicine allergy: a hint for the doctor, never a block.
+  const prescribed = useWatch({ control, name: "prescriptions" }) ?? [];
+  const matches = drugAllergy ? allergyMatches(prescribed.map((p) => p.medicineName || nameOfItem(p.itemId)).filter(Boolean), drugAllergy.words) : [];
 
   function startComplete() {
     mode.current = "complete";
@@ -178,15 +286,13 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
       <SavingOverlay show={pending} />
 
       <div className="flex flex-col gap-3">
-      <section id="sec-overview" className="scroll-mt-44">{overview}</section>
-      <section id="sec-history" className="scroll-mt-44">{history}</section>
-      <section id="sec-assessment" className="scroll-mt-44">{assessment}</section>
+      <section id="sec-history" className="scroll-mt-44"><CollapsibleSection icon={History} title="Assessment history" hint="Earlier readings of this patient">{history}</CollapsibleSection></section>
+      <section id="sec-assessment" className="scroll-mt-44"><CollapsibleSection icon={ClipboardCheck} title="Initial assessment" hint="By the nurse, for this visit">{assessment}</CollapsibleSection></section>
 
       <section id="sec-notes" className="scroll-mt-44 flex flex-col gap-3">
       <Card size="sm">
         <CardHeader className="border-b">
-          <CardTitle>Vitals</CardTitle>
-          <CardDescription>Leave a box empty when it was not measured.</CardDescription>
+          <SectionTitle icon={Activity} status={live.vitalsCount ? `${live.vitalsCount}/7` : null}>Vitals</SectionTitle>
         </CardHeader>
         {/* One row once the card is wide enough (container query, so the side column does not matter); wraps to 4 / 2 columns when narrow. */}
         <CardContent className="@container">
@@ -204,7 +310,7 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
 
       <Card size="sm">
         <CardHeader className="border-b">
-          <CardTitle>Complaint and examination</CardTitle>
+          <SectionTitle icon={Stethoscope}>Complaint and examination</SectionTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <Field className="gap-1" data-invalid={Boolean(errors.chiefComplaint)}>
@@ -224,7 +330,7 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
       <section id="sec-diagnosis" className="scroll-mt-44">
       <Card size="sm">
         <CardHeader className="border-b">
-          <CardTitle>Diagnosis</CardTitle>
+          <SectionTitle icon={Activity} status={live.diagnoses.length || null}>Diagnosis</SectionTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <div className="flex flex-col gap-2">
@@ -265,10 +371,23 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
       <section id="sec-prescription" className="scroll-mt-44">
       <Card size="sm">
         <CardHeader className="border-b">
-          <CardTitle>Prescription</CardTitle>
-          <CardDescription>Add each medicine; use the pencil to change a line and the bin to remove it.</CardDescription>
+          <SectionTitle icon={Pill} status={live.rxCount || null}>Prescription</SectionTitle>
+          {lastVisit && rights.prescription.add && (
+            <Button type="button" variant="outline" size="sm" className="ml-auto" disabled={copying !== null} onClick={() => copyFromLast("rx")}>
+              <Copy /> {copying === "rx" ? "Copying..." : "Same as last visit"}
+            </Button>
+          )}
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
+          {matches.length > 0 && (
+            <Alert variant="destructive">
+              <ShieldAlert />
+              <AlertTitle>Check the medicine allergy</AlertTitle>
+              <AlertDescription>
+                {matches.map((m) => `${m.medicine} (matches "${m.word}")`).join("; ")}. This patient has a medicine allergy on record. Check before prescribing.
+              </AlertDescription>
+            </Alert>
+          )}
           <PrescriptionTable fields={prescriptions.fields} append={prescriptions.append} update={prescriptions.update} remove={prescriptions.remove} errors={errors} items={items} masters={masters} can={rights.prescription} savedCount={saved.rx} />
         </CardContent>
       </Card>
@@ -279,25 +398,15 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
         <section id="sec-investigations" className="scroll-mt-44">
           <Card size="sm">
             <CardHeader className="border-b">
-              <CardTitle>Investigation requests</CardTitle>
-              <CardDescription>Lab, radiology and other tests. Tick a favourite, or request any investigation with when it is to be done. They go to procedure billing as pending requests.</CardDescription>
+              <SectionTitle icon={FlaskConical} status={live.requestCount || null}>Investigation and Diagnosis</SectionTitle>
+              {lastVisit && rights.investigation.add && (
+                <Button type="button" variant="outline" size="sm" className="ml-auto" disabled={copying !== null} onClick={() => copyFromLast("inv")}>
+                  <Copy /> {copying === "inv" ? "Copying..." : "Same as last visit"}
+                </Button>
+              )}
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               <ProcedureRequests kind="INVESTIGATION" fields={investigations.fields} append={investigations.append} update={investigations.update} remove={investigations.remove} errors={errors} choices={procedureChoices} can={rights.investigation} savedCount={saved.inv} />
-            </CardContent>
-          </Card>
-        </section>
-      )}
-
-      {rights.procedure.view && (
-        <section id="sec-procedures" className="scroll-mt-44">
-          <Card size="sm">
-            <CardHeader className="border-b">
-              <CardTitle>Procedure requests</CardTitle>
-              <CardDescription>Tick a favourite, or request any procedure with when it is to be done. They go to procedure billing as pending requests.</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-3">
-              <ProcedureRequests kind="PROCEDURE" fields={procedures.fields} append={procedures.append} update={procedures.update} remove={procedures.remove} errors={errors} choices={procedureChoices} can={rights.procedure} savedCount={saved.proc} />
             </CardContent>
           </Card>
         </section>
@@ -311,8 +420,7 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
         <section id="sec-admission" className="scroll-mt-44">
           <Card size="sm">
             <CardHeader className="border-b">
-              <CardTitle>IP admission request</CardTitle>
-              <CardDescription>Advise an admission from this consultation. It is saved with the consultation and sent to the IP admission desk when you complete it.</CardDescription>
+              <SectionTitle icon={BedDouble}>IP admission request</SectionTitle>
             </CardHeader>
             <CardContent>
               <AdmissionRequest control={control} register={register} setValue={setValue} errors={errors} departments={admissionDepartments} roomTypes={admissionRoomTypes} can={rights.admission} saved={saved.adm} firstDiagnosis={(getValues("diagnoses") ?? []).map((d) => d.text).find((t) => t?.trim()) ?? ""} />
@@ -324,7 +432,7 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
       <section id="sec-followup" className="scroll-mt-44">
       <Card size="sm">
         <CardHeader className="border-b">
-          <CardTitle>Advice and follow-up</CardTitle>
+          <SectionTitle icon={CalendarClock}>Advice and follow-up</SectionTitle>
         </CardHeader>
         <CardContent className="grid gap-x-4 gap-y-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
           <Field className="gap-1" data-invalid={Boolean(errors.advice)}>
@@ -363,7 +471,8 @@ export function ConsultationForm({ consultation, items, masters, procedureChoice
           <Save /> Save draft
         </Button>
         <span role="status" className="text-sm text-muted-foreground sm:ml-auto">
-          {savedAt ? `Draft saved at ${savedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}` : "Not saved yet"}
+          {autoFailed && <span className="mr-2 text-destructive">Autosave failed. Press Ctrl+S.</span>}
+          {savedAt ? `${autoSaved ? "Autosaved" : "Draft saved"} at ${savedAt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}` : "Not saved yet · Ctrl+S saves"}
         </span>
       </div>
 

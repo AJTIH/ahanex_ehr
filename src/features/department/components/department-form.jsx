@@ -50,6 +50,7 @@ export function DepartmentForm({ department, options, readOnly = false }) {
 
   const {
     register,
+    setValue,
     handleSubmit,
     control,
     formState: { errors },
@@ -60,7 +61,8 @@ export function DepartmentForm({ department, options, readOnly = false }) {
       name: department?.name ?? "",
       description: department?.description ?? "",
       costCentre: department?.cost_centre ?? "",
-      isStockable: department ? Boolean(Number(department.is_stockable)) : false,
+      isStore: department ? Boolean(Number(department.is_store)) : false,
+      isPharmacy: department ? Boolean(Number(department.is_pharmacy)) : false,
       parentDepartmentId: department?.parent_department_id == null ? null : Number(department.parent_department_id),
       headUserId: department?.head_user_id == null ? null : Number(department.head_user_id),
       isActive: department ? Boolean(Number(department.is_active)) : true,
@@ -69,6 +71,7 @@ export function DepartmentForm({ department, options, readOnly = false }) {
 
   const typedName = useWatch({ control, name: "name" });
   const organizationId = useWatch({ control, name: "organizationId" });
+  const isPharmacy = useWatch({ control, name: "isPharmacy" });
 
   const excluded = useMemo(
     () => (isEdit ? new Set([Number(department.id), ...descendantsOf(department.id, options.departments)]) : new Set()),
@@ -86,7 +89,8 @@ export function DepartmentForm({ department, options, readOnly = false }) {
           name: data.name,
           description: data.description ?? "",
           costCentre: data.costCentre ?? "",
-          isStockable: Boolean(data.isStockable),
+          isStore: Boolean(data.isStore) || Boolean(data.isPharmacy),
+          isPharmacy: Boolean(data.isPharmacy),
           parentDepartmentId: data.parentDepartmentId ?? null,
           headUserId: data.headUserId ?? null,
         };
@@ -219,14 +223,36 @@ export function DepartmentForm({ department, options, readOnly = false }) {
           </Field>
           <Controller
             control={control}
-            name="isStockable"
+            name="isStore"
+            render={({ field }) => (
+              <Field className="gap-1 self-end" data-disabled={readOnly}>
+                <Field orientation="horizontal" data-disabled={readOnly || isPharmacy}>
+                  <Checkbox id="isStore" checked={Boolean(field.value) || Boolean(isPharmacy)} onCheckedChange={(checked) => field.onChange(checked === true)} disabled={readOnly || Boolean(isPharmacy)} />
+                  <FieldLabel htmlFor="isStore" className="text-xs font-normal">Store</FieldLabel>
+                </Field>
+                <FieldDescription className="text-xs">Holds its own stock. A pharmacy is always a store.</FieldDescription>
+              </Field>
+            )}
+          />
+          <Controller
+            control={control}
+            name="isPharmacy"
             render={({ field }) => (
               <Field className="gap-1 self-end" data-disabled={readOnly}>
                 <Field orientation="horizontal" data-disabled={readOnly}>
-                  <Checkbox id="isStockable" checked={Boolean(field.value)} onCheckedChange={(checked) => field.onChange(checked === true)} disabled={readOnly} />
-                  <FieldLabel htmlFor="isStockable" className="text-xs font-normal">Stockable</FieldLabel>
+                  <Checkbox
+                    id="isPharmacy"
+                    checked={Boolean(field.value)}
+                    onCheckedChange={(checked) => {
+                      field.onChange(checked === true);
+                      if (checked === true) setValue("isStore", true, { shouldDirty: true });
+                    }}
+                    disabled={readOnly}
+                  />
+                  <FieldLabel htmlFor="isPharmacy" className="text-xs font-normal">Pharmacy</FieldLabel>
                 </Field>
-                <FieldDescription className="text-xs">Keeps its own stock, separate from the central store. Stock reaches it by issuing from the central store.</FieldDescription>
+                <FieldDescription className="text-xs">Dispenses medicines. Ticking it also makes the department a store.</FieldDescription>
+                <FieldError className="text-xs" errors={[errors.isPharmacy]} />
               </Field>
             )}
           />

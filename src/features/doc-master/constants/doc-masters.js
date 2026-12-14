@@ -1,6 +1,6 @@
 // The three short classification lists of the Doc module. They have the same shape (code, name, one optional yes/no
 // switch, active), so one set of files serves all three; this file is the only place that tells them apart.
-// The key is the URL segment: /doc/masters/<key>. `table` and `flag.column` are fixed here and never come from a request.
+// The key is the URL segment: /settings/doc/<key>. `table` and `flag.column` are fixed here and never come from a request.
 export const DOC_MASTERS = {
   "legal-entities": {
     key: "legal-entities",
@@ -72,4 +72,4 @@ export function getDocMaster(key) {
   return Object.hasOwn(DOC_MASTERS, key) ? DOC_MASTERS[key] : null;
 }
 
-export const docMasterPath = (master) => `/doc/masters/${master.key}`;
+export const docMasterPath = (master) => `/settings/doc/${master.key}`;

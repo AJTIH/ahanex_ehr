@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { TX, fakeWithTransaction, makeActor } from "../../../../test-support/actors.js";
+import { TX, fakeWithTransaction, grantAlso, makeActor } from "../../../../test-support/actors.js";
 import { authorizationCases } from "../../../../test-support/authorization-cases.js";
 import { orderSchema, resultSchema } from "../validations/investigation-validation.js";
 
+vi.mock("@/features/ip-discharge-entry/repositories/ipDischargeEntryRepository", () => ({ getLive: vi.fn(async () => null) }));
 vi.mock("@/lib/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
 vi.mock("@/lib/auth/request-context", () => ({ getRequestContext: vi.fn(async () => ({ ip: "10.0.0.2" })) }));
 vi.mock("@/lib/db/transaction", () => ({ withTransaction: vi.fn(fakeWithTransaction) }));
 vi.mock("@/services/auditService", () => ({ auditService: { record: vi.fn(), recordSafe: vi.fn() } }));
+vi.mock("@/features/ip-service/repositories/ipServiceRepository", () => ({ findStandingByNumber: vi.fn(), getAdmissionCard: vi.fn() }));
 vi.mock("@/features/doctor/repositories/doctorRepository", () => ({ findByUserId: vi.fn() }));
 vi.mock("@/features/procedure/repositories/procedureRepository", () => ({ getProceduresForBill: vi.fn(), listProcedures: vi.fn() }));
 vi.mock("@/features/ip-investigation/repositories/ipInvestigationRepository", () => ({
@@ -120,5 +122,27 @@ describe("validation", () => {
     expect(orderSchema.parse({ admissionId: "70", procedureIds: ["4"], priority: "URGENT", clinicalNotes: "" })).toMatchObject({ procedureIds: [4], clinicalNotes: null });
     expect(resultSchema.safeParse({ resultText: " ", flag: "NORMAL" }).success).toBe(false);
     expect(resultSchema.safeParse({ resultText: "ok", flag: "MAYBE" }).success).toBe(false);
+  });
+});
+
+authorizationCases({ name: "ipInvestigationService.bill", right: "IP.INVEST.ORDER.ADD", call: (a) => ipInvestigationService.bill(grantAlso(a, ["IP.INVEST.COLLECT.ADD"]), { admissionId: 70, procedureIds: [4] }), untouched: () => expect(repo.insertOrder).not.toHaveBeenCalled() });
+
+describe("direct billing", () => {
+  it("saves and charges each test at the master's rate in one transaction", async () => {
+    await expect(ipInvestigationService.bill(user, { admissionId: 70, procedureIds: [4] })).resolves.toEqual({ ids: [30] });
+    expect(repo.markCollected).toHaveBeenCalledWith(30, { userId: user.id, sampleNote: null, rate: "350.00" }, TX);
+    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ eventType: "IP_INVESTIGATION_BILLED" }), TX);
+  });
+
+  it("needs the right to mark a test done as well", async () => {
+    const orderer = makeActor({ permissions: ["IP.INVEST.VIEW", "IP.INVEST.ORDER.ADD"] });
+    await expect(ipInvestigationService.bill(orderer, { admissionId: 70, procedureIds: [4] })).rejects.toThrow();
+    expect(repo.insertOrder).not.toHaveBeenCalled();
+  });
+
+  it("totals only what is charged", async () => {
+    repo.listForAdmission.mockResolvedValue([{ id: 1, status: "COLLECTED", rate: "300.00" }, { id: 2, status: "CANCELLED", rate: "200.00" }, { id: 3, status: "ORDERED", rate: null }]);
+    procedures.listProcedures.mockResolvedValue([]);
+    await expect(ipInvestigationService.billing(user, 70)).resolves.toMatchObject({ total: "300.00", rights: { add: true, cancel: true } });
   });
 });

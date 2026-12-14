@@ -44,7 +44,7 @@ export function StationMaster({ stations, departments, freeRooms, rights }) {
               <TableCell className="font-mono">{s.code}</TableCell>
               <TableCell>{s.name}</TableCell>
               <TableCell>
-                {s.departmentName} {s.isStockable && <Badge variant="outline">Stockable</Badge>}
+                {s.departmentName} {s.isStore && <Badge variant="outline">Store</Badge>}
               </TableCell>
               <TableCell title={s.rooms.map((r) => `${r.floorName} / ${r.roomName}`).join(", ")}>{s.rooms.length}</TableCell>
               <TableCell>{s.isActive ? "In use" : <Badge variant="outline">Not in use</Badge>}</TableCell>

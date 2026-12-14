@@ -51,6 +51,38 @@ export const NUMBERING_SERIES = {
     width: 7,
     live: true,
   },
+  PURCHASE_ORDER: {
+    documentType: "PURCHASE_ORDER",
+    title: "Purchase order number",
+    description: "The number of each purchase order to a supplier, issued when the order is created (a draft already has one).",
+    defaultPrefix: "PO",
+    width: 7,
+    live: true,
+  },
+  DEBIT_NOTE: {
+    documentType: "DEBIT_NOTE",
+    title: "Debit note number",
+    description: "The number of each purchase return (the debit note for stock sent back to a supplier).",
+    defaultPrefix: "DN",
+    width: 7,
+    live: true,
+  },
+  STOCK_TRANSFER: {
+    documentType: "STOCK_TRANSFER",
+    title: "Stock transfer number",
+    description: "The number of each transfer of stock from one store to another.",
+    defaultPrefix: "ST",
+    width: 7,
+    live: true,
+  },
+  SALE_CREDIT_NOTE: {
+    documentType: "SALE_CREDIT_NOTE",
+    title: "Sale credit note number",
+    description: "The number of each pharmacy sale return (the credit note for medicines a customer brings back).",
+    defaultPrefix: "CN",
+    width: 7,
+    live: true,
+  },
   PHARMACY_SALE: {
     documentType: "PHARMACY_SALE",
     title: "Pharmacy sale number",
@@ -110,4 +142,4 @@ export function formatNumber(series, prefix, number) {
   return `${prefix}${String(number).padStart(series.width, "0")}`;
 }
 
-export const numberingPath = "/clinic/masters/numbering";
+export const numberingPath = "/settings/clinic/numbering";

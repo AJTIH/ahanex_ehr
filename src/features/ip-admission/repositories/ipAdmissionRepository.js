@@ -120,10 +120,20 @@ export async function markCancelled(id, { userId, reason }, conn = db) {
 }
 
 // Sets an admission that stands to DISCHARGED. False = it was not standing any more.
-export async function markDischarged(id, { userId, type }, conn = db) {
+// `at` is the discharge date and time typed at the entry (a Date); without it, now.
+export async function markDischarged(id, { userId, type, at = null }, conn = db) {
   const [result] = await conn.execute(
-    "UPDATE ip_admissions SET status = 'DISCHARGED', discharged_at = UTC_TIMESTAMP(3), discharged_by = ?, discharge_type = ?, updated_by = ? WHERE id = ? AND status = 'ADMITTED'",
-    [userId, type, userId, id],
+    "UPDATE ip_admissions SET status = 'DISCHARGED', discharged_at = COALESCE(?, UTC_TIMESTAMP(3)), discharged_by = ?, discharge_type = ?, updated_by = ? WHERE id = ? AND status = 'ADMITTED'",
+    [at, userId, type, userId, id],
+  );
+  return result.affectedRows === 1;
+}
+
+// A discharge entry made by mistake is reversed: the admission stands again.
+export async function reopenDischarged(id, { userId }, conn = db) {
+  const [result] = await conn.execute(
+    "UPDATE ip_admissions SET status = 'ADMITTED', discharged_at = NULL, discharged_by = NULL, discharge_type = NULL, updated_by = ? WHERE id = ? AND status = 'DISCHARGED'",
+    [userId, id],
   );
   return result.affectedRows === 1;
 }

@@ -87,6 +87,16 @@ export function ClinicMastersTable({ masterKey, items, canManage }) {
           },
         ]
       : []),
+    ...(master.choice
+      ? [
+          {
+            accessorKey: "choice",
+            header: master.choice.header,
+            meta: { hideBelow: "sm" },
+            cell: ({ getValue }) => <span className="font-medium">{master.choice.options.find((o) => o.value === getValue())?.label ?? "—"}</span>,
+          },
+        ]
+      : []),
     ...(master.flag
       ? [
           {

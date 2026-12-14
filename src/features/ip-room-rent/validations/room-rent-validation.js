@@ -48,6 +48,11 @@ export const addonSchema = z.object({
 
 export const cancelChargeSchema = z.object({ reason });
 
+export const editRateSchema = z.object({
+  rate: z.string({ error: "Enter the rate." }).trim().regex(/^\d{1,8}(\.\d{1,2})?$/, "Enter the rate, above 0.").refine((v) => Number(v) > 0, "Enter the rate, above 0."),
+  reason,
+});
+
 export const discountSchema = z
   .object({
     type: z.enum(["PERCENT", "AMOUNT"], { error: "Choose percent or amount." }),

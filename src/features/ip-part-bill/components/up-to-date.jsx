@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 // The "Up to" date of the part bill: the bill counts everything through the end of that day. Changing it reloads the screen (?upTo=). `min` is the admission day,
@@ -19,10 +19,10 @@ export function UpToDate({ patientNumber, value, min, max }) {
   }
 
   return (
-    <Field className="w-52 gap-1">
-      <FieldLabel htmlFor="partBillUpTo" className="text-xs">Up to (date)</FieldLabel>
-      <Input id="partBillUpTo" type="date" min={min} max={max} value={date} onChange={(e) => change(e.target.value)} />
-      <FieldDescription className="text-xs">Counts everything through the end of this day.</FieldDescription>
+    <Field className="w-44 gap-1">
+      <FieldLabel htmlFor="partBillUpTo" className="text-xs">Charges up to</FieldLabel>
+      <Input id="partBillUpTo" type="date" min={min} max={max} value={date} aria-describedby="partBillUpToHelp" onChange={(e) => change(e.target.value)} />
+      <span id="partBillUpToHelp" className="sr-only">Counts everything through the end of this day.</span>
     </Field>
   );
 }

@@ -47,12 +47,13 @@ describe("organizationRepository on MySQL", () => {
     expect(counts.designations).toBeGreaterThanOrEqual(0);
   });
 
-  it("reads the campus and updates its name and time zone, then restores them", async () => {
+  it("reads the campus and updates its name, time zone, GSTIN and state code (migration 0148), then restores them", async () => {
     const before = await organizationRepository.getCampus(CAMPUS);
     expect(before).toMatchObject({ timezone: expect.any(String) });
-    await organizationRepository.updateCampus(CAMPUS, { name: "Temp Campus", timezone: "Asia/Dubai", updatedBy: null });
-    expect(await organizationRepository.getCampus(CAMPUS)).toMatchObject({ name: "Temp Campus", timezone: "Asia/Dubai" });
-    await organizationRepository.updateCampus(CAMPUS, { name: before.name, timezone: before.timezone, updatedBy: null });
+    await organizationRepository.updateCampus(CAMPUS, { name: "Temp Campus", timezone: "Asia/Dubai", gstin: "32AABCU9603R1ZM", stateCode: "32", updatedBy: null });
+    expect(await organizationRepository.getCampus(CAMPUS)).toMatchObject({ name: "Temp Campus", timezone: "Asia/Dubai", gstin: "32AABCU9603R1ZM", state_code: "32" });
+    await organizationRepository.updateCampus(CAMPUS, { name: before.name, timezone: before.timezone, gstin: before.gstin, stateCode: before.state_code, updatedBy: null });
+    expect(await organizationRepository.getCampus(CAMPUS)).toMatchObject({ name: before.name, gstin: before.gstin, state_code: before.state_code });
   });
 
   it("migration 0025 gave the Viewer Access + View and the administrators all three", async () => {

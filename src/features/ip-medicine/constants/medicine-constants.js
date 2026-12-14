@@ -22,4 +22,4 @@ export const MAX_DURATION_DAYS = 31;
 
 const labelsOf = (list) => Object.fromEntries(list.map((x) => [x.value, x.label]));
 export const LABELS = { route: labelsOf(ROUTES), timing: labelsOf(TIMINGS), dose: { ...labelsOf(DOSE_STATUSES), PENDING: "Due", CANCELLED: "Cancelled" } };
-export const paths = { home: "/ip/medicines", admission: (id) => `/ip/admissions/${id}/medicines` };
+export const paths = { home: "/ip/medicines" };

@@ -38,7 +38,7 @@ function LineRows({ lines, rights, onDiscount, onCancelLine }) {
                 <Percent />
               </Button>
             )}
-            {rights.cancel && (
+            {rights.cancel && !e.surgeryId && (
               <Button type="button" variant="ghost" size="icon-sm" className="text-destructive hover:text-destructive" aria-label="Cancel this line" title="Cancel this line" onClick={() => onCancelLine(e)}>
                 <X />
               </Button>
@@ -67,7 +67,8 @@ const HEAD = (
 
 // The services given to the admission: the numbered service entries (newest first, each opening to its lines, with the slip) and the lines saved before numbering.
 //   batches, earlierLines, totals: forAdmission()   rights: { discount, cancel, print }
-export function PreviousEntries({ batches, earlierLines, totals, rights, onDiscount, onCancelLine }) {
+// totalOnTop shows the total in the card header instead of under the list; `action` sits beside it.
+export function PreviousEntries({ batches, earlierLines, totals, rights, onDiscount, onCancelLine, totalOnTop = false, action = null }) {
   const [open, setOpen] = useState(() => new Set(batches.slice(0, 1).map((b) => b.id)));
   const toggle = (id) =>
     setOpen((cur) => {
@@ -80,8 +81,19 @@ export function PreviousEntries({ batches, earlierLines, totals, rights, onDisco
 
   return (
     <Card size="sm">
-      <CardHeader className="border-b">
+      <CardHeader className="flex flex-wrap items-center gap-3 border-b">
         <CardTitle>Services given</CardTitle>
+        {(totalOnTop || action) && (
+          <div className="ml-auto flex flex-wrap items-center gap-3">
+            {totalOnTop && (
+              <p className="flex items-baseline gap-2">
+                <span className="text-xs text-muted-foreground">Total amount{Number(totals.discount) > 0 ? ` (after ${formatRupees(totals.discount)} discount)` : ""}</span>
+                <span className="text-lg font-semibold text-primary tabular-nums">{formatRupees(totals.net)}</span>
+              </p>
+            )}
+            {action}
+          </div>
+        )}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {empty && <p className="py-6 text-center text-sm text-muted-foreground">No service entered yet.</p>}
@@ -130,7 +142,7 @@ export function PreviousEntries({ batches, earlierLines, totals, rights, onDisco
             </Table>
           </>
         )}
-        {!empty && (
+        {!empty && !totalOnTop && (
           <Table>
             <TableFooter>
               <TableRow>

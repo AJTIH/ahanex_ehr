@@ -1,23 +1,22 @@
 import { forbidden } from "next/navigation";
 import { holdsAnywhere, requirePagePermission, requireUser } from "@/lib/auth";
+import { PatientDesk } from "@/features/ip-service/components/patient-desk";
 import { ipInvestigationService } from "@/features/ip-investigation/services/ipInvestigationService";
-import { InvestigationOverview } from "../components/investigation-overview";
+import { InvestigationBilling } from "../components/investigation-billing";
 
-export const metadata = { title: "Investigations — Ahanex" };
+export const metadata = { title: "Investigation billing — Ahanex" };
 
-// The investigation desk: the tests waiting to be collected, resulted, approved and reviewed.
-export default async function InvestigationsPage() {
+const first = (v) => (Array.isArray(v) ? v[0] : v);
+
+export default async function InvestigationBillingPage({ searchParams }) {
+  const number = String(first((await searchParams).patient) ?? "").trim();
   const actor = await requireUser();
   await requirePagePermission(actor, "IP.INVEST.ACCESS"); // this page
   if (!holdsAnywhere(actor, "IP.INVEST.VIEW")) forbidden();
-  const data = await ipInvestigationService.overview(actor);
+  const result = number ? await ipInvestigationService.billingByNumber(actor, number) : null;
   return (
-    <div className="flex flex-col gap-3">
-      <header className="flex flex-col gap-0.5">
-        <h1 className="font-heading text-2xl font-bold tracking-tight">Investigations</h1>
-        <p className="text-sm text-muted-foreground">Laboratory, radiology and other tests of admitted patients: ordered by the doctor, collected or done (this is when it is charged), resulted, approved and reviewed.</p>
-      </header>
-      <InvestigationOverview {...data} />
-    </div>
+    <PatientDesk title="Investigation billing" description="Laboratory and radiology tests of admitted patients. Enter the patient number; each test is charged to the admission as it is saved." number={number} result={result}>
+      {result?.found && <InvestigationBilling key={result.data.admission.id} data={result.data} />}
+    </PatientDesk>
   );
 }

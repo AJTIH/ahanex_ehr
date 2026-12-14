@@ -19,6 +19,7 @@ vi.mock("@/features/department/repositories/departmentRepository", () => ({
   listOrganizations: vi.fn(),
   getUser: vi.fn(),
   listHeadCandidates: vi.fn(),
+  isInStoreMap: vi.fn(async () => false),
 }));
 
 const repo = await import("@/features/department/repositories/departmentRepository");
@@ -165,21 +166,63 @@ describe("departmentService.create", () => {
   });
 });
 
-describe("stockable departments", () => {
-  it("saves the Stockable switch and audits it", async () => {
-    await departmentService.update(manager, 30, { ...validUpdate, isStockable: true });
-    expect(repo.updateDepartment).toHaveBeenCalledWith(30, expect.objectContaining({ isStockable: true }), TX);
-    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ newValues: expect.objectContaining({ isStockable: true }) }), TX);
+describe("store and pharmacy departments", () => {
+  it("saves the Store and Pharmacy switches and audits them", async () => {
+    await departmentService.update(manager, 30, { ...validUpdate, isStore: true, isPharmacy: true });
+    expect(repo.updateDepartment).toHaveBeenCalledWith(30, expect.objectContaining({ isStore: true, isPharmacy: true }), TX);
+    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ newValues: expect.objectContaining({ isStore: true, isPharmacy: true }) }), TX);
   });
 
-  it("will not switch Stockable off, or deactivate, a department that holds stock", async () => {
+  it("will not switch Store off, or deactivate, a department that holds stock", async () => {
     const { stockService } = await import("@/features/inventory/services/stockService");
-    repo.getDepartment.mockResolvedValue(dept({ is_stockable: 1 }));
+    repo.getDepartment.mockResolvedValue(dept({ is_store: 1 }));
     stockService.departmentHoldsStock.mockResolvedValueOnce(true);
-    await expect(departmentService.update(manager, 30, { ...validUpdate, isStockable: false })).rejects.toMatchObject({ status: 409, message: expect.stringMatching(/still holds stock/) });
+    await expect(departmentService.update(manager, 30, { ...validUpdate, isStore: false })).rejects.toMatchObject({ status: 409, message: expect.stringMatching(/still holds stock/) });
     stockService.departmentHoldsStock.mockResolvedValueOnce(true);
-    await expect(departmentService.update(manager, 30, { ...validUpdate, isStockable: true, isActive: false })).rejects.toMatchObject({ status: 409 });
+    await expect(departmentService.update(manager, 30, { ...validUpdate, isStore: true, isActive: false })).rejects.toMatchObject({ status: 409 });
     expect(repo.updateDepartment).not.toHaveBeenCalled();
+  });
+
+  it("will not switch Store or Pharmacy off while the department is in the store map", async () => {
+    repo.getDepartment.mockResolvedValue(dept({ is_store: 1, is_pharmacy: 1 }));
+    repo.isInStoreMap.mockResolvedValue(true);
+    await expect(departmentService.update(manager, 30, { ...validUpdate, isStore: false })).rejects.toMatchObject({ status: 409, message: expect.stringMatching(/store map/) });
+    await expect(departmentService.update(manager, 30, { ...validUpdate, isStore: true, isPharmacy: false })).rejects.toMatchObject({ status: 409, message: expect.stringMatching(/store map/) });
+    expect(repo.updateDepartment).not.toHaveBeenCalled();
+    repo.isInStoreMap.mockResolvedValue(false);
+  });
+
+  it("will not deactivate a department that is in the store map, even with no stock (409)", async () => {
+    repo.getDepartment.mockResolvedValue(dept({ is_store: 1 }));
+    repo.isInStoreMap.mockResolvedValue(true);
+    await expect(departmentService.update(manager, 30, { ...validUpdate, isStore: true, isActive: false })).rejects.toMatchObject({
+      status: 409,
+      message: "This department is in the store map. Remove it from the store map before deactivating it.",
+    });
+    expect(repo.isInStoreMap).toHaveBeenCalledWith(30);
+    expect(repo.updateDepartment).not.toHaveBeenCalled();
+    expect(auditService.record).not.toHaveBeenCalled();
+    repo.isInStoreMap.mockResolvedValue(false);
+  });
+
+  it("still deactivates a store that is not in the store map and holds no stock", async () => {
+    repo.getDepartment.mockResolvedValue(dept({ is_store: 1 }));
+    await departmentService.update(manager, 30, { ...validUpdate, isStore: true, isActive: false });
+    expect(repo.updateDepartment).toHaveBeenCalledWith(30, expect.objectContaining({ isStore: true, isActive: false }), TX);
+    expect(auditService.record).toHaveBeenCalledWith(expect.objectContaining({ summary: "Department HR deactivated" }), TX);
+  });
+
+  it("lets a store that is not in the map be switched off", async () => {
+    repo.getDepartment.mockResolvedValue(dept({ is_store: 1 }));
+    await departmentService.update(manager, 30, { ...validUpdate, isStore: false });
+    expect(repo.updateDepartment).toHaveBeenCalled();
+  });
+
+  it("rejects a pharmacy that is not a store", async () => {
+    await expect(departmentService.update(manager, 30, { ...validUpdate, isPharmacy: true, isStore: false })).rejects.toThrow();
+    await expect(departmentService.create(manager, { ...validCreate, isPharmacy: true, isStore: false })).rejects.toThrow();
+    expect(repo.updateDepartment).not.toHaveBeenCalled();
+    expect(repo.insertDepartment).not.toHaveBeenCalled();
   });
 });
 

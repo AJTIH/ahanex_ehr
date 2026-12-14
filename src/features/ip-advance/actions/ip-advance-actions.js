@@ -8,7 +8,6 @@ import { ipAdvanceService } from "@/features/ip-advance/services/ipAdvanceServic
 
 const refresh = () => {
   revalidatePath("/ip/advances");
-  revalidatePath("/ip/billing");
 };
 
 export async function takeAdvanceAction(admissionId, data) {

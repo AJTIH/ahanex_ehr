@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cancelBreaksLedger, computeAccount, fromPaise, toPaise } from "../rules/bill-account-rules.js";
-import { authSchema, discountSchema, receiptSchema, refundSchema } from "../validations/ip-bill-validation.js";
+import { discountSchema, paymentSchema } from "../validations/ip-bill-validation.js";
 
 const cats = [{ category: "Room rent", gross: "3000.00", discount: "200.00", net: "2800.00" }, { category: "Pharmacy", gross: "500.00", discount: "0.00", net: "500.00" }];
 const e = (id, entryType, amount, status = "ACTIVE") => ({ id, entryType, amount, status });
@@ -46,20 +46,14 @@ describe("cancelBreaksLedger", () => {
 });
 
 describe("validation", () => {
-  it("a receipt needs an amount and, for UPI or card, a transaction number", () => {
-    expect(receiptSchema.safeParse({ type: "ADVANCE", amount: "500", mode: "CASH" }).success).toBe(true);
-    expect(receiptSchema.safeParse({ type: "ADVANCE", amount: "500", mode: "UPI" }).success).toBe(false);
-    expect(receiptSchema.safeParse({ type: "ADVANCE", amount: "0", mode: "CASH" }).success).toBe(false);
-    expect(receiptSchema.safeParse({ type: "REFUND", amount: "5", mode: "CASH" }).success).toBe(false);
+  it("a payment needs an amount and, for UPI or card, a transaction number", () => {
+    expect(paymentSchema.safeParse({ amount: "500", mode: "CASH" }).success).toBe(true);
+    expect(paymentSchema.safeParse({ amount: "500", mode: "UPI" }).success).toBe(false);
+    expect(paymentSchema.safeParse({ amount: "0", mode: "CASH" }).success).toBe(false);
   });
-  it("a refund and a discount need a reason", () => {
-    expect(refundSchema.safeParse({ source: "DEPOSIT", amount: "50", mode: "CASH", reason: "" }).success).toBe(false);
+  it("a discount needs a reason", () => {
     expect(discountSchema.safeParse({ amount: "50", reason: "Staff" }).success).toBe(true);
     expect(discountSchema.safeParse({ amount: "50", reason: "" }).success).toBe(false);
-  });
-  it("an authorization needs the insurer and the policy; the approved amount may be blank", () => {
-    expect(authSchema.parse({ insurer: "Star", policyNo: "P1", approvedAmount: "", status: "PENDING" }).approvedAmount).toBeNull();
-    expect(authSchema.safeParse({ insurer: "", policyNo: "P1", status: "PENDING" }).success).toBe(false);
   });
 });
 

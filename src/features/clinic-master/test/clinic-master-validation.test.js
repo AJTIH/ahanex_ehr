@@ -83,8 +83,8 @@ describe("CLINIC_MASTERS (the one place that tells the two lists apart)", () => 
 
   it("has no yes/no switch on any list except the Procedure groups (investigation group)", () => {
     for (const m of Object.values(CLINIC_MASTERS)) {
-      if (m.key === "procedure-groups") expect(m.flag).toMatchObject({ column: "is_investigation" });
-      else expect(m.flag, m.key).toBeNull();
+      if (m.key === "procedure-groups") expect(m.choice).toMatchObject({ column: "group_type", syncColumn: "is_investigation" });
+      expect(m.flag, m.key).toBeNull();
     }
   });
 
@@ -94,6 +94,6 @@ describe("CLINIC_MASTERS (the one place that tells the two lists apart)", () => 
   });
 
   it("builds the list URL from the key", () => {
-    expect(clinicMasterPath(CLINIC_MASTERS["patient-categories"])).toBe("/clinic/masters/patient-categories");
+    expect(clinicMasterPath(CLINIC_MASTERS["patient-categories"])).toBe("/settings/clinic/patient-categories");
   });
 });

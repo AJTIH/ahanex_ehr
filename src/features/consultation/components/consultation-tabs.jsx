@@ -1,39 +1,20 @@
-import { Activity, BedDouble, CalendarClock, ClipboardCheck, FlaskConical, Forward, History, LayoutDashboard, Pill, Scissors, Stethoscope } from "lucide-react";
+import { Activity, BedDouble, CalendarClock, ClipboardCheck, FlaskConical, Forward, History, Pill, Stethoscope } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
-// The ten tabs of the consultation screen, in order. `ready: false` = the module behind the tab is not built yet.
+// The sections of the consultation screen, in order. `ready: false` = the module behind the section is not built yet. `right`: the section is left out
+// without that view right. `count`: the number of the live summary shown beside it in the menu.
 export const CONSULTATION_TABS = [
-  { value: "overview", label: "Overview", icon: LayoutDashboard },
   { value: "history", label: "History", icon: History },
   { value: "assessment", label: "Assessment", icon: ClipboardCheck },
-  { value: "notes", label: "Clinical Notes", icon: Stethoscope },
-  { value: "diagnosis", label: "Diagnosis", icon: Activity },
-  { value: "prescription", label: "Prescription", icon: Pill },
-  { value: "investigations", label: "Investigations", icon: FlaskConical },
-  { value: "procedures", label: "Procedures", icon: Scissors },
+  { value: "notes", label: "Clinical Notes", icon: Stethoscope, count: (l) => l.vitalsCount || null },
+  { value: "diagnosis", label: "Diagnosis", icon: Activity, count: (l) => l.diagnoses.length || null },
+  { value: "prescription", label: "Prescription", icon: Pill, right: "prescription", count: (l) => l.rxCount || null },
+  { value: "investigations", label: "Investigation & Diagnosis", icon: FlaskConical, right: "investigation", count: (l) => l.requestCount || null },
   { value: "referral", label: "Referral", icon: Forward, ready: false },
-  { value: "admission", label: "Admission", icon: BedDouble },
-  { value: "followup", label: "Follow-up", icon: CalendarClock },
+  { value: "admission", label: "Admission", icon: BedDouble, right: "admission", count: (l) => (l.hasAdmission ? "1" : null) },
+  { value: "followup", label: "Follow-up", icon: CalendarClock, count: (l) => (l.followUpDate ? "1" : null) },
 ];
-
-// The menu: one link per section; the page is one long scroll and the link jumps to its section (the sections are `<section id="sec-...">`).
-export function ConsultationSectionNav() {
-  return (
-    <nav aria-label="Consultation sections" className="no-scrollbar flex gap-0.5 overflow-x-auto rounded-lg border bg-muted p-1">
-      {CONSULTATION_TABS.map(({ value, label, icon: Icon }) => (
-        <a
-          key={value}
-          href={`#sec-${value}`}
-          className="inline-flex h-8 flex-none items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap text-foreground/70 hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-4 [&_svg]:shrink-0"
-        >
-          <Icon aria-hidden="true" />
-          {label}
-        </a>
-      ))}
-    </nav>
-  );
-}
 
 // A tab whose module is not built yet: said plainly, so an empty tab is never read as "nothing ordered".
 export function NotAvailableTab({ title, children }) {

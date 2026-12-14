@@ -3,12 +3,12 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Printer } from "lucide-react";
+import { Printer, X } from "lucide-react";
 import { unwrapAction } from "@/lib/action-result";
 import { notifyError, notifySaved } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SearchableSelect } from "@/components/common/searchable-select";
@@ -19,15 +19,15 @@ import { rowLine } from "@/features/ip-service/rules/service-batch-rules";
 import { enterVisitAction } from "../actions/ip-visit-actions";
 import { DIRECT_FEES } from "../constants/visit-constants";
 
-// A visit type's value in the picker: "d:NEW" (a direct consultation fee) or "p:12" (a procedure of a visit category).
+// A visit type's value in the picker: "d:CHARGE" (the consultation charge) or "p:12" (a procedure of a visit category).
 const isDirect = (type) => type.startsWith("d:");
 
-// What the amount starts as: the fee master's for the doctor, or the procedure's rate.
-function defaultRate(type, doctorId, fees, visitTypes) {
-  if (!type) return "";
-  if (isDirect(type)) return fees[doctorId]?.[type.slice(2)] ?? "";
+// What the amount starts as: a procedure's rate; the consultation charge is typed.
+function defaultRate(type, visitTypes) {
   return visitTypes.find((t) => `p:${t.id}` === type)?.rate ?? "";
 }
+
+const CHARGE = `d:${DIRECT_FEES.CHARGE.value}`;
 
 // The amount after the discount, for the screen only (the server works it out again).
 function preview(rate, percent) {
@@ -36,10 +36,10 @@ function preview(rate, percent) {
   return rowLine({ rate: rate.trim(), quantity: 1, discountPercent: valid ? percent.trim() : null });
 }
 
-export function VisitForm({ admission, visitTypes, doctors, fees, rights, today }) {
+export function VisitForm({ admission, visitTypes, doctors, rights, today, lead = null }) {
   const router = useRouter();
   const consultant = doctors.some((d) => d.id === admission.consultantDoctorId) ? String(admission.consultantDoctorId) : "";
-  const [type, setType] = useState("");
+  const [type, setType] = useState(CHARGE);
   const [doctorId, setDoctorId] = useState(consultant);
   const [at, setAt] = useState("");
   const [rate, setRate] = useState("");
@@ -59,12 +59,7 @@ export function VisitForm({ admission, visitTypes, doctors, fees, rights, today 
 
   function chooseType(next) {
     setType(next);
-    setRate(defaultRate(next, doctorId, fees, visitTypes));
-  }
-
-  function chooseDoctor(next) {
-    setDoctorId(next);
-    if (isDirect(type)) setRate(defaultRate(type, next, fees, visitTypes));
+    setRate(defaultRate(next, visitTypes));
   }
 
   function save(event) {
@@ -90,7 +85,7 @@ export function VisitForm({ admission, visitTypes, doctors, fees, rights, today 
         const result = await unwrapAction(enterVisitAction(admission.id, payload));
         notifySaved({ entity: "visit", name: result.serviceNo, isEdit: false });
         setSaved(result);
-        setType("");
+        setType(CHARGE);
         setRate("");
         setPercent("");
         setReason("");
@@ -107,20 +102,33 @@ export function VisitForm({ admission, visitTypes, doctors, fees, rights, today 
 
   return (
     <form onSubmit={save}>
-      <Card size="sm">
-        <CardHeader className="border-b">
+      <Card size="sm" className="pt-2">
+        <CardHeader className="flex items-center justify-between border-b [.border-b]:pb-2">
           <CardTitle>Enter a visit</CardTitle>
+          {lead && (
+            <Button asChild variant="ghost" size="icon-xs">
+              <Link href="/ip/visits" aria-label="Close" title="Close">
+                <X />
+              </Link>
+            </Button>
+          )}
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Field className="gap-1">
-              <FieldLabel htmlFor="visitType" className="text-xs">Visit type</FieldLabel>
-              <SearchableSelect id="visitType" value={type} onValueChange={chooseType} placeholder="Consultation fee or visit type" options={options} />
-              {procedure && <FieldDescription className="text-xs">Between {formatRupees(procedure.minAmount)} and {formatRupees(procedure.maxAmount)}.</FieldDescription>}
+          <div className="flex flex-wrap items-end gap-3">
+            {lead}
+            <Field className="w-60 gap-1">
+              <FieldLabel htmlFor="visitAt" className="text-xs">Visit date and time</FieldLabel>
+              <Input id="visitAt" type="datetime-local" max={`${today}T23:59`} value={at} onChange={(e) => setAt(e.target.value)} />
             </Field>
-            <Field className="gap-1">
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <Field className="min-w-48 flex-1 gap-1">
+              <FieldLabel htmlFor="visitType" className="text-xs">Visit type</FieldLabel>
+              <SearchableSelect id="visitType" value={type} onValueChange={chooseType} placeholder="Visit type" options={options} />
+            </Field>
+            <Field className="w-44 gap-1">
               <FieldLabel htmlFor="visitDoctor" className="text-xs">Doctor</FieldLabel>
-              <Select value={doctorId} onValueChange={chooseDoctor}>
+              <Select value={doctorId} onValueChange={setDoctorId}>
                 <SelectTrigger id="visitDoctor" className="w-full">
                   <SelectValue placeholder="Choose the doctor" />
                 </SelectTrigger>
@@ -131,29 +139,25 @@ export function VisitForm({ admission, visitTypes, doctors, fees, rights, today 
                 </SelectContent>
               </Select>
             </Field>
-            <Field className="gap-1">
-              <FieldLabel htmlFor="visitAt" className="text-xs">Visit date and time</FieldLabel>
-              <Input id="visitAt" type="datetime-local" max={`${today}T23:59`} value={at} onChange={(e) => setAt(e.target.value)} />
-              <FieldDescription className="text-xs">Leave empty for now.</FieldDescription>
-            </Field>
-            <Field className="gap-1">
+            <Field className="w-28 gap-1">
               <FieldLabel htmlFor="visitRate" className="text-xs">Amount (₹)</FieldLabel>
               <Input id="visitRate" inputMode="decimal" autoComplete="off" className="text-right tabular-nums" value={rate} disabled={!type} onChange={(e) => setRate(e.target.value)} />
-              {isDirect(type) && doctorId && !fees[doctorId]?.[type.slice(2)] && <FieldDescription className="text-xs">No fee is set for this doctor. Type the amount.</FieldDescription>}
             </Field>
             {rights.discount && (
-              <Field className="gap-1">
-                <FieldLabel htmlFor="visitDisc" className="text-xs">Discount %</FieldLabel>
+              <Field className="w-16 gap-1">
+                <FieldLabel htmlFor="visitDisc" className="text-xs">Disc %</FieldLabel>
                 <Input id="visitDisc" inputMode="decimal" autoComplete="off" className="text-right tabular-nums" placeholder="0" value={percent} onChange={(e) => setPercent(e.target.value)} />
               </Field>
             )}
-            {rights.discount && Number(percent) > 0 && (
-              <Field className="gap-1">
-                <FieldLabel htmlFor="visitReason" className="text-xs">Reason for the discount</FieldLabel>
-                <Input id="visitReason" maxLength={150} autoComplete="off" value={reason} onChange={(e) => setReason(e.target.value)} />
-              </Field>
-            )}
+            <Button type="submit" disabled={pending}>{pending ? "Saving..." : "Save visit"}</Button>
           </div>
+          {rights.discount && Number(percent) > 0 && (
+            <Field className="max-w-lg gap-1">
+              <FieldLabel htmlFor="visitReason" className="text-xs">Reason for the discount</FieldLabel>
+              <Input id="visitReason" maxLength={150} autoComplete="off" value={reason} onChange={(e) => setReason(e.target.value)} />
+            </Field>
+          )}
+          {procedure && <p className="text-xs text-muted-foreground">Between {formatRupees(procedure.minAmount)} and {formatRupees(procedure.maxAmount)}.</p>}
           <div className="flex flex-wrap items-baseline justify-end gap-x-6 gap-y-1 text-sm">
             {line && Number(line.discountAmount) > 0 && <span className="text-muted-foreground">Discount <span className="tabular-nums text-foreground">{formatRupees(line.discountAmount)}</span></span>}
             <span className="font-semibold">To charge <span className="tabular-nums">{line ? formatRupees(line.netAmount) : "—"}</span></span>
@@ -171,9 +175,6 @@ export function VisitForm({ admission, visitTypes, doctors, fees, rights, today 
               )}
             </p>
           )}
-          <div>
-            <Button type="submit" disabled={pending}>{pending ? "Saving..." : "Save visit"}</Button>
-          </div>
         </CardContent>
       </Card>
     </form>

@@ -25,8 +25,9 @@ const ITEM_STATUS = (i) =>
     <Badge variant="outline" className="border-transparent bg-chart-2/15 text-chart-2">In stock</Badge>
   );
 
-// The stock screen. Items = totals per item; Low stock = items at or below their reorder level; Batches = every batch with stock;
-// Expiry = batches that are expired or expire within the warning window. `overview` is stockService.overview(); `rights` = { canIssue, canAdjust }.
+// The stock screen. Items = totals per item; Low stock = items at or below their reorder level; Batches = every store's stock of a batch (one
+// row per store and batch, with the Store column); Expiry = those rows that are expired or expire within the warning window.
+// `overview` is stockService.overview(); `rights` = { canIssue, canAdjust }.
 export function StockTable({ overview, rights, departments = [] }) {
   const [tab, setTab] = useState("items");
   const lowItems = useMemo(() => overview.items.filter((i) => i.isLow), [overview.items]);
@@ -76,6 +77,7 @@ export function StockTable({ overview, rights, departments = [] }) {
         </div>
       ),
     },
+    { accessorKey: "departmentName", header: "Store", meta: { hideBelow: "sm" } },
     { accessorKey: "batchNo", header: "Batch", cell: ({ getValue }) => <span className="font-mono text-xs">{getValue()}</span> },
     {
       accessorKey: "expiryDate",
@@ -105,7 +107,7 @@ export function StockTable({ overview, rights, departments = [] }) {
   const view = {
     items: { columns: itemColumns, data: overview.items, search: "Search items...", empty: "No items yet. Add items under Masters, then receive stock." },
     low: { columns: itemColumns, data: lowItems, search: "Search items...", empty: "Nothing is low on stock." },
-    batches: { columns: batchColumns, data: overview.batches, search: "Search batches...", empty: "No stock on hand. Receive stock on the Purchase receipts page." },
+    batches: { columns: batchColumns, data: overview.batches, search: "Search batches...", empty: "No stock on hand. Receive stock under Purchase → Goods receipts." },
     expiry: { columns: batchColumns, data: expiring, search: "Search batches...", empty: `No batch is expired or expires within ${NEAR_EXPIRY_DAYS} days.` },
   }[tab];
 
