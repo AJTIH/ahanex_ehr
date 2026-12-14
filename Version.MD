@@ -13,6 +13,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 
 
+
+## [2.0.1] - 2026-12-14 (build 28)
+
+- feat: release 2.0.0 - purchase and pharmacy modules, masters moved to Settings, collections page
+- feat(ip-visit): add visit categories and visits pages with corresponding services and validations
+
 ## [2.0.0] - 2026-12-14 (build 27)
 
 ### Release notes
